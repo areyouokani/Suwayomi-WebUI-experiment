@@ -11,6 +11,8 @@ import { StringParam, useQueryParam } from 'use-query-params';
 import { SearchParam } from '@/base/Base.types.ts';
 import { useLocalStorage } from '@/base/hooks/useStorage.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import type { CategoryIdInfo } from '@/features/category/Category.types.ts';
+import { useGetCategoryMetadata } from '@/features/category/services/CategoryMetadata.ts';
 import type { FolderLiveMangaInfo, FolderRecord, FolderStats } from '@/features/folders/Folders.types.ts';
 import { useFoldersStore } from '@/features/folders/stores/useFoldersStore.ts';
 import {
@@ -18,12 +20,13 @@ import {
     findDormantFolderItems,
     getFolderAncestors,
     partitionCategoryMangasForFolder,
+    sortFoldersForLibrary,
 } from '@/features/folders/utils/folderTree.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import type { MangaThumbnailInfo } from '@/features/manga/Manga.types.ts';
+import type { GqlMetaHolder } from '@/features/metadata/Metadata.types.ts';
 
-interface LibraryFolderCategoryInput {
-    id: number;
+interface LibraryFolderCategoryInput extends CategoryIdInfo, GqlMetaHolder {
     name: string;
 }
 
@@ -32,7 +35,19 @@ interface LibraryFolderMangaInput extends Partial<MangaThumbnailInfo> {
     title: string;
     unreadCount?: number | null;
     sourceId?: string;
+    inLibraryAt?: string | number | null;
+    chapters?: { totalCount?: number | null } | null;
+    lastReadChapter?: { lastReadAt?: string | number | null } | null;
+    latestFetchedChapter?: { fetchedAt?: string | number | null } | null;
+    latestUploadedChapter?: { uploadDate?: string | number | null } | null;
 }
+
+const DEFAULT_CATEGORY: CategoryIdInfo = { id: -1 };
+
+const toNumericTimestamp = (value: string | number | null | undefined): number => {
+    const parsed = Number(value ?? 0);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+};
 
 export interface LibraryFolderViewResult<TManga extends LibraryFolderMangaInput> {
     activeFolder: FolderRecord | null;
@@ -62,6 +77,9 @@ export const useLibraryFolderView = <TManga extends LibraryFolderMangaInput>(
     const items = useFoldersStore((state) => state.items);
     const hasLoaded = useFoldersStore((state) => state.hasLoaded);
     const loadAll = useFoldersStore((state) => state.loadAll);
+    const setActiveLibraryCategoryId = useFoldersStore((state) => state.setActiveLibraryCategoryId);
+
+    const { sortBy, sortDesc } = useGetCategoryMetadata(activeCategory ?? DEFAULT_CATEGORY);
 
     const [folderQueryParam, setFolderQueryParam] = useQueryParam(SearchParam.FOLDER, StringParam);
     const [includeSubfolders, setIncludeSubfolders] = useLocalStorage<boolean>('folders-include-subfolders', false);
@@ -75,6 +93,13 @@ export const useLibraryFolderView = <TManga extends LibraryFolderMangaInput>(
 
     const categoryId = activeCategory?.id;
 
+    useEffect(() => {
+        setActiveLibraryCategoryId(categoryId ?? null);
+        return () => {
+            setActiveLibraryCategoryId(null);
+        };
+    }, [categoryId, setActiveLibraryCategoryId]);
+
     const liveCategoryMangas: FolderLiveMangaInfo[] = useMemo(
         () =>
             allCategoryMangas.map((manga) => ({
@@ -82,6 +107,11 @@ export const useLibraryFolderView = <TManga extends LibraryFolderMangaInput>(
                 title: manga.title,
                 thumbnailUrl: Mangas.getThumbnailUrl(manga),
                 unreadCount: manga.unreadCount ?? 0,
+                totalChapters: manga.chapters?.totalCount ?? 0,
+                inLibraryAt: toNumericTimestamp(manga.inLibraryAt),
+                lastReadAt: toNumericTimestamp(manga.lastReadChapter?.lastReadAt),
+                latestFetchedAt: toNumericTimestamp(manga.latestFetchedChapter?.fetchedAt),
+                latestUploadedAt: toNumericTimestamp(manga.latestUploadedChapter?.uploadDate),
                 sourceId: manga.sourceId ?? null,
             })),
         [allCategoryMangas],
@@ -123,6 +153,39 @@ export const useLibraryFolderView = <TManga extends LibraryFolderMangaInput>(
             },
         );
     }, [categoryId, folders, items, filteredCategoryMangas, folderQueryParam, includeSubfolders, flatView, query]);
+
+    const visibleSubfolderIdsKey = useMemo(
+        () =>
+            partitioned.visibleSubfolders
+                .map((folder) => folder.id)
+                .sort()
+                .join(','),
+        [partitioned.visibleSubfolders],
+    );
+
+    const randomSubfolderOrder = useMemo(() => {
+        if (sortBy !== 'random' || !visibleSubfolderIdsKey) {
+            return null;
+        }
+        const ids = visibleSubfolderIdsKey.split(',');
+        for (let i = ids.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const temp = ids[i];
+            ids[i] = ids[j];
+            ids[j] = temp;
+        }
+        return new Map(ids.map((id, index) => [id, index]));
+    }, [categoryId, sortBy, sortDesc, visibleSubfolderIdsKey]);
+
+    const visibleSubfolders = useMemo(() => {
+        if (sortBy === 'random' && randomSubfolderOrder) {
+            return [...partitioned.visibleSubfolders].sort(
+                (a, b) => (randomSubfolderOrder.get(a.id) ?? 0) - (randomSubfolderOrder.get(b.id) ?? 0),
+            );
+        }
+
+        return sortFoldersForLibrary(partitioned.visibleSubfolders, statsByFolderId, sortBy, sortDesc);
+    }, [partitioned.visibleSubfolders, statsByFolderId, sortBy, sortDesc, randomSubfolderOrder]);
 
     const activeFolder = useMemo(
         () =>
@@ -167,7 +230,7 @@ export const useLibraryFolderView = <TManga extends LibraryFolderMangaInput>(
     return {
         activeFolder,
         ancestors,
-        visibleSubfolders: partitioned.visibleSubfolders,
+        visibleSubfolders,
         visibleMangas: partitioned.visibleMangas,
         statsByFolderId,
         liveCategoryMangas,

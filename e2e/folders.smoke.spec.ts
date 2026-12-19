@@ -165,6 +165,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     page,
 }) => {
     let batmanInComics = true;
+    let comicsMeta: Array<{ __typename: 'CategoryMetaType'; categoryId: number; key: string; value: string }> = [];
 
     const getLiveMangas = () => [
         makeMockManga(10, 'Batman (2016)', 5, batmanInComics ? [1] : [2]),
@@ -178,11 +179,23 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
         return [
             {
                 __typename: 'CategoryType',
+                id: 0,
+                name: 'Default',
+                order: 0,
+                default: true,
+                meta: [],
+                mangas: {
+                    __typename: 'MangaNodeList',
+                    totalCount: 0,
+                },
+            },
+            {
+                __typename: 'CategoryType',
                 id: 1,
                 name: 'Comics',
                 order: 1,
                 default: false,
-                meta: [],
+                meta: comicsMeta,
                 mangas: {
                     __typename: 'MangaNodeList',
                     totalCount: live.filter((m) => m._categoryIds.includes(1)).length,
@@ -472,6 +485,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
 
     // 2. Create nested folders: DC -> Batman -> Rebirth, plus DC -> Superman
     await page.getByRole('button', { name: 'New folder' }).click();
+    await expect(page.getByText('Category: Comics')).toBeVisible();
     await page.getByLabel('Folder name').fill('DC');
     await page.getByRole('button', { name: 'Create' }).click();
 
@@ -479,6 +493,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await expect(page.getByText('This folder is empty')).toBeVisible();
 
     await page.getByRole('button', { name: 'New folder' }).click();
+    await expect(page.getByText('Location: Comics › DC')).toBeVisible();
     await page.getByLabel('Folder name').fill('Batman');
     await page.getByRole('button', { name: 'Create' }).click();
 
@@ -500,6 +515,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await batmanCard.hover();
     await batmanCard.locator('.manga-option-button').click({ force: true });
     await page.getByRole('menuitem', { name: 'Move to Folder…' }).click();
+    await expect(page.getByText('Category: Comics')).toBeVisible();
     await page.getByRole('button', { name: 'Rebirth' }).click();
     await page.getByRole('button', { name: 'Move', exact: true }).click();
 
@@ -516,16 +532,67 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await page.getByRole('button', { name: 'Superman' }).click();
     await page.getByRole('button', { name: 'Save' }).click();
 
-    // 5. Verify DC card shows deduplicated recursive counts (2 series, 2 folders, unread 5 + 4 = 9)
-    await expect(page.getByText('2 series • 2 folders')).toBeVisible();
+    // 5. Verify DC card shows deduplicated recursive counts (2 series, 2 folders, unread 5 + 4 = 9) and global thumbnail style switcher
+    await expect(page.locator('[aria-label="2 series • 2 folders"]')).toBeVisible();
     const dcCard = page.getByRole('button', { name: /DC/ });
     await expect(dcCard.getByText('9', { exact: true })).toBeVisible();
+    await expect(dcCard.locator('[data-thumbnail-style="comic_stack"]')).toBeVisible();
+
+    // Switch global Folder cover style -> Card deck -> Cover grid -> verify persistence across reload
+    await page.getByRole('button', { name: 'Folder cover style' }).click();
+    await page.getByRole('menuitem', { name: 'Card deck' }).click();
+    await expect(dcCard.locator('[data-thumbnail-style="deck_stack"]')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Folder cover style' }).click();
+    await page.getByRole('menuitem', { name: 'Cover grid' }).click();
+    await expect(dcCard.locator('[data-thumbnail-style="grid"]')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: /DC/ }).locator('[data-thumbnail-style="grid"]')).toBeVisible();
 
     // Open DC and verify Include subfolders shows both nested series
-    await dcCard.click();
+    await page.getByRole('button', { name: /DC/ }).click();
     await page.getByRole('button', { name: 'Include subfolders' }).click();
     await expect(page.getByText('Batman (2016)')).toBeVisible();
     await expect(page.getByText('Batman/Superman')).toBeVisible();
+
+    // Verify folders follow the active category's Library sort (A-Z desc reverses Batman / Superman)
+    const getSubfolderOrder = async () =>
+        page.getByRole('heading', { level: 6 }).evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
+
+    await expect.poll(getSubfolderOrder).toEqual(['Batman', 'Superman']);
+
+    comicsMeta = [
+        { __typename: 'CategoryMetaType', categoryId: 1, key: 'webUI_sortBy', value: 'alphabetically' },
+        { __typename: 'CategoryMetaType', categoryId: 1, key: 'webUI_sortDesc', value: 'true' },
+    ];
+    await page.reload();
+    await expect.poll(getSubfolderOrder).toEqual(['Superman', 'Batman']);
+
+    comicsMeta = [];
+    await page.reload();
+    await expect.poll(getSubfolderOrder).toEqual(['Batman', 'Superman']);
+
+    // Nest Superman inside Batman via folder options menu ("Move folder…") and verify, then move back to DC
+    const supermanOptionBtn = page.getByRole('button', { name: 'Folder options' }).nth(1);
+    await supermanOptionBtn.click({ force: true });
+    await page.getByRole('menuitem', { name: 'Move folder…' }).click();
+    await expect(page.getByText('Move folder "Superman"')).toBeVisible();
+    await page.getByRole('button', { name: 'Batman', exact: true }).click();
+    await page.getByRole('button', { name: 'Move', exact: true }).click();
+    await expect.poll(getSubfolderOrder).toEqual(['Batman']);
+
+    await page.getByRole('heading', { level: 6, name: 'Batman' }).click();
+    await expect.poll(getSubfolderOrder).toEqual(['Rebirth', 'Superman']);
+
+    await page.getByRole('button', { name: 'Folder options' }).nth(1).click({ force: true });
+    await page.getByRole('menuitem', { name: 'Move folder…' }).click();
+    await page.getByRole('button', { name: 'DC', exact: true }).click();
+    await page.getByRole('button', { name: 'Move', exact: true }).click();
+    await expect.poll(getSubfolderOrder).toEqual(['Rebirth']);
+
+    await page.getByRole('navigation', { name: 'Folder breadcrumb' }).getByRole('button', { name: 'DC' }).click();
+    await expect.poll(getSubfolderOrder).toEqual(['Batman', 'Superman']);
 
     // Toggle Flat view and verify all 3 comics appear flat
     await page.getByRole('button', { name: 'Flat view' }).click();
@@ -556,7 +623,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
 
     await page.goto('/library');
     await expect(page.getByText('Batman (2016)')).toBeVisible();
-    await expect(page.getByText('2 series • 2 folders')).toHaveCount(0);
+    await expect(page.locator('[aria-label="2 series • 2 folders"]')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Import folders JSON' }).click();
     await page.getByLabel('Or paste schemaVersion: 1 folders JSON sidecar').fill(exportedText);
@@ -565,19 +632,19 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await page.getByLabel('Replace all local folders').check();
     await page.getByRole('button', { name: 'Confirm import' }).click();
 
-    await expect(page.getByText('2 series • 2 folders')).toBeVisible();
+    await expect(page.locator('[aria-label="2 series • 2 folders"]')).toBeVisible();
 
     // 7. Dormant preservation & same-category restore + manual prune
     batmanInComics = false;
     await page.reload();
     await expect(page.getByText('1 dormant')).toBeVisible();
-    await expect(page.getByText('1 series • 2 folders')).toBeVisible();
+    await expect(page.locator('[aria-label="1 series • 2 folders"]')).toBeVisible();
 
     // Restore Batman (2016) back into Comics -> automatically reappears in Rebirth!
     batmanInComics = true;
     await page.reload();
     await expect(page.getByText('1 dormant')).toHaveCount(0);
-    await expect(page.getByText('2 series • 2 folders')).toBeVisible();
+    await expect(page.locator('[aria-label="2 series • 2 folders"]')).toBeVisible();
 
     // Remove again and prune via PruneDormantDialog
     batmanInComics = false;

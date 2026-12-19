@@ -13,8 +13,19 @@ import type {
     FolderStats,
     FolderTreeNode,
 } from '@/features/folders/Folders.types.ts';
+import type { LibrarySortMode } from '@/features/library/Library.types.ts';
 
 const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+const EPOCH_SECONDS_THRESHOLD = 1e11;
+
+const toEpochMs = (value: number | null | undefined): number => {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        return 0;
+    }
+
+    return value < EPOCH_SECONDS_THRESHOLD ? value * 1000 : value;
+};
 
 export const compareFoldersByPosition = (a: FolderRecord, b: FolderRecord): number => {
     if (a.position !== b.position) {
@@ -248,12 +259,32 @@ export const computeCategoryFolderStats = (
         visiting.delete(folder.id);
 
         let recursiveUnreadCount = 0;
+        let recursiveTotalChapters = 0;
+        let latestDateAddedAt = 0;
+        let latestLastReadAt = 0;
+        let latestFetchedChapterAt = 0;
+        let latestUploadedChapterAt = 0;
+
         recursiveLiveOrder.forEach((mangaId) => {
             const manga = liveMangaById.get(mangaId);
-            if (manga && typeof manga.unreadCount === 'number' && manga.unreadCount > 0) {
+            if (!manga) {
+                return;
+            }
+            if (typeof manga.unreadCount === 'number' && manga.unreadCount > 0) {
                 recursiveUnreadCount += manga.unreadCount;
             }
+            if (typeof manga.totalChapters === 'number' && manga.totalChapters > 0) {
+                recursiveTotalChapters += manga.totalChapters;
+            }
+            latestDateAddedAt = Math.max(latestDateAddedAt, toEpochMs(manga.inLibraryAt));
+            latestLastReadAt = Math.max(latestLastReadAt, toEpochMs(manga.lastReadAt));
+            latestFetchedChapterAt = Math.max(latestFetchedChapterAt, toEpochMs(manga.latestFetchedAt));
+            latestUploadedChapterAt = Math.max(latestUploadedChapterAt, toEpochMs(manga.latestUploadedAt));
         });
+
+        if (recursiveLiveOrder.length === 0) {
+            latestDateAddedAt = toEpochMs(folder.createdAt);
+        }
 
         const mosaicThumbnails: string[] = [];
         const pinnedCoverManga = folder.coverMangaId !== null ? liveMangaById.get(folder.coverMangaId) : undefined;
@@ -279,6 +310,11 @@ export const computeCategoryFolderStats = (
             recursiveSeriesCount: recursiveLiveOrder.length,
             directSubfolderCount: directSubfolders.length,
             recursiveUnreadCount,
+            recursiveTotalChapters,
+            latestDateAddedAt,
+            latestLastReadAt,
+            latestFetchedChapterAt,
+            latestUploadedChapterAt,
             mosaicThumbnails,
             dormantDirectCount: directDormant,
             dormantRecursiveCount: recursiveDormant,
@@ -300,13 +336,13 @@ export interface PartitionCategoryMangasOptions {
     query?: string | null;
 }
 
-export interface PartitionCategoryMangasResult<TManga extends FolderLiveMangaInfo> {
+export interface PartitionCategoryMangasResult<TManga extends Pick<FolderLiveMangaInfo, 'id'>> {
     visibleSubfolders: FolderRecord[];
     visibleMangas: TManga[];
     effectiveFolderId: string | null;
 }
 
-export const partitionCategoryMangasForFolder = <TManga extends FolderLiveMangaInfo>(
+export const partitionCategoryMangasForFolder = <TManga extends Pick<FolderLiveMangaInfo, 'id'>>(
     folders: readonly FolderRecord[],
     items: readonly FolderItemRecord[],
     categoryId: number,
@@ -405,3 +441,70 @@ export const findDormantFolderItems = (
         }
         return !liveIds.has(item.mangaId);
     });
+
+export const sortFoldersForLibrary = (
+    folders: readonly FolderRecord[],
+    statsByFolderId: Readonly<Record<string, FolderStats>>,
+    sortBy: LibrarySortMode | null | undefined,
+    sortDesc: boolean | null | undefined,
+    randomFn: () => number = Math.random,
+): FolderRecord[] => {
+    if (!sortBy) {
+        return sortFoldersByPosition(folders);
+    }
+
+    const result = [...folders];
+
+    if (sortBy === 'random') {
+        for (let i = result.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(randomFn() * (i + 1));
+            const temp = result[i];
+            result[i] = result[j];
+            result[j] = temp;
+        }
+        return result;
+    }
+
+    const getPrimaryDiff = (a: FolderRecord, b: FolderRecord): number => {
+        const statsA = statsByFolderId[a.id];
+        const statsB = statsByFolderId[b.id];
+
+        switch (sortBy) {
+            case 'alphabetically':
+                return nameCollator.compare(a.name, b.name);
+            case 'unreadChapters':
+                return (statsA?.recursiveUnreadCount ?? 0) - (statsB?.recursiveUnreadCount ?? 0);
+            case 'totalChapters':
+                return (statsA?.recursiveTotalChapters ?? 0) - (statsB?.recursiveTotalChapters ?? 0);
+            case 'dateAdded':
+                return (
+                    (statsA?.latestDateAddedAt ?? toEpochMs(a.createdAt)) -
+                    (statsB?.latestDateAddedAt ?? toEpochMs(b.createdAt))
+                );
+            case 'lastRead':
+                return (statsA?.latestLastReadAt ?? 0) - (statsB?.latestLastReadAt ?? 0);
+            case 'latestFetchedChapter':
+                return (statsA?.latestFetchedChapterAt ?? 0) - (statsB?.latestFetchedChapterAt ?? 0);
+            case 'latestUploadedChapter':
+                return (statsA?.latestUploadedChapterAt ?? 0) - (statsB?.latestUploadedChapterAt ?? 0);
+            default:
+                return 0;
+        }
+    };
+
+    result.sort((a, b) => {
+        const cmp = getPrimaryDiff(a, b);
+        if (cmp !== 0) {
+            return sortDesc ? -cmp : cmp;
+        }
+
+        const nameCmp = nameCollator.compare(a.name, b.name);
+        if (nameCmp !== 0) {
+            return nameCmp;
+        }
+
+        return a.id.localeCompare(b.id);
+    });
+
+    return result;
+};

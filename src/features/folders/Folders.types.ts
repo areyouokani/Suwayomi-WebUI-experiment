@@ -8,6 +8,8 @@
 
 export const FOLDER_SIDECAR_SCHEMA_VERSION = 1 as const;
 
+export type FolderThumbnailStyle = 'comic_stack' | 'deck_stack' | 'grid';
+
 export interface FolderRecord {
     id: string;
     categoryId: number;
@@ -47,6 +49,11 @@ export interface FolderLiveMangaInfo {
     title: string;
     thumbnailUrl?: string | null;
     unreadCount?: number | null;
+    totalChapters?: number | null;
+    inLibraryAt?: number | null;
+    lastReadAt?: number | null;
+    latestFetchedAt?: number | null;
+    latestUploadedAt?: number | null;
     sourceId?: string | null;
 }
 
@@ -60,6 +67,11 @@ export interface FolderStats {
     recursiveSeriesCount: number;
     directSubfolderCount: number;
     recursiveUnreadCount: number;
+    recursiveTotalChapters: number;
+    latestDateAddedAt: number;
+    latestLastReadAt: number;
+    latestFetchedChapterAt: number;
+    latestUploadedChapterAt: number;
     mosaicThumbnails: string[];
     dormantDirectCount: number;
     dormantRecursiveCount: number;

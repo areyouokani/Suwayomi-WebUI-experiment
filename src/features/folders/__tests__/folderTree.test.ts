@@ -16,6 +16,7 @@ import {
     getDescendantFolderIds,
     getFolderAncestors,
     partitionCategoryMangasForFolder,
+    sortFoldersForLibrary,
     wouldCreateFolderCycle,
 } from '@/features/folders/utils/folderTree.ts';
 
@@ -177,5 +178,139 @@ describe('folderTree', () => {
 
         const dormant = findDormantFolderItems(items, liveByCat);
         expect(dormant.map((i) => i.id)).toEqual(['i-dormant']);
+    });
+
+    it('sorts folders across all LibrarySortMode options and preserves manual order when unsorted', () => {
+        const sortFolders: FolderRecord[] = [
+            makeFolder('zeta', 'Zeta', { position: 1024, createdAt: 1700000100000 }),
+            makeFolder('alpha', 'Alpha', { position: 2048, createdAt: 1700000200000 }),
+            makeFolder('empty', 'Empty', { position: 3072, createdAt: 1700000500000 }),
+            makeFolder('alpha-sub', 'Alpha Sub', { parentId: 'alpha', position: 1024, createdAt: 1700000050000 }),
+        ];
+
+        const sortLiveMangas: FolderLiveMangaInfo[] = [
+            {
+                id: 1,
+                title: 'Series One',
+                unreadCount: 10,
+                totalChapters: 20,
+                inLibraryAt: 1700000300, // unix seconds -> 1700000300000 ms
+                lastReadAt: 1700001000,
+                latestFetchedAt: 1700002000,
+                latestUploadedAt: 1700003000000,
+            },
+            {
+                id: 2,
+                title: 'Series Two',
+                unreadCount: 2,
+                totalChapters: 50,
+                inLibraryAt: 1700000400, // unix seconds -> 1700000400000 ms
+                lastReadAt: 1700005000,
+                latestFetchedAt: 1700001000,
+                latestUploadedAt: 1700001000000,
+            },
+            {
+                id: 3,
+                title: 'Series Three',
+                unreadCount: 3,
+                totalChapters: 10,
+                inLibraryAt: 1700000150,
+                lastReadAt: 1700000500,
+                latestFetchedAt: 1700004000,
+                latestUploadedAt: 1700002000000,
+            },
+        ];
+
+        // Series 2 is in both alpha and alpha-sub to confirm recursive deduplication in sort stats
+        const sortItems: FolderItemRecord[] = [
+            makeItem('s-1', 'zeta', 1),
+            makeItem('s-2', 'alpha', 2),
+            makeItem('s-2-dup', 'alpha-sub', 2),
+            makeItem('s-3', 'alpha-sub', 3),
+        ];
+
+        const stats = computeCategoryFolderStats(sortFolders, sortItems, 1, sortLiveMangas);
+        const topLevel = sortFolders.filter((folder) => folder.parentId === null);
+
+        // Unsorted preserves manual position order
+        expect(sortFoldersForLibrary(topLevel, stats, undefined, undefined).map((f) => f.id)).toEqual([
+            'zeta',
+            'alpha',
+            'empty',
+        ]);
+
+        // Alphabetical asc / desc
+        expect(sortFoldersForLibrary(topLevel, stats, 'alphabetically', false).map((f) => f.id)).toEqual([
+            'alpha',
+            'empty',
+            'zeta',
+        ]);
+        expect(sortFoldersForLibrary(topLevel, stats, 'alphabetically', true).map((f) => f.id)).toEqual([
+            'zeta',
+            'empty',
+            'alpha',
+        ]);
+
+        // Unread chapters: empty (0) < alpha (2+3=5, deduplicated!) < zeta (10)
+        expect(sortFoldersForLibrary(topLevel, stats, 'unreadChapters', false).map((f) => f.id)).toEqual([
+            'empty',
+            'alpha',
+            'zeta',
+        ]);
+        expect(sortFoldersForLibrary(topLevel, stats, 'unreadChapters', true).map((f) => f.id)).toEqual([
+            'zeta',
+            'alpha',
+            'empty',
+        ]);
+
+        // Total chapters: empty (0) < zeta (20) < alpha (50+10=60, deduplicated!)
+        expect(sortFoldersForLibrary(topLevel, stats, 'totalChapters', false).map((f) => f.id)).toEqual([
+            'empty',
+            'zeta',
+            'alpha',
+        ]);
+        expect(sortFoldersForLibrary(topLevel, stats, 'totalChapters', true).map((f) => f.id)).toEqual([
+            'alpha',
+            'zeta',
+            'empty',
+        ]);
+
+        // Date added (ms-normalized): zeta (1700000300000) < alpha (1700000400000) < empty fallback createdAt (1700000500000)
+        expect(sortFoldersForLibrary(topLevel, stats, 'dateAdded', false).map((f) => f.id)).toEqual([
+            'zeta',
+            'alpha',
+            'empty',
+        ]);
+        expect(sortFoldersForLibrary(topLevel, stats, 'dateAdded', true).map((f) => f.id)).toEqual([
+            'empty',
+            'alpha',
+            'zeta',
+        ]);
+
+        // Last read: empty (0) < zeta (1700001000) < alpha (1700005000)
+        expect(sortFoldersForLibrary(topLevel, stats, 'lastRead', true).map((f) => f.id)).toEqual([
+            'alpha',
+            'zeta',
+            'empty',
+        ]);
+
+        // Latest fetched chapter: empty (0) < zeta (1700002000) < alpha (1700004000 from alpha-sub)
+        expect(sortFoldersForLibrary(topLevel, stats, 'latestFetchedChapter', true).map((f) => f.id)).toEqual([
+            'alpha',
+            'zeta',
+            'empty',
+        ]);
+
+        // Latest uploaded chapter: empty (0) < alpha (1700002000000) < zeta (1700003000000)
+        expect(sortFoldersForLibrary(topLevel, stats, 'latestUploadedChapter', true).map((f) => f.id)).toEqual([
+            'zeta',
+            'alpha',
+            'empty',
+        ]);
+
+        // Random returns a permutation of the exact same folders without mutating input
+        const shuffled = sortFoldersForLibrary(topLevel, stats, 'random', false, () => 0);
+        expect(shuffled.map((f) => f.id).sort()).toEqual(['alpha', 'empty', 'zeta']);
+        expect(topLevel.map((f) => f.id)).toEqual(['zeta', 'alpha', 'empty']);
     });
 });

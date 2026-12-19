@@ -49,6 +49,10 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import type { FolderMangaSnapshotInput } from '@/features/folders/Folders.types.ts';
 import { useFoldersStore } from '@/features/folders/stores/useFoldersStore.ts';
+import {
+    resolveSelectableCategoriesAndDefault,
+    resolveSharedSingleFolderId,
+} from '@/features/folders/utils/folderCategoryContext.ts';
 import { FolderNotifications } from '@/features/folders/utils/folderNotifications.ts';
 import { buildCategoryFolderTree, flattenFolderTree } from '@/features/folders/utils/folderTree.ts';
 
@@ -75,6 +79,7 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
 
     const folders = useFoldersStore((state) => state.folders);
     const items = useFoldersStore((state) => state.items);
+    const activeLibraryCategoryId = useFoldersStore((state) => state.activeLibraryCategoryId);
     const hasLoaded = useFoldersStore((state) => state.hasLoaded);
     const loadAll = useFoldersStore((state) => state.loadAll);
     const createFolder = useFoldersStore((state) => state.createFolder);
@@ -82,7 +87,7 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
     const setMangasFolders = useFoldersStore((state) => state.setMangasFolders);
 
     const singleManga = mangas.length === 1 ? mangas[0] : null;
-    const inferredDefaultCategoryId = defaultCategoryId ?? getTabParamFromUrl();
+    const urlTabCategoryId = getTabParamFromUrl();
 
     const categoriesResponse = requestManager.useGetCategories<GetCategoriesBaseQuery, GetCategoriesBaseQueryVariables>(
         GET_CATEGORIES_BASE,
@@ -95,38 +100,41 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
     });
 
     const allCategories = categoriesResponse.data?.categories.nodes ?? STABLE_EMPTY_ARRAY;
-    const singleMangaCategoryIds = useMemo(
+    const singleMangaCategoryIds = useMemo(() => {
+        if (!singleManga) {
+            return null;
+        }
+        if (!mangaCategoriesResponse.data) {
+            return mangaCategoriesResponse.error ? [] : null;
+        }
+        return Categories.getIds(mangaCategoriesResponse.data.manga.categories.nodes);
+    }, [singleManga, mangaCategoriesResponse.data, mangaCategoriesResponse.error]);
+
+    const {
+        isReady: isCategoryContextReady,
+        selectableCategories,
+        defaultCategoryId: resolvedDefaultCategoryId,
+    } = useMemo(
         () =>
-            singleManga && mangaCategoriesResponse.data
-                ? Categories.getIds(mangaCategoriesResponse.data.manga.categories.nodes)
-                : [],
-        [singleManga, mangaCategoriesResponse.data],
+            resolveSelectableCategoriesAndDefault({
+                allCategories,
+                isSingleManga: Boolean(singleManga),
+                singleMangaCategoryIds,
+                explicitDefaultCategoryId: defaultCategoryId,
+                activeLibraryCategoryId,
+                urlTabCategoryId,
+            }),
+        [
+            allCategories,
+            singleManga,
+            singleMangaCategoryIds,
+            defaultCategoryId,
+            activeLibraryCategoryId,
+            urlTabCategoryId,
+        ],
     );
 
-    const selectableCategories = useMemo(() => {
-        if (!allCategories.length) {
-            return [];
-        }
-
-        if (singleManga && mangaCategoriesResponse.data) {
-            if (singleMangaCategoryIds.length > 0) {
-                const idSet = new Set(singleMangaCategoryIds);
-                const matching = allCategories.filter((cat) => idSet.has(cat.id));
-                if (matching.length > 0) {
-                    return matching;
-                }
-            } else {
-                const defaultCat = allCategories.find((cat) => cat.id === 0);
-                if (defaultCat) {
-                    return [defaultCat];
-                }
-            }
-        }
-
-        return allCategories;
-    }, [allCategories, singleManga, mangaCategoriesResponse.data, singleMangaCategoryIds]);
-
-    const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(inferredDefaultCategoryId ?? null);
+    const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
     const [multiMode, setMultiMode] = useState(false);
     const [selectedSingleFolderId, setSelectedSingleFolderId] = useState<string | null>(null);
     const [selectedMultiFolderIds, setSelectedMultiFolderIds] = useState<string[]>([]);
@@ -141,7 +149,7 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
     }, [hasLoaded, loadAll]);
 
     useEffect(() => {
-        if (selectableCategories.length === 0) {
+        if (!isCategoryContextReady || selectableCategories.length === 0) {
             return;
         }
 
@@ -151,16 +159,8 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
             return;
         }
 
-        if (
-            inferredDefaultCategoryId !== undefined &&
-            selectableCategories.some((cat) => cat.id === inferredDefaultCategoryId)
-        ) {
-            setSelectedCategoryId(inferredDefaultCategoryId);
-            return;
-        }
-
-        setSelectedCategoryId(selectableCategories[0].id);
-    }, [selectableCategories, selectedCategoryId, inferredDefaultCategoryId]);
+        setSelectedCategoryId(resolvedDefaultCategoryId ?? selectableCategories[0].id);
+    }, [isCategoryContextReady, selectableCategories, selectedCategoryId, resolvedDefaultCategoryId]);
 
     const selectedCategory = useMemo(
         () => selectableCategories.find((cat) => cat.id === selectedCategoryId) ?? null,
@@ -201,9 +201,14 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
                 setSelectedMultiFolderIds(uniqueExisting);
             }
         } else {
+            const sharedFolderId = resolveSharedSingleFolderId(
+                items,
+                selectedCategoryId,
+                mangas.map((manga) => manga.mangaId),
+            );
             setMultiMode(false);
-            setSelectedSingleFolderId(null);
-            setSelectedMultiFolderIds([]);
+            setSelectedSingleFolderId(sharedFolderId);
+            setSelectedMultiFolderIds(sharedFolderId ? [sharedFolderId] : []);
         }
 
         setInitializedCategoryKey(initKey);
@@ -280,7 +285,9 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
         }
     };
 
-    const isLoadingCategories = categoriesResponse.loading || (Boolean(singleManga) && mangaCategoriesResponse.loading);
+    const isLoadingCategories =
+        !isCategoryContextReady &&
+        (categoriesResponse.loading || (Boolean(singleManga) && mangaCategoriesResponse.loading));
 
     const targetDescription = singleManga
         ? t`Organize "${singleManga.seriesTitle}"`
@@ -315,6 +322,12 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
                         {targetDescription}
                     </Typography>
 
+                    {selectableCategories.length === 1 && selectedCategory && (
+                        <Typography variant="caption" color="text.secondary">
+                            {t`Category: ${selectedCategory.name}`}
+                        </Typography>
+                    )}
+
                     {selectableCategories.length > 1 && selectedCategoryId !== null && (
                         <FormControl size="small" fullWidth>
                             <InputLabel id="move-to-folder-category-label">{t`Category`}</InputLabel>
@@ -344,7 +357,7 @@ export const MoveToFolderDialog = (props: MoveToFolderDialogProps) => {
                         label={t`Place in multiple folders`}
                     />
 
-                    {isLoadingCategories && selectableCategories.length === 0 ? (
+                    {isLoadingCategories || !isCategoryContextReady ? (
                         <Stack sx={{ py: 3, alignItems: 'center' }}>
                             <CircularProgress size={24} />
                         </Stack>

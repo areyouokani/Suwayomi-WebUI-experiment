@@ -732,8 +732,8 @@ msgid "Auto"
 msgstr "Auto"
 
 #: src/features/folders/components/CreateOrEditFolderDialog.tsx
-msgid "Auto (2×2 cover mosaic)"
-msgstr "Auto (2×2 cover mosaic)"
+msgid "Auto (folder preview)"
+msgstr "Auto (folder preview)"
 
 #: src/features/downloads/components/DownloadAheadSetting.tsx
 msgid "Auto download while reading"
@@ -1022,6 +1022,10 @@ msgstr "Cancel downloads of selected"
 msgid "Cancelled"
 msgstr "Cancelled"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Card deck"
+msgstr "Card deck"
+
 #: src/features/backup/Backup.constants.ts
 #: src/features/library/screens/LibrarySettings.tsx
 #: src/features/settings/screens/More.tsx
@@ -1059,6 +1063,15 @@ msgstr "Category root (Unfiled)"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Category selection dialog"
 msgstr "Category selection dialog"
+
+#. placeholder {0}: selectedCategory.name
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Category: {0}"
+msgstr "Category: {0}"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Category: {categoryName}"
+msgstr "Category: {categoryName}"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "CBZ MIME-Type"
@@ -1234,6 +1247,10 @@ msgstr "Comfortable grid"
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-comic"
 msgstr "Comic"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Comic stack"
+msgstr "Comic stack"
 
 #: src/base/components/GridLayouts.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -1566,6 +1583,10 @@ msgstr "Could not update WebUI"
 #: src/features/backup/screens/Backup.tsx
 msgid "Could not validate backup"
 msgstr "Could not validate backup"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Cover grid"
+msgstr "Cover grid"
 
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/device/screens/DeviceSetting.tsx
@@ -1996,21 +2017,9 @@ msgstr "Drag to prioritize"
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
 
-#: src/features/folders/components/FolderCard.tsx
-msgid "Drag to reorder or nest"
-msgstr "Drag to reorder or nest"
-
-#: src/features/folders/components/FolderCard.tsx
-msgid "Drag to reorder or nest folder"
-msgstr "Drag to reorder or nest folder"
-
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Drag-and-drop reordering is disabled while filters are active."
 msgstr "Drag-and-drop reordering is disabled while filters are active."
-
-#: src/features/folders/components/SortableFolderCard.tsx
-msgid "Drop to nest"
-msgstr "Drop to nest"
 
 #: src/features/theme/Themes.ts
 msgid "Dune"
@@ -2326,10 +2335,6 @@ msgstr "Failed to relink item"
 msgid "Failed to remove item"
 msgstr "Failed to remove item"
 
-#: src/features/folders/components/LibraryFolderSection.tsx
-msgid "Failed to reorder folders"
-msgstr "Failed to reorder folders"
-
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Failed to reorder reading list"
 msgstr "Failed to reorder reading list"
@@ -2524,6 +2529,10 @@ msgstr "Folder breadcrumb"
 #: src/features/folders/components/CreateOrEditFolderDialog.tsx
 msgid "Folder cover"
 msgstr "Folder cover"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Folder cover style"
+msgstr "Folder cover style"
 
 #: src/features/folders/components/LibraryFolderSection.tsx
 #: src/features/folders/components/MoveToFolderDialog.tsx
@@ -2856,10 +2865,6 @@ msgstr "Inform about version update"
 msgid "Information"
 msgstr "Information"
 
-#: src/features/folders/components/CreateOrEditFolderDialog.tsx
-msgid "Inside \"{parentFolderName}\""
-msgstr "Inside \"{parentFolderName}\""
-
 #: src/features/backup/component/BackupValidationDialog.tsx
 #: src/features/extension/Extensions.constants.ts
 msgid "Install"
@@ -3135,6 +3140,10 @@ msgstr "Local source guide"
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "Local source location"
 msgstr "Local source location"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Location: {locationPath}"
+msgstr "Location: {locationPath}"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Log file cleanup"
@@ -4136,10 +4145,6 @@ msgstr "Refresh"
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Refresh chapter resolution"
 msgstr "Refresh chapter resolution"
-
-#: src/features/folders/components/SortableFolderCard.tsx
-msgid "Release to nest inside"
-msgstr "Release to nest inside"
 
 #: src/features/tracker/Tracker.constants.ts
 msgid "Releasing"

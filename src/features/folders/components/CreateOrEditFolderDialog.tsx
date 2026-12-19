@@ -37,7 +37,8 @@ export interface CreateOrEditFolderFormValues {
 interface CreateOrEditFolderDialogProps {
     open: boolean;
     folder?: FolderRecord | null;
-    parentFolderName?: string | null;
+    categoryName?: string | null;
+    locationPath?: string | null;
     coverCandidates?: readonly FolderLiveMangaInfo[];
     onClose: () => void;
     onSubmit: (values: CreateOrEditFolderFormValues) => Promise<void>;
@@ -46,7 +47,8 @@ interface CreateOrEditFolderDialogProps {
 export const CreateOrEditFolderDialog = ({
     open,
     folder,
-    parentFolderName,
+    categoryName,
+    locationPath,
     coverCandidates = [],
     onClose,
     onSubmit,
@@ -100,9 +102,19 @@ export const CreateOrEditFolderDialog = ({
                 <DialogTitle>{isEditing ? t`Edit folder` : t`New folder`}</DialogTitle>
                 <DialogContent>
                     <Stack sx={{ gap: 2, pt: 1 }}>
-                        {!isEditing && parentFolderName && (
+                        {!isEditing && locationPath && (
                             <Typography variant="caption" color="text.secondary">
-                                {t`Inside "${parentFolderName}"`}
+                                {t`Location: ${locationPath}`}
+                            </Typography>
+                        )}
+                        {!isEditing && !locationPath && categoryName && (
+                            <Typography variant="caption" color="text.secondary">
+                                {t`Category: ${categoryName}`}
+                            </Typography>
+                        )}
+                        {isEditing && categoryName && (
+                            <Typography variant="caption" color="text.secondary">
+                                {t`Category: ${categoryName}`}
                             </Typography>
                         )}
 
@@ -179,7 +191,7 @@ export const CreateOrEditFolderDialog = ({
                                         setCoverMangaId(val === '' ? null : Number(val));
                                     }}
                                 >
-                                    <MenuItem value="">{t`Auto (2×2 cover mosaic)`}</MenuItem>
+                                    <MenuItem value="">{t`Auto (folder preview)`}</MenuItem>
                                     {coverCandidates.map((manga) => (
                                         <MenuItem key={manga.id} value={String(manga.id)}>
                                             {manga.title}

@@ -21,10 +21,12 @@ import { sortFoldersByPosition } from '@/features/folders/utils/folderTree.ts';
 interface FoldersStoreState {
     folders: FolderRecord[];
     items: FolderItemRecord[];
+    activeLibraryCategoryId: number | null;
     isLoading: boolean;
     hasLoaded: boolean;
     error: string | null;
 
+    setActiveLibraryCategoryId: (categoryId: number | null) => void;
     loadAll: () => Promise<void>;
     createFolder: (input: {
         categoryId: number;
@@ -67,9 +69,16 @@ const getErrorText = (err: unknown): string => (err instanceof Error ? err.messa
 export const useFoldersStore = create<FoldersStoreState>((set, get) => ({
     folders: [],
     items: [],
+    activeLibraryCategoryId: null,
     isLoading: false,
     hasLoaded: false,
     error: null,
+
+    setActiveLibraryCategoryId(categoryId) {
+        if (get().activeLibraryCategoryId !== categoryId) {
+            set({ activeLibraryCategoryId: categoryId });
+        }
+    },
 
     async loadAll() {
         set({ isLoading: true, error: null });

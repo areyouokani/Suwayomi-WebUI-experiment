@@ -6,67 +6,31 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { useDroppable } from '@dnd-kit/core';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
+import CheckIcon from '@mui/icons-material/Check';
 import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
 import DownloadIcon from '@mui/icons-material/Download';
 import FolderOffIcon from '@mui/icons-material/FolderOff';
+import GridViewIcon from '@mui/icons-material/GridView';
+import LayersIcon from '@mui/icons-material/Layers';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import UploadIcon from '@mui/icons-material/Upload';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import PopupState, { bindMenu, bindTrigger } from 'material-ui-popup-state';
 import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
+import { CustomIconButton } from '@/base/components/buttons/CustomIconButton.tsx';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
-import type { FolderRecord } from '@/features/folders/Folders.types.ts';
-
-export const FOLDER_BREADCRUMB_DROPPABLE_PREFIX = 'breadcrumb:';
-
-const DroppableBreadcrumbTarget = ({
-    droppableId,
-    enabled,
-    label,
-    onClick,
-}: {
-    droppableId: string;
-    enabled: boolean;
-    label: string;
-    onClick: () => void;
-}) => {
-    const { setNodeRef, isOver } = useDroppable({
-        id: droppableId,
-        disabled: !enabled,
-    });
-
-    return (
-        <Link
-            ref={setNodeRef}
-            component="button"
-            type="button"
-            underline="hover"
-            color={isOver ? 'primary' : 'inherit'}
-            variant="body2"
-            onClick={onClick}
-            sx={{
-                px: enabled ? 0.75 : 0,
-                py: enabled ? 0.25 : 0,
-                borderRadius: 1,
-                bgcolor: isOver ? 'action.selected' : undefined,
-                outline: enabled ? '1px dashed' : undefined,
-                outlineColor: isOver ? 'primary.main' : 'divider',
-            }}
-        >
-            {label}
-        </Link>
-    );
-};
+import { Menu } from '@/base/components/menu/Menu.tsx';
+import { MenuItem } from '@/base/components/menu/MenuItem.tsx';
+import type { FolderRecord, FolderThumbnailStyle } from '@/features/folders/Folders.types.ts';
 
 interface LibraryFolderBarProps {
     categoryName: string;
@@ -76,11 +40,12 @@ interface LibraryFolderBarProps {
     hasAnyFolders: boolean;
     includeSubfolders: boolean;
     flatView: boolean;
+    thumbnailStyle: FolderThumbnailStyle;
     dormantCount: number;
-    isDraggingFolder?: boolean;
     onNavigateFolder: (folderId: string | null) => void;
     onToggleIncludeSubfolders: () => void;
     onToggleFlatView: () => void;
+    onChangeThumbnailStyle: (style: FolderThumbnailStyle) => void;
     onCreateFolder: () => void;
     onImportJson: () => void;
     onExportJson: () => void;
@@ -95,11 +60,12 @@ export const LibraryFolderBar = ({
     hasAnyFolders,
     includeSubfolders,
     flatView,
+    thumbnailStyle,
     dormantCount,
-    isDraggingFolder = false,
     onNavigateFolder,
     onToggleIncludeSubfolders,
     onToggleFlatView,
+    onChangeThumbnailStyle,
     onCreateFolder,
     onImportJson,
     onExportJson,
@@ -133,13 +99,16 @@ export const LibraryFolderBar = ({
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
                     {activeFolderId && !flatView && (
                         <CustomTooltip title={t`Up one folder`}>
-                            <IconButton
+                            <CustomIconButton
                                 size="small"
+                                variant="outlined"
+                                color="inherit"
                                 aria-label={t`Up one folder`}
                                 onClick={() => onNavigateFolder(parentFolderId)}
+                                sx={{ px: 0.75, minHeight: 30, borderColor: 'divider' }}
                             >
                                 <ArrowUpwardIcon fontSize="small" />
-                            </IconButton>
+                            </CustomIconButton>
                         </CustomTooltip>
                     )}
 
@@ -153,12 +122,16 @@ export const LibraryFolderBar = ({
                                 {categoryName}
                             </Typography>
                         ) : (
-                            <DroppableBreadcrumbTarget
-                                droppableId={`${FOLDER_BREADCRUMB_DROPPABLE_PREFIX}root`}
-                                enabled={isDraggingFolder}
-                                label={categoryName}
+                            <Link
+                                component="button"
+                                type="button"
+                                underline="hover"
+                                color="inherit"
+                                variant="body2"
                                 onClick={() => onNavigateFolder(null)}
-                            />
+                            >
+                                {categoryName}
+                            </Link>
                         )}
 
                         {!flatView &&
@@ -178,13 +151,17 @@ export const LibraryFolderBar = ({
                                 }
 
                                 return (
-                                    <DroppableBreadcrumbTarget
+                                    <Link
                                         key={folder.id}
-                                        droppableId={`${FOLDER_BREADCRUMB_DROPPABLE_PREFIX}${folder.id}`}
-                                        enabled={isDraggingFolder}
-                                        label={folder.name}
+                                        component="button"
+                                        type="button"
+                                        underline="hover"
+                                        color="inherit"
+                                        variant="body2"
                                         onClick={() => onNavigateFolder(folder.id)}
-                                    />
+                                    >
+                                        {folder.name}
+                                    </Link>
                                 );
                             })}
                     </Breadcrumbs>
@@ -193,40 +170,55 @@ export const LibraryFolderBar = ({
                         <CustomTooltip
                             title={t`Series previously assigned to folders in this category that are no longer in the category (click to review or prune)`}
                         >
-                            <Chip
+                            <Button
                                 size="small"
                                 variant="outlined"
+                                color="warning"
                                 onClick={onOpenPruneDormant}
-                                label={plural(dormantCount, {
+                                sx={{ minHeight: 30 }}
+                            >
+                                {plural(dormantCount, {
                                     one: '# dormant',
                                     other: '# dormant',
                                 })}
-                            />
+                            </Button>
                         </CustomTooltip>
                     )}
                 </Stack>
 
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
                     {activeFolderId && !flatView && (
-                        <Chip
+                        <Button
                             size="small"
-                            icon={<AccountTreeIcon fontSize="small" />}
-                            label={t`Include subfolders`}
-                            color={includeSubfolders ? 'primary' : 'default'}
-                            variant={includeSubfolders ? 'filled' : 'outlined'}
+                            variant={includeSubfolders ? 'contained' : 'outlined'}
+                            color={includeSubfolders ? 'primary' : 'inherit'}
+                            aria-pressed={includeSubfolders}
+                            startIcon={<AccountTreeIcon fontSize="small" />}
                             onClick={onToggleIncludeSubfolders}
-                        />
+                            sx={{
+                                minHeight: 30,
+                                borderColor: includeSubfolders ? undefined : 'divider',
+                            }}
+                        >
+                            {t`Include subfolders`}
+                        </Button>
                     )}
 
                     {categoryHasFolders && (
-                        <Chip
+                        <Button
                             size="small"
-                            icon={<FolderOffIcon fontSize="small" />}
-                            label={t`Flat view`}
-                            color={flatView ? 'primary' : 'default'}
-                            variant={flatView ? 'filled' : 'outlined'}
+                            variant={flatView ? 'contained' : 'outlined'}
+                            color={flatView ? 'primary' : 'inherit'}
+                            aria-pressed={flatView}
+                            startIcon={<FolderOffIcon fontSize="small" />}
                             onClick={onToggleFlatView}
-                        />
+                            sx={{
+                                minHeight: 30,
+                                borderColor: flatView ? undefined : 'divider',
+                            }}
+                        >
+                            {t`Flat view`}
+                        </Button>
                     )}
 
                     <Button
@@ -234,21 +226,96 @@ export const LibraryFolderBar = ({
                         variant="outlined"
                         startIcon={<CreateNewFolderIcon fontSize="small" />}
                         onClick={onCreateFolder}
+                        sx={{ minHeight: 30 }}
                     >
                         {t`New folder`}
                     </Button>
 
+                    {hasAnyFolders && (
+                        <PopupState variant="popover" popupId="folder-thumbnail-style-menu">
+                            {(popupState) => (
+                                <>
+                                    <CustomTooltip title={t`Folder cover style`}>
+                                        <CustomIconButton
+                                            size="small"
+                                            variant="outlined"
+                                            color="inherit"
+                                            aria-label={t`Folder cover style`}
+                                            sx={{ px: 0.75, minHeight: 30, borderColor: 'divider' }}
+                                            {...bindTrigger(popupState)}
+                                        >
+                                            <AutoAwesomeMotionIcon fontSize="small" />
+                                        </CustomIconButton>
+                                    </CustomTooltip>
+                                    {popupState.isOpen && (
+                                        <Menu {...bindMenu(popupState)}>
+                                            {(onClose) => (
+                                                <>
+                                                    <MenuItem
+                                                        Icon={
+                                                            thumbnailStyle === 'comic_stack'
+                                                                ? CheckIcon
+                                                                : AutoAwesomeMotionIcon
+                                                        }
+                                                        selected={thumbnailStyle === 'comic_stack'}
+                                                        title={t`Comic stack`}
+                                                        onClick={() => {
+                                                            onChangeThumbnailStyle('comic_stack');
+                                                            onClose();
+                                                        }}
+                                                    />
+                                                    <MenuItem
+                                                        Icon={thumbnailStyle === 'deck_stack' ? CheckIcon : LayersIcon}
+                                                        selected={thumbnailStyle === 'deck_stack'}
+                                                        title={t`Card deck`}
+                                                        onClick={() => {
+                                                            onChangeThumbnailStyle('deck_stack');
+                                                            onClose();
+                                                        }}
+                                                    />
+                                                    <MenuItem
+                                                        Icon={thumbnailStyle === 'grid' ? CheckIcon : GridViewIcon}
+                                                        selected={thumbnailStyle === 'grid'}
+                                                        title={t`Cover grid`}
+                                                        onClick={() => {
+                                                            onChangeThumbnailStyle('grid');
+                                                            onClose();
+                                                        }}
+                                                    />
+                                                </>
+                                            )}
+                                        </Menu>
+                                    )}
+                                </>
+                            )}
+                        </PopupState>
+                    )}
+
                     <CustomTooltip title={t`Import folders JSON`}>
-                        <IconButton size="small" aria-label={t`Import folders JSON`} onClick={onImportJson}>
+                        <CustomIconButton
+                            size="small"
+                            variant="outlined"
+                            color="inherit"
+                            aria-label={t`Import folders JSON`}
+                            onClick={onImportJson}
+                            sx={{ px: 0.75, minHeight: 30, borderColor: 'divider' }}
+                        >
                             <UploadIcon fontSize="small" />
-                        </IconButton>
+                        </CustomIconButton>
                     </CustomTooltip>
 
                     {hasAnyFolders && (
                         <CustomTooltip title={t`Export folders JSON`}>
-                            <IconButton size="small" aria-label={t`Export folders JSON`} onClick={onExportJson}>
+                            <CustomIconButton
+                                size="small"
+                                variant="outlined"
+                                color="inherit"
+                                aria-label={t`Export folders JSON`}
+                                onClick={onExportJson}
+                                sx={{ px: 0.75, minHeight: 30, borderColor: 'divider' }}
+                            >
                                 <DownloadIcon fontSize="small" />
-                            </IconButton>
+                            </CustomIconButton>
                         </CustomTooltip>
                     )}
                 </Stack>
