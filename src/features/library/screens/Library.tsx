@@ -54,6 +54,8 @@ import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 import type { MangaIdInfo } from '@/features/manga/Manga.types.ts';
 import { OffsetComponent } from '@/base/OffsetComponent.tsx';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
+import { LibraryFolderSection } from '@/features/folders/components/LibraryFolderSection.tsx';
+import { useLibraryFolderView } from '@/features/folders/hooks/useLibraryFolderView.ts';
 
 const TitleWithSizeTag = styled('span')({
     display: 'flex',
@@ -105,18 +107,21 @@ export function Library() {
     } = requestManager.useGetCategoryMangas(activeTab?.id, { skip: !activeTab });
     const categoryMangas = categoryMangaResponse?.mangas.nodes ?? STABLE_EMPTY_ARRAY;
     const {
-        visibleMangas: mangas,
+        visibleMangas: categoryVisibleMangas,
         searchSuggestions,
         showFilteredOutMessage,
         filterKey,
     } = useGetVisibleLibraryMangas(categoryMangas, activeTab);
+    const folderView = useLibraryFolderView(activeTab, categoryMangas, categoryVisibleMangas, query);
+    const mangas = folderView.visibleMangas;
+    const effectiveFilterKey = `${filterKey}-${folderView.folderFilterKey}`;
 
     const getTabCount = (tab: (typeof tabs)[number]) => {
-        if (mangaLoading || tab !== activeTab || mangas.length === tab.mangas.totalCount) {
+        if (mangaLoading || tab !== activeTab || categoryVisibleMangas.length === tab.mangas.totalCount) {
             return tab.mangas.totalCount;
         }
 
-        return `${mangas.length}/${tab.mangas.totalCount}`;
+        return `${categoryVisibleMangas.length}/${tab.mangas.totalCount}`;
     };
 
     const retryFetchCategoryMangas = useCallback(
@@ -249,8 +254,38 @@ export function Library() {
     );
 
     const handleTabChange = (newTab: number) => {
+        folderView.navigateFolder(null);
         setTabSearchParam(newTab);
     };
+
+    const shouldRenderMangaGrid =
+        mangaLoading ||
+        Boolean(mangaError) ||
+        mangas.length > 0 ||
+        showFilteredOutMessage ||
+        (folderView.visibleSubfolders.length === 0 && (!folderView.activeFolder || folderView.flatView));
+
+    const folderSection = activeTab ? (
+        <LibraryFolderSection
+            categoryId={activeTab.id}
+            categoryName={activeTab.name}
+            ancestors={folderView.ancestors}
+            activeFolder={folderView.activeFolder}
+            visibleSubfolders={folderView.visibleSubfolders}
+            statsByFolderId={folderView.statsByFolderId}
+            liveCategoryMangas={folderView.liveCategoryMangas}
+            hasVisibleMangas={mangas.length > 0}
+            categoryHasFolders={folderView.categoryHasFolders}
+            hasAnyFolders={folderView.hasAnyFolders}
+            includeSubfolders={folderView.includeSubfolders}
+            flatView={folderView.flatView}
+            dormantCount={folderView.dormantCount}
+            isSearching={Boolean(query)}
+            onNavigateFolder={folderView.navigateFolder}
+            onToggleIncludeSubfolders={folderView.toggleIncludeSubfolders}
+            onToggleFlatView={folderView.toggleFlatView}
+        />
+    ) : null;
 
     if (tabsError != null || librarySizeResponse.error) {
         return (
@@ -282,19 +317,22 @@ export function Library() {
         return (
             <>
                 {triggerGlobalSearchButton}
-                <LibraryMangaGrid
-                    // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
-                    key={filterKey}
-                    mangas={mangas}
-                    message={mangaError ? t`Could not load manga` : t`Your library is empty`}
-                    messageExtra={mangaError?.message}
-                    isLoading={mangaLoading}
-                    selectedMangaIds={selectedItemIds}
-                    isSelectModeActive={isSelectModeActive}
-                    handleSelection={handleSelect}
-                    showFilteredOutMessage={!mangaError && showFilteredOutMessage}
-                    retry={mangaError && retryFetchCategoryMangas}
-                />
+                {folderSection}
+                {shouldRenderMangaGrid && (
+                    <LibraryMangaGrid
+                        // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
+                        key={effectiveFilterKey}
+                        mangas={mangas}
+                        message={mangaError ? t`Could not load manga` : t`Your library is empty`}
+                        messageExtra={mangaError?.message}
+                        isLoading={mangaLoading}
+                        selectedMangaIds={selectedItemIds}
+                        isSelectModeActive={isSelectModeActive}
+                        handleSelection={handleSelect}
+                        showFilteredOutMessage={!mangaError && showFilteredOutMessage}
+                        retry={mangaError && retryFetchCategoryMangas}
+                    />
+                )}
                 {selectionFab}
             </>
         );
@@ -323,19 +361,24 @@ export function Library() {
             {tabs.map((tab) => (
                 <TabPanel key={tab.id} index={tab.order} currentIndex={activeTab.order}>
                     {tab === activeTab && (
-                        <LibraryMangaGrid
-                            // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
-                            key={filterKey}
-                            mangas={mangas}
-                            message={mangaError ? t`Could not load manga` : t`The category is empty`}
-                            messageExtra={mangaError?.message}
-                            isLoading={mangaLoading}
-                            selectedMangaIds={selectedItemIds}
-                            isSelectModeActive={isSelectModeActive}
-                            handleSelection={handleSelect}
-                            showFilteredOutMessage={!mangaError && showFilteredOutMessage}
-                            retry={mangaError && retryFetchCategoryMangas}
-                        />
+                        <>
+                            {folderSection}
+                            {shouldRenderMangaGrid && (
+                                <LibraryMangaGrid
+                                    // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
+                                    key={effectiveFilterKey}
+                                    mangas={mangas}
+                                    message={mangaError ? t`Could not load manga` : t`The category is empty`}
+                                    messageExtra={mangaError?.message}
+                                    isLoading={mangaLoading}
+                                    selectedMangaIds={selectedItemIds}
+                                    isSelectModeActive={isSelectModeActive}
+                                    handleSelection={handleSelect}
+                                    showFilteredOutMessage={!mangaError && showFilteredOutMessage}
+                                    retry={mangaError && retryFetchCategoryMangas}
+                                />
+                            )}
+                        </>
                     )}
                 </TabPanel>
             ))}

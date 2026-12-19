@@ -17,6 +17,6 @@ export default defineConfig({
     },
     test: {
         environment: 'node',
-        include: ['src/features/readingLists/**/*.test.ts'],
+        include: ['src/features/readingLists/**/*.test.ts', 'src/features/folders/**/*.test.ts'],
     },
 });

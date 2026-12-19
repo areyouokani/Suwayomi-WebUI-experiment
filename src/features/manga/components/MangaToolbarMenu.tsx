@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import DriveFileMoveIcon from '@mui/icons-material/DriveFileMove';
 import Label from '@mui/icons-material/Label';
 import MoreHoriz from '@mui/icons-material/MoreHoriz';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
@@ -26,6 +27,7 @@ import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
+import { MoveToFolderDialog } from '@/features/folders/components/MoveToFolderDialog.tsx';
 import { AddToReadingListDialog } from '@/features/readingLists/components/AddToReadingListDialog.tsx';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
 import { ThemeCreationDialog } from '@/features/theme/components/CreateThemeDialog.tsx';
@@ -69,6 +71,18 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
             mangaIds: [manga.id],
             mangaTitleHint: manga.title,
         }).catch(defaultPromiseErrorHandler('MangaToolbarMenu::addToReadingList'));
+    };
+
+    const openMoveToFolder = () => {
+        AwaitableComponent.show(MoveToFolderDialog, {
+            mangas: [
+                {
+                    mangaId: manga.id,
+                    seriesTitle: manga.title,
+                    sourceId: manga.sourceId,
+                },
+            ],
+        }).catch(defaultPromiseErrorHandler('MangaToolbarMenu::moveToFolder'));
     };
 
     // oxlint-disable-next-line unicorn/consistent-function-scoping
@@ -151,6 +165,11 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                                     color="inherit"
                                 >
                                     <Label />
+                                </IconButton>
+                            </CustomTooltip>
+                            <CustomTooltip title={t`Move to Folder…`}>
+                                <IconButton onClick={openMoveToFolder} color="inherit">
+                                    <DriveFileMoveIcon />
                                 </IconButton>
                             </CustomTooltip>
                         </>
@@ -242,6 +261,18 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                                     <Label fontSize="small" />
                                 </ListItemIcon>
                                 <ListItemText>{t`Edit manga categories`}</ListItemText>
+                            </MenuItem>,
+                            <MenuItem
+                                key="folders"
+                                onClick={() => {
+                                    openMoveToFolder();
+                                    handleClose();
+                                }}
+                            >
+                                <ListItemIcon>
+                                    <DriveFileMoveIcon fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText>{t`Move to Folder…`}</ListItemText>
                             </MenuItem>,
                         ]}
                         <ShareGuard>
