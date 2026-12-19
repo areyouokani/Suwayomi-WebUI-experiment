@@ -190,6 +190,16 @@ export const AppRoutes = {
                 ...UrlUtil.createQueryParam(search),
             }),
     },
+    readingLists: {
+        match: 'reading-lists',
+        path: '/reading-lists',
+        children: {
+            detail: {
+                match: ':listId',
+                path: (listId: string) => `/reading-lists/${listId}`,
+            },
+        },
+    },
     updates: {
         match: 'updates',
         path: '/updates',

@@ -9,3 +9,6 @@ dev-dist/*
 
 src/lib/graphql/schema.json
 .oxlintrc.jsonc
+AGENTS.md
+test-results/
+playwright-report/

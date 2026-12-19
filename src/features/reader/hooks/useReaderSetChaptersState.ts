@@ -33,7 +33,8 @@ export const useReaderSetChaptersState = (
     chapterListOptions: ChapterListFilterOptions,
 ) => {
     const navigate = useNavigate();
-    const locationState = useLocation<RouteStateReader>().state;
+    const location = useLocation<RouteStateReader>();
+    const locationState = location.state;
 
     const { updateInitialChapter } = locationState ?? STABLE_EMPTY_OBJECT;
     const finalInitialChapter = updateInitialChapter ? undefined : initialChapter;
@@ -74,10 +75,13 @@ export const useReaderSetChaptersState = (
         const hasInitialChapterChanged = newInitialChapter != null && newInitialChapter.id !== finalInitialChapter?.id;
 
         if (hasInitialChapterChanged) {
-            navigate('', {
-                replace: true,
-                state: { ...locationState, ...AppRoutes.reader.state({ updateInitialChapter: undefined }) },
-            });
+            navigate(
+                { search: location.search },
+                {
+                    replace: true,
+                    state: { ...locationState, ...AppRoutes.reader.state({ updateInitialChapter: undefined }) },
+                },
+            );
         }
 
         getReaderChaptersStore().setReaderStateChapters((prevState) => {

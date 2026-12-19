@@ -8,6 +8,7 @@
 
 import Label from '@mui/icons-material/Label';
 import MoreHoriz from '@mui/icons-material/MoreHoriz';
+import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import Refresh from '@mui/icons-material/Refresh';
 import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -25,6 +26,7 @@ import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
+import { AddToReadingListDialog } from '@/features/readingLists/components/AddToReadingListDialog.tsx';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
 import { ThemeCreationDialog } from '@/features/theme/components/CreateThemeDialog.tsx';
 import type {
@@ -59,6 +61,14 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
 
     const openCategorySelection = () => {
         AwaitableComponent.show(CategorySelect, { mangaId: manga.id });
+    };
+
+    const openAddToReadingList = () => {
+        AwaitableComponent.show(AddToReadingListDialog, {
+            mode: 'mangas',
+            mangaIds: [manga.id],
+            mangaTitleHint: manga.title,
+        }).catch(defaultPromiseErrorHandler('MangaToolbarMenu::addToReadingList'));
     };
 
     // oxlint-disable-next-line unicorn/consistent-function-scoping
@@ -108,6 +118,11 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                             </IconButton>
                         </CustomTooltip>
                     </ShareGuard>
+                    <CustomTooltip title={t`Add to Reading List…`}>
+                        <IconButton onClick={openAddToReadingList} color="inherit">
+                            <PlaylistAddIcon />
+                        </IconButton>
+                    </CustomTooltip>
                     {manga.inLibrary && (
                         <>
                             <CustomTooltip title={t`Migrate`}>
@@ -185,6 +200,17 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                                 <ListItemText>{t`Save dynamic color theme`}</ListItemText>
                             </MenuItem>
                         )}
+                        <MenuItem
+                            onClick={() => {
+                                openAddToReadingList();
+                                handleClose();
+                            }}
+                        >
+                            <ListItemIcon>
+                                <PlaylistAddIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText>{t`Add to Reading List…`}</ListItemText>
+                        </MenuItem>
                         {manga.inLibrary && [
                             <MenuItem
                                 key="migrate"

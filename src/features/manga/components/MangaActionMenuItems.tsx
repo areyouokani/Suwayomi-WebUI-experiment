@@ -13,6 +13,7 @@ import RemoveDone from '@mui/icons-material/RemoveDone';
 import Done from '@mui/icons-material/Done';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Label from '@mui/icons-material/Label';
+import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import { useMemo, useState } from 'react';
 import SyncAltIcon from '@mui/icons-material/SyncAlt';
 import SyncIcon from '@mui/icons-material/Sync';
@@ -43,6 +44,7 @@ import type {
 } from '@/features/manga/Manga.types.ts';
 import { MANGA_ACTION_TO_TRANSLATION } from '@/features/manga/Manga.constants.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
+import { AddToReadingListDialog } from '@/features/readingLists/components/AddToReadingListDialog.tsx';
 import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 
 type BaseProps = { onClose: () => void; setHideMenu: (hide: boolean) => void };
@@ -185,6 +187,19 @@ export const MangaActionMenuItems = ({
                 }}
                 Icon={Label}
                 title={getMenuItemTitle('change_categories', selectedMangas.length)}
+            />
+            <MenuItem
+                onClick={() => {
+                    AwaitableComponent.show(AddToReadingListDialog, {
+                        mode: 'mangas',
+                        mangaIds: isSingleMode ? [manga.id] : Mangas.getIds(selectedMangas),
+                        mangaTitleHint: manga?.title,
+                    }).catch(defaultPromiseErrorHandler('MangaActionMenuItems::addToReadingList'));
+                    setHideMenu(true);
+                    onClose();
+                }}
+                Icon={PlaylistAddIcon}
+                title={t`Add to Reading List…`}
             />
             <MenuItem
                 onClick={() => performAction('remove_from_library', selectedMangas)}

@@ -37,6 +37,7 @@ import {
 } from '@/features/reader/stores/ReaderStore.ts';
 import { READER_BACKGROUND_TO_COLOR } from '@/features/reader/settings/ReaderSettings.constants.tsx';
 import { getPage } from '@/features/reader/overlay/progress-bar/ReaderProgressBar.utils.tsx';
+import { ReadingListTransitionActions } from '@/features/readingLists/reader/ReadingListTransitionActions.tsx';
 
 const ChapterInfo = ({
     title,
@@ -227,6 +228,7 @@ const BaseReaderTransitionPage = ({
                         </Button>
                     </Stack>
                 )}
+                <ReadingListTransitionActions type={type} />
             </Stack>
         </Stack>
     );
