@@ -9,17 +9,48 @@
 import type { ReadingListSidecarV1 } from '@/features/readingLists/ReadingLists.types.ts';
 import type { ReadingListGraphQLDataSource } from '@/features/readingLists/resolver/readingListResolver.ts';
 import { createSuwayomiGraphQLDataSource } from '@/features/readingLists/resolver/suwayomiGraphQLDataSource.ts';
-import { ReadingListRepository } from '@/features/readingLists/storage/readingListDb.ts';
+import type {
+    IReadingListRepository,
+    LegacyReadingListMigrationResult,
+} from '@/features/readingLists/storage/readingListServerMetaRepo.ts';
+import {
+    GlobalMetaReadingListRepository,
+    migrateLegacyIndexedDbReadingListsToServer,
+} from '@/features/readingLists/storage/readingListServerMetaRepo.ts';
+import { createSuwayomiServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
 
-let repositorySingleton: ReadingListRepository | null = null;
+let repositorySingleton: GlobalMetaReadingListRepository | null = null;
 let dataSourceSingleton: ReadingListGraphQLDataSource | null = null;
+let migrationPromise: Promise<LegacyReadingListMigrationResult> | null = null;
 
-export const getReadingListRepository = (): ReadingListRepository => {
+export const getReadingListRepository = (): IReadingListRepository => {
     if (!repositorySingleton) {
-        repositorySingleton = new ReadingListRepository();
+        repositorySingleton = new GlobalMetaReadingListRepository({
+            client: createSuwayomiServerMetaClient(),
+        });
     }
 
     return repositorySingleton;
+};
+
+export const refreshReadingListsFromServer = async (): Promise<void> => {
+    getReadingListRepository();
+    if (repositorySingleton) {
+        await repositorySingleton.refreshFromServer(true);
+    }
+};
+
+export const migrateLegacyReadingListsIfNeeded = (): Promise<LegacyReadingListMigrationResult> => {
+    if (!migrationPromise) {
+        getReadingListRepository();
+        migrationPromise = migrateLegacyIndexedDbReadingListsToServer(repositorySingleton!).catch(() => ({
+            migrated: false,
+            migratedListCount: 0,
+            migratedItemCount: 0,
+        }));
+    }
+
+    return migrationPromise;
 };
 
 export const getReadingListDataSource = (): ReadingListGraphQLDataSource => {

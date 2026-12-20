@@ -322,10 +322,10 @@ export const ReadingListQueueRow = memo((props: ReadingListQueueRowProps) => {
     return (
         <Box
             ref={setNodeRef}
-            sx={applyStyles(isDragging, { opacity: 0.25 })}
-            style={{
+            sx={{
                 transform: CSS.Translate.toString(transform),
                 transition,
+                ...applyStyles(isDragging, { opacity: 0.25 }),
             }}
         >
             <ReadingListQueueRowContent

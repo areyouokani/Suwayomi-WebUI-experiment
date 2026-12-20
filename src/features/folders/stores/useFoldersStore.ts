@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import { t } from '@lingui/core/macro';
 import { create } from 'zustand';
 import type {
     FolderDeleteMode,
@@ -14,8 +15,9 @@ import type {
     FolderRecord,
     FolderSidecarV1,
 } from '@/features/folders/Folders.types.ts';
-import { getFolderRepository } from '@/features/folders/services/folderService.ts';
+import { getFolderRepository, migrateLegacyFoldersIfNeeded } from '@/features/folders/services/folderService.ts';
 import type { FolderImportMode } from '@/features/folders/storage/folderDb.ts';
+import { FolderNotifications } from '@/features/folders/utils/folderNotifications.ts';
 import { sortFoldersByPosition } from '@/features/folders/utils/folderTree.ts';
 
 interface FoldersStoreState {
@@ -83,6 +85,10 @@ export const useFoldersStore = create<FoldersStoreState>((set, get) => ({
     async loadAll() {
         set({ isLoading: true, error: null });
         try {
+            const migration = await migrateLegacyFoldersIfNeeded();
+            if (migration.migrated) {
+                FolderNotifications.info(t`Migrated local folders to Suwayomi server`);
+            }
             const repo = getFolderRepository();
             const { folders, items } = await repo.getAllState();
             set({ folders, items, isLoading: false, hasLoaded: true });

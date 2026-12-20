@@ -161,11 +161,74 @@ const buildServerSettings = () => ({
     syncYomiHost: '',
 });
 
-test('nested folders smoke: create tree -> move & multi-folder -> recursive stats -> export/wipe/import -> dormant restore & prune', async ({
+test('nested folders smoke: create tree -> move & multi-folder -> recursive stats -> server meta persistence & export/wipe/import -> dormant restore & prune', async ({
     page,
 }) => {
     let batmanInComics = true;
-    let comicsMeta: Array<{ __typename: 'CategoryMetaType'; categoryId: number; key: string; value: string }> = [];
+    const categoryMetaById = new Map<number, Map<string, string>>([
+        [0, new Map()],
+        [1, new Map()],
+        [2, new Map()],
+    ]);
+
+    const getCategoryMetaNodes = (categoryId: number) =>
+        [...(categoryMetaById.get(categoryId)?.entries() ?? [])].map(([key, value]) => ({
+            __typename: 'CategoryMetaType' as const,
+            categoryId,
+            key,
+            value,
+        }));
+
+    const applyCategoryMetaDeletes = (
+        items: Array<{ categoryIds: number[]; keys?: string[]; prefixes?: string[] }> | undefined,
+    ) => {
+        const deleted: Array<{ __typename: 'CategoryMetaType'; categoryId: number; key: string; value: string }> = [];
+        (items ?? []).forEach((item) => {
+            item.categoryIds.forEach((categoryId) => {
+                const map = categoryMetaById.get(categoryId);
+                if (!map) {
+                    return;
+                }
+                const keysToDelete = new Set<string>(item.keys ?? []);
+                (item.prefixes ?? []).forEach((prefix) => {
+                    map.forEach((_val, existingKey) => {
+                        if (existingKey.startsWith(prefix)) {
+                            keysToDelete.add(existingKey);
+                        }
+                    });
+                });
+                keysToDelete.forEach((key) => {
+                    if (map.has(key)) {
+                        deleted.push({
+                            __typename: 'CategoryMetaType',
+                            categoryId,
+                            key,
+                            value: map.get(key) ?? '',
+                        });
+                        map.delete(key);
+                    }
+                });
+            });
+        });
+        return deleted;
+    };
+
+    const applyCategoryMetaSets = (
+        items: Array<{ categoryIds: number[]; metas: Array<{ key: string; value: string }> }> | undefined,
+    ) => {
+        const updated: Array<{ __typename: 'CategoryMetaType'; categoryId: number; key: string; value: string }> = [];
+        (items ?? []).forEach((item) => {
+            item.categoryIds.forEach((categoryId) => {
+                const map = categoryMetaById.get(categoryId) ?? new Map<string, string>();
+                categoryMetaById.set(categoryId, map);
+                item.metas.forEach(({ key, value }) => {
+                    map.set(key, value);
+                    updated.push({ __typename: 'CategoryMetaType', categoryId, key, value });
+                });
+            });
+        });
+        return updated;
+    };
 
     const getLiveMangas = () => [
         makeMockManga(10, 'Batman (2016)', 5, batmanInComics ? [1] : [2]),
@@ -183,7 +246,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                 name: 'Default',
                 order: 0,
                 default: true,
-                meta: [],
+                meta: getCategoryMetaNodes(0),
                 mangas: {
                     __typename: 'MangaNodeList',
                     totalCount: 0,
@@ -195,7 +258,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                 name: 'Comics',
                 order: 1,
                 default: false,
-                meta: comicsMeta,
+                meta: getCategoryMetaNodes(1),
                 mangas: {
                     __typename: 'MangaNodeList',
                     totalCount: live.filter((m) => m._categoryIds.includes(1)).length,
@@ -207,7 +270,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                 name: 'Manga',
                 order: 2,
                 default: false,
-                meta: [],
+                meta: getCategoryMetaNodes(2),
                 mangas: {
                     __typename: 'MangaNodeList',
                     totalCount: live.filter((m) => m._categoryIds.includes(2)).length,
@@ -388,6 +451,54 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                 };
                 break;
             }
+            case 'UPDATE_CATEGORY_METADATA': {
+                const preDeleted = vars?.hasPreUpdateDeletions
+                    ? applyCategoryMetaDeletes(vars?.preUpdateDeleteInput?.items)
+                    : [];
+                const updated = vars?.hasUpdates ? applyCategoryMetaSets(vars?.updateInput?.items) : [];
+                const postDeleted = vars?.hasPostUpdateDeletions
+                    ? applyCategoryMetaDeletes(vars?.postUpdateDeleteInput?.items)
+                    : [];
+                const migrated = vars?.isMigration ? applyCategoryMetaSets(vars?.migrateInput?.items) : [];
+
+                responseBody = {
+                    data: {
+                        ...(vars?.hasPreUpdateDeletions
+                            ? {
+                                  preUpdateDeletedMeta: {
+                                      __typename: 'DeleteCategoryMetasPayload',
+                                      metas: preDeleted,
+                                  },
+                              }
+                            : {}),
+                        ...(vars?.hasUpdates
+                            ? {
+                                  updatedMeta: {
+                                      __typename: 'SetCategoryMetasPayload',
+                                      metas: updated,
+                                  },
+                              }
+                            : {}),
+                        ...(vars?.hasPostUpdateDeletions
+                            ? {
+                                  postUpdateDeletedMeta: {
+                                      __typename: 'DeleteCategoryMetasPayload',
+                                      metas: postDeleted,
+                                  },
+                              }
+                            : {}),
+                        ...(vars?.isMigration
+                            ? {
+                                  migrationMeta: {
+                                      __typename: 'SetCategoryMetasPayload',
+                                      metas: migrated,
+                                  },
+                              }
+                            : {}),
+                    },
+                };
+                break;
+            }
             case 'GET_MANGAS_COUNT': {
                 const live = getLiveMangas();
                 responseBody = {
@@ -562,14 +673,13 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
 
     await expect.poll(getSubfolderOrder).toEqual(['Batman', 'Superman']);
 
-    comicsMeta = [
-        { __typename: 'CategoryMetaType', categoryId: 1, key: 'webUI_sortBy', value: 'alphabetically' },
-        { __typename: 'CategoryMetaType', categoryId: 1, key: 'webUI_sortDesc', value: 'true' },
-    ];
+    categoryMetaById.get(1)!.set('webUI_sortBy', 'alphabetically');
+    categoryMetaById.get(1)!.set('webUI_sortDesc', 'true');
     await page.reload();
     await expect.poll(getSubfolderOrder).toEqual(['Superman', 'Batman']);
 
-    comicsMeta = [];
+    categoryMetaById.get(1)!.delete('webUI_sortBy');
+    categoryMetaById.get(1)!.delete('webUI_sortDesc');
     await page.reload();
     await expect.poll(getSubfolderOrder).toEqual(['Batman', 'Superman']);
 
@@ -599,7 +709,19 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await expect(page.getByText('Detective Comics (2016)')).toBeVisible();
     await page.getByRole('button', { name: 'Flat view' }).click();
 
-    // 6. Export JSON sidecar -> wipe IndexedDB -> Import via FolderImportReviewDrawer
+    // 6. Verify folders survive browser IndexedDB wipe (persisted in server CategoryMeta), then wipe server meta & restore via JSON sidecar import
+    await page.evaluate(async () => {
+        await new Promise<void>((resolve, reject) => {
+            const req = indexedDB.deleteDatabase('suwayomi_folders');
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+            req.onblocked = () => resolve();
+        });
+    });
+
+    await page.goto('/library');
+    await expect(page.locator('[aria-label="2 series • 2 folders"]')).toBeVisible();
+
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export folders JSON' }).click();
     const download = await downloadPromise;
@@ -612,12 +734,11 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     expect(exportedJson.folders).toHaveLength(4);
     expect(exportedJson.items).toHaveLength(3);
 
-    await page.evaluate(async () => {
-        await new Promise<void>((resolve, reject) => {
-            const req = indexedDB.deleteDatabase('suwayomi_folders');
-            req.onsuccess = () => resolve();
-            req.onerror = () => reject(req.error);
-            req.onblocked = () => resolve();
+    categoryMetaById.forEach((metaMap) => {
+        [...metaMap.keys()].forEach((key) => {
+            if (key.startsWith('suwayomiOrg_')) {
+                metaMap.delete(key);
+            }
         });
     });
 

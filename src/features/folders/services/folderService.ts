@@ -10,16 +10,40 @@ import type { MangaBaseFieldsFragment } from '@/lib/graphql/generated/graphql.ts
 import { MANGA_BASE_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import type { FolderMangaSnapshotInput, FolderSidecarV1 } from '@/features/folders/Folders.types.ts';
-import { FolderRepository } from '@/features/folders/storage/folderDb.ts';
+import type {
+    IFolderRepository,
+    LegacyFolderMigrationResult,
+} from '@/features/folders/storage/folderServerMetaRepo.ts';
+import {
+    CategoryMetaFolderRepository,
+    migrateLegacyIndexedDbFoldersToServer,
+} from '@/features/folders/storage/folderServerMetaRepo.ts';
+import { createSuwayomiServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
 
-let repositoryInstance: FolderRepository | null = null;
+let repositoryInstance: CategoryMetaFolderRepository | null = null;
+let migrationPromise: Promise<LegacyFolderMigrationResult> | null = null;
 
-export const getFolderRepository = (): FolderRepository => {
+export const getFolderRepository = (): IFolderRepository => {
     if (!repositoryInstance) {
-        repositoryInstance = new FolderRepository();
+        repositoryInstance = new CategoryMetaFolderRepository({
+            client: createSuwayomiServerMetaClient(),
+        });
     }
 
     return repositoryInstance;
+};
+
+export const migrateLegacyFoldersIfNeeded = (): Promise<LegacyFolderMigrationResult> => {
+    if (!migrationPromise) {
+        const repo = getFolderRepository() as CategoryMetaFolderRepository;
+        migrationPromise = migrateLegacyIndexedDbFoldersToServer(repo).catch(() => ({
+            migrated: false,
+            migratedFolderCount: 0,
+            migratedItemCount: 0,
+        }));
+    }
+
+    return migrationPromise;
 };
 
 export const buildFolderMangaSnapshotsFromCache = (mangaIds: readonly number[]): FolderMangaSnapshotInput[] =>

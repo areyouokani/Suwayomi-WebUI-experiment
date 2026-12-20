@@ -137,7 +137,45 @@ const filterNodes = <T extends { id: number; mangaId?: number }>(
     return result;
 };
 
-const buildGraphQLResponse = (operationName: string | undefined, variables: Record<string, any> | undefined) => {
+const applyGlobalMetaDeletes = (
+    globalMeta: Map<string, string>,
+    input: { keys?: string[]; prefixes?: string[] } | undefined,
+) => {
+    const deleted: Array<{ __typename: 'GlobalMetaType'; key: string; value: string }> = [];
+    const keysToDelete = new Set<string>(input?.keys ?? []);
+    (input?.prefixes ?? []).forEach((prefix) => {
+        globalMeta.forEach((_value, existingKey) => {
+            if (existingKey.startsWith(prefix)) {
+                keysToDelete.add(existingKey);
+            }
+        });
+    });
+    keysToDelete.forEach((key) => {
+        if (globalMeta.has(key)) {
+            deleted.push({ __typename: 'GlobalMetaType', key, value: globalMeta.get(key) ?? '' });
+            globalMeta.delete(key);
+        }
+    });
+    return deleted;
+};
+
+const applyGlobalMetaSets = (
+    globalMeta: Map<string, string>,
+    input: { metas?: Array<{ key: string; value: string }> } | undefined,
+) => {
+    const updated: Array<{ __typename: 'GlobalMetaType'; key: string; value: string }> = [];
+    (input?.metas ?? []).forEach(({ key, value }) => {
+        globalMeta.set(key, value);
+        updated.push({ __typename: 'GlobalMetaType', key, value });
+    });
+    return updated;
+};
+
+const buildGraphQLResponse = (
+    operationName: string | undefined,
+    variables: Record<string, any> | undefined,
+    globalMeta: Map<string, string>,
+) => {
     switch (operationName) {
         case 'GET_ABOUT':
             return {
@@ -166,17 +204,50 @@ const buildGraphQLResponse = (operationName: string | undefined, variables: Reco
                     },
                 },
             };
-        case 'GET_GLOBAL_METADATAS':
+        case 'GET_GLOBAL_METADATAS': {
+            const nodes = [...globalMeta.entries()].map(([key, value]) => ({
+                __typename: 'GlobalMetaType',
+                key,
+                value,
+            }));
             return {
                 data: {
                     metas: {
                         __typename: 'GlobalMetaNodeList',
-                        nodes: [],
+                        nodes,
                         pageInfo: MOCK_PAGE_INFO,
-                        totalCount: 0,
+                        totalCount: nodes.length,
                     },
                 },
             };
+        }
+        case 'UPDATE_GLOBAL_METADATA': {
+            const preDeleted = variables?.hasPreUpdateDeletions
+                ? applyGlobalMetaDeletes(globalMeta, variables?.preUpdateDeleteInput)
+                : [];
+            const updated = variables?.hasUpdates ? applyGlobalMetaSets(globalMeta, variables?.updateInput) : [];
+            const postDeleted = variables?.hasPostUpdateDeletions
+                ? applyGlobalMetaDeletes(globalMeta, variables?.postUpdateDeleteInput)
+                : [];
+            const migrated = variables?.isMigration ? applyGlobalMetaSets(globalMeta, variables?.migrateInput) : [];
+
+            return {
+                data: {
+                    ...(variables?.hasPreUpdateDeletions
+                        ? { preUpdateDeletedMeta: { __typename: 'DeleteGlobalMetasPayload', metas: preDeleted } }
+                        : {}),
+                    ...(variables?.hasUpdates
+                        ? { updatedMeta: { __typename: 'SetGlobalMetasPayload', metas: updated } }
+                        : {}),
+                    ...(variables?.hasPostUpdateDeletions
+                        ? { postUpdateDeletedMeta: { __typename: 'DeleteGlobalMetasPayload', metas: postDeleted } }
+                        : {}),
+                    ...(variables?.isMigration
+                        ? { migrationMeta: { __typename: 'SetGlobalMetasPayload', metas: migrated } }
+                        : {}),
+                },
+            };
+        }
         case 'GET_SERVER_SETTINGS':
             return {
                 data: {
@@ -390,15 +461,16 @@ const buildGraphQLResponse = (operationName: string | undefined, variables: Reco
     }
 };
 
-test('reading lists smoke: paste -> export -> wipe IndexedDB -> import -> playback & isolated cursor advance', async ({
+test('reading lists smoke: paste -> server meta persistence -> export -> wipe server meta -> import -> playback & isolated cursor advance', async ({
     page,
 }) => {
+    const globalMeta = new Map<string, string>();
     await page.route('**/api/graphql', async (route) => {
         const postData = route.request().postDataJSON() as {
             operationName?: string;
             variables?: Record<string, any>;
         };
-        const responseBody = buildGraphQLResponse(postData?.operationName, postData?.variables);
+        const responseBody = buildGraphQLResponse(postData?.operationName, postData?.variables, globalMeta);
         await route.fulfill({
             status: 200,
             contentType: 'application/json',
@@ -460,7 +532,7 @@ test('reading lists smoke: paste -> export -> wipe IndexedDB -> import -> playba
     expect(exportedSidecar.lists[0].items[0].chapterId).toBe(101);
     expect(exportedSidecar.lists[0].items[2].chapterId).toBe(101);
 
-    // 5. Wipe IndexedDB and verify local state is cleared
+    // 5. Verify persistence survives browser IndexedDB wipe (stored in server GlobalMeta), then clear server meta and restore via JSON import
     await page.evaluate(async () => {
         await new Promise<void>((resolve, reject) => {
             const req = indexedDB.deleteDatabase('suwayomi_reading_lists');
@@ -468,6 +540,15 @@ test('reading lists smoke: paste -> export -> wipe IndexedDB -> import -> playba
             req.onerror = () => reject(req.error);
             req.onblocked = () => resolve();
         });
+    });
+
+    await page.goto('/reading-lists');
+    await expect(page.getByRole('link', { name: /Monster Men Crossover/ })).toBeVisible();
+
+    [...globalMeta.keys()].forEach((key) => {
+        if (key.startsWith('suwayomiOrg_')) {
+            globalMeta.delete(key);
+        }
     });
 
     await page.goto('/reading-lists');
@@ -513,12 +594,13 @@ test('reading lists smoke: paste -> export -> wipe IndexedDB -> import -> playba
 });
 
 test('reading lists index: sort options, direction toggle, persistence across reload, and search', async ({ page }) => {
+    const globalMeta = new Map<string, string>();
     await page.route('**/api/graphql', async (route) => {
         const postData = route.request().postDataJSON() as {
             operationName?: string;
             variables?: Record<string, any>;
         };
-        const responseBody = buildGraphQLResponse(postData?.operationName, postData?.variables);
+        const responseBody = buildGraphQLResponse(postData?.operationName, postData?.variables, globalMeta);
         await route.fulfill({
             status: 200,
             contentType: 'application/json',

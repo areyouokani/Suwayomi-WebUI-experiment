@@ -3339,6 +3339,14 @@ msgstr "Migrate \"{0}\""
 msgid "Migrate selected"
 msgstr "Migrate selected"
 
+#: src/features/folders/stores/useFoldersStore.ts
+msgid "Migrated local folders to Suwayomi server"
+msgstr "Migrated local folders to Suwayomi server"
+
+#: src/features/readingLists/stores/useReadingListsStore.ts
+msgid "Migrated local reading lists to Suwayomi server"
+msgstr "Migrated local reading lists to Suwayomi server"
+
 #: src/features/migration/screens/MigrationExecute.tsx
 msgid "Migrating"
 msgstr "Migrating"
