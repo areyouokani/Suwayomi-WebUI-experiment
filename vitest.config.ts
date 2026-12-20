@@ -21,6 +21,7 @@ export default defineConfig({
             'src/features/serverMeta/**/*.test.ts',
             'src/features/readingLists/**/*.test.ts',
             'src/features/folders/**/*.test.ts',
+            'src/features/history/**/*.test.ts',
         ],
     },
 });

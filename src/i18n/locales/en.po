@@ -228,6 +228,11 @@ msgstr "{0, plural, one {Remove # item ({1}) from \"{2}\"?} other {Remove # item
 msgid "{0, plural, one {Removed # item} other {Removed # items}}"
 msgstr "{0, plural, one {Removed # item} other {Removed # items}}"
 
+#. placeholder {0}: entries.length
+#: src/features/history/screens/History.tsx
+msgid "{0, plural, one {Removed entry from history} other {Removed # entries from history}}"
+msgstr "{0, plural, one {Removed entry from history} other {Removed # entries from history}}"
+
 #. placeholder {0}: autoScroll.value
 #: src/features/reader/auto-scroll/settings/quick-setting/ReaderNavBarDesktopAutoScroll.tsx
 msgid "{0, plural, one {Second} other {Seconds}}"
@@ -1078,6 +1083,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/folders/components/MoveFolderDialog.tsx
 #: src/features/folders/components/MoveToFolderDialog.tsx
 #: src/features/folders/components/PruneDormantDialog.tsx
+#: src/features/history/screens/History.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -1286,9 +1292,17 @@ msgstr "Clear cookies and cache"
 msgid "Clear filters"
 msgstr "Clear filters"
 
+#: src/features/history/screens/History.tsx
+msgid "Clear history"
+msgstr "Clear history"
+
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Clear notes"
 msgstr "Clear notes"
+
+#: src/features/history/screens/History.tsx
+msgid "Clear reading history?"
+msgstr "Clear reading history?"
 
 #: src/features/readingLists/screens/ReadingLists.tsx
 msgid "Clear search"
@@ -2396,6 +2410,10 @@ msgstr "Failed to advance reading list cursor"
 msgid "Failed to bulk relink items"
 msgstr "Failed to bulk relink items"
 
+#: src/features/history/screens/History.tsx
+msgid "Failed to clear history"
+msgstr "Failed to clear history"
+
 #: src/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx
 msgid "Failed to connect to KOReader Sync server."
 msgstr "Failed to connect to KOReader Sync server."
@@ -2470,6 +2488,10 @@ msgstr "Failed to read JSON file"
 #: src/features/readingLists/components/RelinkItemDialog.tsx
 msgid "Failed to relink item"
 msgstr "Failed to relink item"
+
+#: src/features/history/screens/History.tsx
+msgid "Failed to remove from history"
+msgstr "Failed to remove from history"
 
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Failed to remove item"
@@ -2847,6 +2869,10 @@ msgstr "Hikari connection pool"
 #: src/features/settings/screens/Settings.tsx
 msgid "History"
 msgstr "History"
+
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "History entry options"
+msgstr "History entry options"
 
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Horizontal"
@@ -3621,6 +3647,10 @@ msgstr "Modern"
 msgid "More"
 msgstr "More"
 
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "More options"
+msgstr "More options"
+
 #: src/features/theme/Themes.ts
 msgid "Mountain Sunset"
 msgstr "Mountain Sunset"
@@ -4294,6 +4324,10 @@ msgstr "Reader width"
 msgid "Reading direction"
 msgstr "Reading direction"
 
+#: src/features/history/screens/History.tsx
+msgid "Reading history cleared"
+msgstr "Reading history cleared"
+
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Reading List"
 msgstr "Reading List"
@@ -4483,6 +4517,14 @@ msgstr "Remove"
 msgid "Remove {0} tracking?"
 msgstr "Remove {0} tracking?"
 
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "Remove all {groupTotalCount} entries for this day from history"
+msgstr "Remove all {groupTotalCount} entries for this day from history"
+
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "Remove all history for this series"
+msgstr "Remove all history for this series"
+
 #: src/features/readingLists/components/ReadingListBlockCard.tsx
 msgid "Remove block"
 msgstr "Remove block"
@@ -4494,6 +4536,10 @@ msgstr "Remove bookmark"
 #: src/features/chapter/Chapter.constants.ts
 msgid "Remove bookmarks from selected"
 msgstr "Remove bookmarks from selected"
+
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "Remove from history"
+msgstr "Remove from history"
 
 #: src/features/readingLists/components/ReadingListQueueRow.tsx
 msgid "Remove from list"
@@ -4517,9 +4563,17 @@ msgstr "Remove manga from categories when removing them from the library"
 msgid "Remove non library manga from categories"
 msgstr "Remove non library manga from categories"
 
+#: src/features/history/components/ChapterHistoryCard.tsx
+msgid "Remove only this chapter"
+msgstr "Remove only this chapter"
+
 #: src/features/manga/Manga.constants.ts
 msgid "Remove selected from the library"
 msgstr "Remove selected from the library"
+
+#: src/features/history/screens/History.tsx
+msgid "Removed \"{mangaTitle}\" from history"
+msgstr "Removed \"{mangaTitle}\" from history"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Removed non library manga from categories"
@@ -5498,6 +5552,10 @@ msgstr "This reading list is empty"
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""
 msgstr "This will delete the saved search \"{savedSearch}\""
+
+#: src/features/history/screens/History.tsx
+msgid "This will remove all entries from your reading history. Your read chapters, bookmarks, and downloads will not be affected."
+msgstr "This will remove all entries from your reading history. Your read chapters, bookmarks, and downloads will not be affected."
 
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "This will remove the tracking locally."
