@@ -3119,6 +3119,10 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/features/navigation-bar/NavigationBar.constants.ts
+msgid "Lists"
+msgstr "Lists"
+
 #: src/features/theme/components/ThemePreview.tsx
 msgid "Loading theme fonts…"
 msgstr "Loading theme fonts…"
@@ -4091,7 +4095,6 @@ msgstr "Reading list options"
 msgid "Reading list updated"
 msgstr "Reading list updated"
 
-#: src/features/navigation-bar/NavigationBar.constants.ts
 #: src/features/readingLists/screens/ReadingLists.tsx
 msgid "Reading Lists"
 msgstr "Reading Lists"

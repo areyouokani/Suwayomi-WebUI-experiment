@@ -42,7 +42,7 @@ const NAVIGATION_BAR_BASE_ITEMS = [
     },
     {
         path: AppRoutes.readingLists.path,
-        title: msg`Reading Lists`,
+        title: msg`Lists`,
         SelectedIconComponent: FormatListNumberedIcon,
         IconComponent: FormatListNumberedIcon,
         show: 'both',
