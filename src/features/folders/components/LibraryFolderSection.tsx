@@ -171,6 +171,34 @@ export const LibraryFolderSection = ({
         [exportSidecar, t],
     );
 
+    const handleCreateSubfolder = useCallback((parent: FolderRecord) => {
+        setCreateParentFolder(parent);
+    }, []);
+
+    const handleExportFolderClick = useCallback(
+        (target: FolderRecord) => {
+            void handleExportSingleFolder(target);
+        },
+        [handleExportSingleFolder],
+    );
+
+    const renderFolderCard = (folder: FolderRecord) => (
+        <FolderCard
+            key={folder.id}
+            folder={folder}
+            stats={statsByFolderId[folder.id]}
+            gridLayout={effectiveGridLayout}
+            thumbnailStyle={thumbnailStyle}
+            showUnreadBadge={showUnreadBadge}
+            onOpen={handleOpenFolder}
+            onCreateSubfolder={handleCreateSubfolder}
+            onEdit={setEditingFolder}
+            onMove={setMovingFolder}
+            onExport={handleExportFolderClick}
+            onDelete={setDeletingFolder}
+        />
+    );
+
     const handleDeleteConfirm = useCallback(
         async (mode: FolderDeleteMode) => {
             if (!deletingFolder) {
@@ -259,24 +287,7 @@ export const LibraryFolderSection = ({
                     }}
                 >
                     {isListLayout ? (
-                        <Stack sx={{ gap: 1 }}>
-                            {visibleSubfolders.map((folder) => (
-                                <FolderCard
-                                    key={folder.id}
-                                    folder={folder}
-                                    stats={statsByFolderId[folder.id]}
-                                    gridLayout={effectiveGridLayout}
-                                    thumbnailStyle={thumbnailStyle}
-                                    showUnreadBadge={showUnreadBadge}
-                                    onOpen={handleOpenFolder}
-                                    onCreateSubfolder={(parent) => setCreateParentFolder(parent)}
-                                    onEdit={setEditingFolder}
-                                    onMove={setMovingFolder}
-                                    onExport={(target) => void handleExportSingleFolder(target)}
-                                    onDelete={setDeletingFolder}
-                                />
-                            ))}
-                        </Stack>
+                        <Stack sx={{ gap: 1 }}>{visibleSubfolders.map(renderFolderCard)}</Stack>
                     ) : (
                         <Box
                             sx={{
@@ -285,22 +296,7 @@ export const LibraryFolderSection = ({
                                 gap: 1,
                             }}
                         >
-                            {visibleSubfolders.map((folder) => (
-                                <FolderCard
-                                    key={folder.id}
-                                    folder={folder}
-                                    stats={statsByFolderId[folder.id]}
-                                    gridLayout={effectiveGridLayout}
-                                    thumbnailStyle={thumbnailStyle}
-                                    showUnreadBadge={showUnreadBadge}
-                                    onOpen={handleOpenFolder}
-                                    onCreateSubfolder={(parent) => setCreateParentFolder(parent)}
-                                    onEdit={setEditingFolder}
-                                    onMove={setMovingFolder}
-                                    onExport={(target) => void handleExportSingleFolder(target)}
-                                    onDelete={setDeletingFolder}
-                                />
-                            ))}
+                            {visibleSubfolders.map(renderFolderCard)}
                         </Box>
                     )}
 

@@ -48,12 +48,16 @@ export const migrateFoldersForManga = async (
         // Fall back to provided title if metadata fetch fails
     }
 
-    const migratedCount = await repo.migrateManga(fromMangaId, {
-        mangaId: toMangaId,
-        seriesTitle,
-        sourceId,
-        thumbnailUrl,
-    });
+    const migratedCount = await repo.migrateManga(
+        fromMangaId,
+        {
+            mangaId: toMangaId,
+            seriesTitle,
+            sourceId,
+            thumbnailUrl,
+        },
+        { skipRefresh: true },
+    );
 
     if (migratedCount > 0 && useFoldersStore.getState().hasLoaded) {
         await useFoldersStore.getState().loadAll();

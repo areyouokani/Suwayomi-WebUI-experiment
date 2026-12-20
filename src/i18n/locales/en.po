@@ -30,7 +30,7 @@ msgstr "...and {0} more errors"
 #. placeholder {1}: summary.completedCount
 #. placeholder {2}: stats.completed
 #. placeholder {2}: summary.completedCount
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/screens/ReadingLists.tsx
 msgid "{0, plural, one {{1} / # item completed} other {{2} / # items completed}}"
 msgstr "{0, plural, one {{1} / # item completed} other {{2} / # items completed}}"
@@ -99,9 +99,7 @@ msgid "{0, plural, one {# selected item} other {# selected items}}"
 msgstr "{0, plural, one {# selected item} other {# selected items}}"
 
 #. placeholder {0}: selectedIds.length
-#. placeholder {0}: selectedItemIds.size
 #: src/features/folders/components/PruneDormantDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# selected} other {# selected}}"
 
@@ -519,6 +517,10 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
 
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
+msgid "{selectedCount, plural, one {# selected} other {# selected}}"
+msgstr "{selectedCount, plural, one {# selected} other {# selected}}"
+
 #: src/features/readingLists/components/AddToReadingListDialog.tsx
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# item} other {# items}}"
@@ -531,7 +533,7 @@ msgstr "{ttl, plural, one {Delete backups that are older than # day} other {Dele
 msgid "{ttl, plural, one {Delete log files that are older than # day} other {Delete log files that are older than # days}}"
 msgstr "{ttl, plural, one {Delete log files that are older than # day} other {Delete log files that are older than # days}}"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "{unresolvedCount, plural, one {# item needs relinking to a chapter source.} other {# items need relinking — resolve an entire series in one click.}}"
 msgstr "{unresolvedCount, plural, one {# item needs relinking to a chapter source.} other {# items need relinking — resolve an entire series in one click.}}"
 
@@ -694,7 +696,7 @@ msgstr "All items in this reading list are resolved!"
 msgid "All parsed entries resolved cleanly."
 msgstr "All parsed entries resolved cleanly."
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "All progress"
 msgstr "All progress"
 
@@ -702,7 +704,7 @@ msgstr "All progress"
 msgid "All series stay in this category as unfiled entries."
 msgstr "All series stay in this category as unfiled entries."
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "All statuses"
 msgstr "All statuses"
 
@@ -729,7 +731,7 @@ msgstr "Also relink {0} other unresolved \"{1}\" items to this series"
 msgid "Also remove from {0}"
 msgstr "Also remove from {0}"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Ambiguous"
 msgstr "Ambiguous"
 
@@ -750,7 +752,7 @@ msgstr "Ambiguous ({count})"
 #: src/features/folders/components/FolderImportReviewDrawer.tsx
 #: src/features/readingLists/components/ImportReviewDrawer.tsx
 #: src/features/readingLists/components/PasteReadingOrderDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Ambiguous: {0}"
 msgstr "Ambiguous: {0}"
 
@@ -976,7 +978,7 @@ msgstr "Both"
 
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Bottom"
 msgstr "Bottom"
 
@@ -1015,7 +1017,7 @@ msgstr "Build time"
 msgid "Bulk migration manual search"
 msgstr "Bulk migration manual search"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Bulk relink ({unresolvedCount})"
 msgstr "Bulk relink ({unresolvedCount})"
 
@@ -1276,7 +1278,7 @@ msgstr "Cleanup database"
 
 #: src/base/collection/components/SelectableCollectionSelectAll.tsx
 #: src/features/folders/components/PruneDormantDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -1288,7 +1290,7 @@ msgstr "Clear cache"
 msgid "Clear cookies and cache"
 msgstr "Clear cookies and cache"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Clear filters"
 msgstr "Clear filters"
 
@@ -1348,7 +1350,7 @@ msgstr "Cloudflare bypass"
 msgid "Collapse {0}"
 msgstr "Collapse {0}"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Collapse all"
 msgstr "Collapse all"
 
@@ -1384,7 +1386,7 @@ msgstr "Compact grid"
 msgid "Compatible"
 msgstr "Compatible"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Complete"
 msgstr "Complete"
 
@@ -1392,12 +1394,12 @@ msgstr "Complete"
 msgid "Completed"
 msgstr "Completed"
 
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/reader/ReadingListReaderOverlay.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Completed in list"
 msgstr "Completed in list"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Completion filter"
 msgstr "Completion filter"
 
@@ -1434,7 +1436,7 @@ msgstr "Connected as {initialUsername} to {initialServerAddress}"
 msgid "Continue"
 msgstr "Continue"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Continue reading"
 msgstr "Continue reading"
 
@@ -2063,7 +2065,7 @@ msgstr "Don't show this dialog again"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Done selecting"
 msgstr "Done selecting"
 
@@ -2153,7 +2155,7 @@ msgstr "Drag to prioritize"
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Drag-and-drop reordering is disabled while filters are active."
 msgstr "Drag-and-drop reordering is disabled while filters are active."
 
@@ -2350,7 +2352,7 @@ msgstr "Excluded"
 msgid "Exit reader"
 msgstr "Exit reader"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Exit selection mode"
 msgstr "Exit selection mode"
 
@@ -2367,7 +2369,7 @@ msgstr "Exit to previous page"
 msgid "Expand {0}"
 msgstr "Expand {0}"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Expand all"
 msgstr "Expand all"
 
@@ -2604,7 +2606,7 @@ msgstr "Filter and sort"
 msgid "Filter by issue number or chapter name…"
 msgstr "Filter by issue number or chapter name…"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Filter by series, issue, chapter, or notes…"
 msgstr "Filter by series, issue, chapter, or notes…"
 
@@ -2685,11 +2687,11 @@ msgstr "Flaresolverr setup confirmation"
 msgid "FlareSolverr will automatically rotate expired sessions based on the TTL provided in minutes"
 msgstr "FlareSolverr will automatically rotate expired sessions based on the TTL provided in minutes"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Flat"
 msgstr "Flat"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Flat list"
 msgstr "Flat list"
 
@@ -2816,11 +2818,11 @@ msgstr "Grayscale"
 msgid "Green"
 msgstr "Green"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Grouped"
 msgstr "Grouped"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Grouped by series"
 msgstr "Grouped by series"
 
@@ -3623,8 +3625,8 @@ msgstr "Misc"
 #: src/features/folders/components/FolderImportReviewDrawer.tsx
 #: src/features/readingLists/components/ImportReviewDrawer.tsx
 #: src/features/readingLists/components/PasteReadingOrderDialog.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/components/ReadingListQueueRow.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Missing"
 msgstr "Missing"
 
@@ -3635,7 +3637,7 @@ msgstr "Missing"
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx
 #: src/features/readingLists/components/ImportReviewDrawer.tsx
 #: src/features/readingLists/components/PasteReadingOrderDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Missing: {0}"
 msgstr "Missing: {0}"
 
@@ -3665,7 +3667,7 @@ msgstr "Mountain Sunset"
 msgid "Move"
 msgstr "Move"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Move before…"
 msgstr "Move before…"
 
@@ -3748,7 +3750,7 @@ msgstr "Multiply"
 msgid "Name"
 msgstr "Name"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Needs relink"
 msgstr "Needs relink"
 
@@ -4360,7 +4362,7 @@ msgstr "Reading list exported"
 msgid "Reading list item relinked"
 msgstr "Reading list item relinked"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Reading list layout"
 msgstr "Reading list layout"
 
@@ -4439,8 +4441,8 @@ msgstr "Refresh chapter resolution"
 msgid "Releasing"
 msgstr "Releasing"
 
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/components/ReadingListQueueRow.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Relink"
 msgstr "Relink"
 
@@ -4503,7 +4505,7 @@ msgstr "Relinked {0} of {1} items to \"{2}\"{sourceSuffix} ({3} had no matching 
 msgid "Reload data from source"
 msgstr "Reload data from source"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Remaining in list"
 msgstr "Remaining in list"
 
@@ -4517,6 +4519,7 @@ msgstr "Remind later"
 
 #: src/base/components/settings/DateSetting.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/screens/ReadingListDetail.tsx
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Remove"
@@ -4620,8 +4623,8 @@ msgstr "Resolution preview"
 
 #: src/features/folders/components/FolderImportReviewDrawer.tsx
 #: src/features/readingLists/components/PasteReadingOrderDialog.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/components/ReadingListQueueRow.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Resolved"
 msgstr "Resolved"
 
@@ -4637,7 +4640,7 @@ msgstr "Resolved (Match)"
 #. placeholder {0}: stats.resolved
 #: src/features/readingLists/components/ImportReviewDrawer.tsx
 #: src/features/readingLists/components/PasteReadingOrderDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Resolved: {0}"
 msgstr "Resolved: {0}"
 
@@ -4869,8 +4872,8 @@ msgstr "Seed from \"/\" categories"
 #: src/features/manga/components/MangaActionMenuItems.tsx
 #: src/features/manga/components/MangaOptionButton.tsx
 #: src/features/migration/components/migration-entry/MigrationMatchedEntry.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 #: src/features/readingLists/components/RelinkItemDialog.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
 msgid "Select"
 msgstr "Select"
 
@@ -4898,7 +4901,7 @@ msgstr "Select all in block"
 msgid "Select all items in {0}"
 msgstr "Select all items in {0}"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Select all visible"
 msgstr "Select all visible"
 
@@ -5308,7 +5311,7 @@ msgstr "Static navigation"
 msgid "Status"
 msgstr "Status"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Status filter"
 msgstr "Status filter"
 
@@ -5605,7 +5608,7 @@ msgid "Toggle stretch image"
 msgstr "Toggle stretch image"
 
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Top"
 msgstr "Top"
 
@@ -5714,7 +5717,7 @@ msgstr "Unable to load extension stores"
 msgid "Unable to load sources"
 msgstr "Unable to load sources"
 
-#: src/features/readingLists/screens/ReadingListDetail.tsx
+#: src/features/readingLists/components/ReadingListDetailHeader.tsx
 msgid "Uncomplete"
 msgstr "Uncomplete"
 

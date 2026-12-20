@@ -59,10 +59,18 @@ const toResolverChapterNode = (node: GetChaptersReaderQuery['chapters']['nodes']
     lastPageRead: node.lastPageRead,
 });
 
+export const DEFAULT_ALL_MANGAS_CACHE_TTL_MS = 30_000;
+
 export const createSuwayomiGraphQLDataSource = (
     chunkSize: number = DEFAULT_RESOLVER_BATCH_SIZE,
+    options: { allMangasCacheTtlMs?: number; now?: () => number } = {},
 ): ReadingListGraphQLDataSource => {
+    const allMangasCacheTtlMs = options.allMangasCacheTtlMs ?? DEFAULT_ALL_MANGAS_CACHE_TTL_MS;
+    const now = options.now ?? (() => Date.now());
     let sourceNameMapPromise: Promise<Map<string, string>> | null = null;
+    let cachedAllMangas: ResolverMangaNode[] | null = null;
+    let cachedAllMangasAt = 0;
+    let allMangasInFlight: Promise<ResolverMangaNode[]> | null = null;
 
     const getSourceNameMap = (): Promise<Map<string, string>> => {
         if (!sourceNameMapPromise) {
@@ -133,16 +141,45 @@ export const createSuwayomiGraphQLDataSource = (
         },
 
         async getAllMangas(): Promise<ResolverMangaNode[]> {
-            const [sourceNameById, res] = await Promise.all([
+            if (cachedAllMangas !== null && now() - cachedAllMangasAt < allMangasCacheTtlMs) {
+                return cachedAllMangas;
+            }
+
+            if (allMangasInFlight) {
+                return allMangasInFlight;
+            }
+
+            const request = Promise.all([
                 getSourceNameMap(),
                 requestManager.getMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
                     GET_MANGAS_BASE,
                     {},
                     { fetchPolicy: 'network-only' },
                 ).response,
-            ]);
+            ])
+                .then(([sourceNameById, res]) => {
+                    const mangas = (res.data?.mangas.nodes ?? []).map((node) =>
+                        toResolverMangaNode(node, sourceNameById),
+                    );
+                    cachedAllMangas = mangas;
+                    cachedAllMangasAt = now();
+                    return mangas;
+                })
+                .finally(() => {
+                    if (allMangasInFlight === request) {
+                        allMangasInFlight = null;
+                    }
+                });
 
-            return (res.data?.mangas.nodes ?? []).map((node) => toResolverMangaNode(node, sourceNameById));
+            allMangasInFlight = request;
+            return request;
+        },
+
+        invalidateCatalogCache(): void {
+            cachedAllMangas = null;
+            cachedAllMangasAt = 0;
+            allMangasInFlight = null;
+            sourceNameMapPromise = null;
         },
 
         async getChaptersByMangaIds(mangaIds: number[]): Promise<ResolverChapterNode[]> {

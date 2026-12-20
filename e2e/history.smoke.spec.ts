@@ -7,9 +7,7 @@
  */
 
 import { expect, test } from '@playwright/test';
-
-const TINY_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-const TINY_PNG_BUFFER = Buffer.from(TINY_PNG_BASE64, 'base64');
+import { MOCK_PAGE_INFO, TINY_PNG_BUFFER, handleCommonSuwayomiGraphQL } from './helpers/mockSuwayomiGraphQL';
 
 const NOW_SEC = Math.floor(Date.now() / 1000);
 const YESTERDAY_SEC = NOW_SEC - 86_400;
@@ -64,14 +62,6 @@ const MOCK_HISTORY_CHAPTERS = [
     makeHistoryChapter(202, 20, 'Bleach', 23, 23, YESTERDAY_SEC - 120),
 ];
 
-const MOCK_PAGE_INFO = {
-    __typename: 'PageInfo',
-    endCursor: null,
-    hasNextPage: false,
-    hasPreviousPage: false,
-    startCursor: null,
-};
-
 test('history smoke: delete single/grouped entry -> remove all for series -> clear entire history persists across reload', async ({
     page,
 }) => {
@@ -84,249 +74,25 @@ test('history smoke: delete single/grouped entry -> remove all for series -> cle
         };
         const { operationName, variables } = postData ?? {};
 
-        let body: unknown = { data: {} };
+        let body: unknown = handleCommonSuwayomiGraphQL(operationName, variables, globalMeta);
 
-        switch (operationName) {
-            case 'GET_ABOUT':
-                body = {
-                    data: {
-                        aboutServer: {
-                            __typename: 'AboutServerPayload',
-                            buildTime: '0',
-                            buildType: 'Stable',
-                            discord: '',
-                            github: '',
-                            name: 'Suwayomi-Server',
-                            version: 'v2.4.2373',
-                            platformInfo: {
-                                __typename: 'PlatformInfo',
-                                os: { __typename: 'OSInfo', name: 'Linux', build: '', version: '' },
-                                arch: 'amd64',
-                                headless: true,
-                                jvm: {
-                                    __typename: 'JvmInfo',
-                                    javaVersion: '21',
-                                    vmName: '',
-                                    vmVendor: '',
-                                    vmVersion: '',
-                                },
+        if (!body) {
+            switch (operationName) {
+                case 'GET_CHAPTERS_HISTORY':
+                    body = {
+                        data: {
+                            chapters: {
+                                __typename: 'ChapterNodeList',
+                                nodes: MOCK_HISTORY_CHAPTERS,
+                                pageInfo: MOCK_PAGE_INFO,
+                                totalCount: MOCK_HISTORY_CHAPTERS.length,
                             },
                         },
-                        aboutWebUI: {
-                            __typename: 'AboutWebUI',
-                            channel: 'BUNDLED',
-                            tag: 'r3518',
-                            updateTimestamp: '0',
-                        },
-                    },
-                };
-                break;
-            case 'GET_GLOBAL_METADATAS': {
-                const nodes = [...globalMeta.entries()].map(([key, value]) => ({
-                    __typename: 'GlobalMetaType',
-                    key,
-                    value,
-                }));
-                body = {
-                    data: {
-                        metas: {
-                            __typename: 'GlobalMetaNodeList',
-                            nodes,
-                            pageInfo: MOCK_PAGE_INFO,
-                            totalCount: nodes.length,
-                        },
-                    },
-                };
-                break;
+                    };
+                    break;
+                default:
+                    body = { data: {} };
             }
-            case 'UPDATE_GLOBAL_METADATA': {
-                const keysToDelete = new Set<string>(variables?.postUpdateDeleteInput?.keys ?? []);
-                keysToDelete.forEach((key) => globalMeta.delete(key));
-                const metas: Array<{ key: string; value: string }> = variables?.updateInput?.metas ?? [];
-                metas.forEach(({ key, value }) => globalMeta.set(key, value));
-                body = {
-                    data: {
-                        ...(variables?.hasUpdates
-                            ? {
-                                  updatedMeta: {
-                                      __typename: 'SetGlobalMetasPayload',
-                                      metas: metas.map(({ key, value }) => ({
-                                          __typename: 'GlobalMetaType',
-                                          key,
-                                          value,
-                                      })),
-                                  },
-                              }
-                            : {}),
-                        ...(variables?.hasPostUpdateDeletions
-                            ? {
-                                  postUpdateDeletedMeta: {
-                                      __typename: 'DeleteGlobalMetasPayload',
-                                      metas: [],
-                                  },
-                              }
-                            : {}),
-                    },
-                };
-                break;
-            }
-            case 'GET_SERVER_SETTINGS':
-                body = {
-                    data: {
-                        settings: {
-                            __typename: 'SettingsType',
-                            ip: '127.0.0.1',
-                            port: 4567,
-                            socksProxyEnabled: false,
-                            socksProxyVersion: 5,
-                            socksProxyHost: '',
-                            socksProxyPort: '',
-                            socksProxyUsername: '',
-                            socksProxyPassword: '',
-                            webUIFlavor: 'CUSTOM',
-                            initialOpenInBrowserEnabled: false,
-                            webUIInterface: 'BROWSER',
-                            electronPath: '',
-                            webUIChannel: 'STABLE',
-                            webUIUpdateCheckInterval: 0,
-                            downloadAsCbz: false,
-                            downloadsPath: '',
-                            autoDownloadNewChapters: false,
-                            excludeEntryWithUnreadChapters: true,
-                            autoDownloadNewChaptersLimit: 0,
-                            autoDownloadIgnoreReUploads: false,
-                            downloadConversions: [],
-                            serveConversions: [],
-                            maxSourcesInParallel: 6,
-                            excludeUnreadChapters: true,
-                            excludeNotStarted: true,
-                            excludeCompleted: true,
-                            globalUpdateInterval: 12,
-                            updateMangas: false,
-                            authMode: 'NONE',
-                            authPassword: '',
-                            authUsername: '',
-                            jwtAudience: '',
-                            jwtTokenExpiry: '5m',
-                            jwtRefreshExpiry: '60d',
-                            debugLogsEnabled: false,
-                            systemTrayEnabled: false,
-                            maxLogFileSize: '10mb',
-                            maxLogFiles: 5,
-                            maxLogFolderSize: '100mb',
-                            backupPath: '',
-                            backupTime: '00:00',
-                            backupInterval: 1,
-                            backupTTL: 14,
-                            autoBackupIncludeCategories: true,
-                            autoBackupIncludeChapters: true,
-                            autoBackupIncludeClientData: true,
-                            autoBackupIncludeHistory: true,
-                            autoBackupIncludeManga: true,
-                            autoBackupIncludeServerSettings: true,
-                            autoBackupIncludeTracking: true,
-                            localSourcePath: '',
-                            flareSolverrEnabled: false,
-                            flareSolverrUrl: '',
-                            flareSolverrTimeout: 60,
-                            flareSolverrSessionName: '',
-                            flareSolverrSessionTtl: 15,
-                            flareSolverrAsResponseFallback: false,
-                            opdsUseBinaryFileSizes: false,
-                            opdsItemsPerPage: 50,
-                            opdsEnablePageReadProgress: true,
-                            opdsMarkAsReadOnDownload: false,
-                            opdsShowOnlyUnreadChapters: false,
-                            opdsShowOnlyDownloadedChapters: false,
-                            opdsChapterSortOrder: 'DESC',
-                            opdsCbzMimetype: 'LEGACY',
-                            opdsSkipChapterMetadataFeed: false,
-                            koreaderSyncChecksumMethod: 'BINARY',
-                            koreaderSyncStrategyBackward: 'PROMPT',
-                            koreaderSyncStrategyForward: 'PROMPT',
-                            koreaderSyncPercentageTolerance: 1e-15,
-                            databaseType: 'H2',
-                            databaseUrl: '',
-                            databaseUsername: '',
-                            databasePassword: '',
-                            useHikariConnectionPool: true,
-                            kcefEnabled: false,
-                            syncDataCategories: true,
-                            syncDataChapters: true,
-                            syncDataHistory: true,
-                            syncDataManga: true,
-                            syncDataTracking: true,
-                            syncInterval: 0,
-                            syncYomiApiKey: '',
-                            syncYomiEnabled: false,
-                            syncYomiHost: '',
-                        },
-                    },
-                };
-                break;
-            case 'GET_DOWNLOAD_STATUS':
-                body = {
-                    data: {
-                        downloadStatus: {
-                            __typename: 'DownloadStatus',
-                            state: 'STOPPED',
-                            queue: [],
-                        },
-                    },
-                };
-                break;
-            case 'GET_EXTENSIONS_FETCH':
-                body = {
-                    data: {
-                        fetchExtensions: {
-                            __typename: 'FetchExtensionsPayload',
-                            extensions: [],
-                            extensionStores: [],
-                        },
-                    },
-                };
-                break;
-            case 'GET_CHAPTERS_HISTORY':
-                body = {
-                    data: {
-                        chapters: {
-                            __typename: 'ChapterNodeList',
-                            nodes: MOCK_HISTORY_CHAPTERS,
-                            pageInfo: MOCK_PAGE_INFO,
-                            totalCount: MOCK_HISTORY_CHAPTERS.length,
-                        },
-                    },
-                };
-                break;
-            case 'CHECK_FOR_SERVER_UPDATES':
-                body = { data: { checkForServerUpdates: [] } };
-                break;
-            case 'CHECK_FOR_WEBUI_UPDATE':
-                body = {
-                    data: {
-                        checkForWebUIUpdate: {
-                            __typename: 'WebUIUpdateCheck',
-                            channel: 'BUNDLED',
-                            tag: 'r0',
-                            updateAvailable: false,
-                        },
-                    },
-                };
-                break;
-            case 'GET_WEBUI_UPDATE_STATUS':
-                body = {
-                    data: {
-                        getWebUIUpdateStatus: {
-                            __typename: 'WebUIUpdateStatus',
-                            info: { __typename: 'WebUIUpdateInfo', channel: 'BUNDLED', tag: 'r0' },
-                            progress: 0,
-                            state: 'IDLE',
-                        },
-                    },
-                };
-                break;
-            default:
-                body = { data: {} };
         }
 
         await route.fulfill({

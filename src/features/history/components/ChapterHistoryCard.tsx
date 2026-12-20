@@ -182,7 +182,7 @@ export const ChapterHistoryCard = memo(
                     </ListCardContent>
                 </CardActionArea>
                 {isGroup && (
-                    <Collapse in={isExpanded}>
+                    <Collapse in={isExpanded} unmountOnExit>
                         <Virtuoso
                             useWindowScroll
                             data={otherChapters}

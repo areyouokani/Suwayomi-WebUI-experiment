@@ -198,4 +198,35 @@ describe('CategoryMetaFolderRepository', () => {
                 .sort(),
         ).toEqual([folderA.id, folderB.id].sort());
     });
+
+    it('coalesces concurrent cold ensureLoaded calls and supports skipRefresh on migrateManga', async () => {
+        let fetchCount = 0;
+        const { client } = createMockServerMetaClient([{ categoryId: 1, categoryName: 'Comics' }]);
+        const countingClient: ServerMetaClient = {
+            ...client,
+            async getCategoriesMeta(options) {
+                fetchCount += 1;
+                await new Promise<void>((resolve) => {
+                    setTimeout(resolve, 10);
+                });
+                return client.getCategoriesMeta(options);
+            },
+        };
+
+        const repo = new CategoryMetaFolderRepository({ client: countingClient, now: () => 1700000000000 });
+        await Promise.all([repo.getCategoryState(1), repo.getCategoryState(1)]);
+        expect(fetchCount).toBe(1);
+
+        const folder = await repo.createFolder({ categoryId: 1, categoryNameSnapshot: 'Comics', name: 'DC' });
+        await repo.moveMangasToFolder(1, folder.id, [{ mangaId: 10, seriesTitle: 'Batman' }]);
+
+        const fetchesBeforeMigrate = fetchCount;
+        const migrated = await repo.migrateManga(
+            10,
+            { mangaId: 20, seriesTitle: 'Batman (New)' },
+            { skipRefresh: true },
+        );
+        expect(migrated).toBe(1);
+        expect(fetchCount).toBe(fetchesBeforeMigrate);
+    });
 });

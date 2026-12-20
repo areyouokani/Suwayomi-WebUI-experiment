@@ -189,4 +189,23 @@ describe('GlobalMetaReadingListRepository', () => {
         expect((await repo.getList(list.id))?.cursorItemId).toBe(added[4].id);
         expect((await repo.getItems(list.id)).map((item) => item.id)).toEqual([added[4].id, added[1].id, added[2].id]);
     });
+
+    it('coalesces concurrent cold ensureLoaded calls into a single GlobalMeta fetch', async () => {
+        let fetchCount = 0;
+        const { client } = createMockGlobalMetaClient();
+        const countingClient: ServerMetaClient = {
+            ...client,
+            async getGlobalMetaMap(options) {
+                fetchCount += 1;
+                await new Promise<void>((resolve) => {
+                    setTimeout(resolve, 10);
+                });
+                return client.getGlobalMetaMap(options);
+            },
+        };
+
+        const repo = new GlobalMetaReadingListRepository({ client: countingClient, now: () => 1700000000000 });
+        await Promise.all([repo.getList('missing-a'), repo.getItems('missing-a'), repo.getItem('missing-item')]);
+        expect(fetchCount).toBe(1);
+    });
 });

@@ -15,6 +15,7 @@ import {
     parseHistorySuppressionState,
     serializeHistorySuppressionState,
 } from '@/features/history/utils/historySuppression.ts';
+import { createMutationQueue } from '@/features/serverMeta/mutationQueue.ts';
 import type { ServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
 import type { ServerMetaRecord } from '@/features/serverMeta/serverMetaCodec.ts';
 import {
@@ -43,20 +44,11 @@ export class GlobalMetaHistorySuppressionRepository {
 
     private loadPromise: Promise<void> | null = null;
 
-    private mutationQueue: Promise<unknown> = Promise.resolve();
+    private readonly enqueueMutation = createMutationQueue();
 
     constructor(options: GlobalMetaHistorySuppressionRepositoryOptions) {
         this.client = options.client;
         this.nowSeconds = options.nowSeconds ?? (() => Math.floor(Date.now() / 1000));
-    }
-
-    private enqueueMutation<T>(operation: () => Promise<T>): Promise<T> {
-        const next = this.mutationQueue.then(operation, operation);
-        this.mutationQueue = next.then(
-            () => undefined,
-            () => undefined,
-        );
-        return next;
     }
 
     private hydrateFromRawMeta(meta: ServerMetaRecord): void {

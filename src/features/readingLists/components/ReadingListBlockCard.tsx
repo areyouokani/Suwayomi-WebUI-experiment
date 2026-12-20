@@ -36,7 +36,7 @@ import Typography from '@mui/material/Typography';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import PopupState, { bindMenu, bindTrigger } from 'material-ui-popup-state';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
@@ -439,7 +439,10 @@ export const ReadingListBlockCard = memo((props: ReadingListBlockCardProps) => {
     });
 
     const allCompleted = block.entries.length > 0 && block.completedCount === block.entries.length;
-    const itemSortableIds = block.entries.map((entry) => toItemSortableId(entry.item.id));
+    const itemSortableIds = useMemo(
+        () => block.entries.map((entry) => toItemSortableId(entry.item.id)),
+        [block.entries],
+    );
 
     const cardContent = (
         <Card

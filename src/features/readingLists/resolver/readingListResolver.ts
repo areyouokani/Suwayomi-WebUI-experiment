@@ -27,6 +27,7 @@ export interface ReadingListGraphQLDataSource {
     getMangasByIds(ids: number[]): Promise<ResolverMangaNode[]>;
     getAllMangas(): Promise<ResolverMangaNode[]>;
     getChaptersByMangaIds(mangaIds: number[]): Promise<ResolverChapterNode[]>;
+    invalidateCatalogCache?: () => void;
 }
 
 const buildMangaTitleIndexes = (

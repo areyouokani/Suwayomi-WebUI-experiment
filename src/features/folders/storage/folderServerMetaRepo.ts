@@ -31,6 +31,7 @@ import {
     computeInsertedPositionsBatch,
     rebalancePositions,
 } from '@/features/readingLists/utils/positionSpacing.ts';
+import { createMutationQueue } from '@/features/serverMeta/mutationQueue.ts';
 import type { CategoryMetaWriteOperation, ServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
 import type { ServerMetaRecord } from '@/features/serverMeta/serverMetaCodec.ts';
 import {
@@ -77,7 +78,11 @@ export interface IFolderRepository {
         mangas: readonly FolderMangaSnapshotInput[],
     ) => Promise<FolderItemRecord[]>;
     pruneDormantItems: (itemIds: readonly string[]) => Promise<number>;
-    migrateManga: (fromMangaId: number, toManga: FolderMangaSnapshotInput) => Promise<number>;
+    migrateManga: (
+        fromMangaId: number,
+        toManga: FolderMangaSnapshotInput,
+        options?: { skipRefresh?: boolean },
+    ) => Promise<number>;
     exportSidecar: (options?: {
         categoryIds?: readonly number[];
         folderIds?: readonly string[];
@@ -176,20 +181,13 @@ export class CategoryMetaFolderRepository implements IFolderRepository {
 
     private hasLoadedFromServer = false;
 
-    private mutationQueue: Promise<unknown> = Promise.resolve();
+    private loadPromise: Promise<void> | null = null;
+
+    private readonly enqueueMutation = createMutationQueue();
 
     constructor(options: CategoryMetaFolderRepositoryOptions) {
         this.client = options.client;
         this.now = options.now ?? (() => Date.now());
-    }
-
-    private enqueueMutation<T>(task: () => Promise<T>): Promise<T> {
-        const next = this.mutationQueue.then(task, task);
-        this.mutationQueue = next.then(
-            () => undefined,
-            () => undefined,
-        );
-        return next;
     }
 
     public async refreshFromServer(networkOnly: boolean = true): Promise<void> {
@@ -217,9 +215,15 @@ export class CategoryMetaFolderRepository implements IFolderRepository {
     }
 
     private async ensureLoaded(): Promise<void> {
-        if (!this.hasLoadedFromServer) {
-            await this.refreshFromServer(true);
+        if (this.hasLoadedFromServer) {
+            return;
         }
+        if (!this.loadPromise) {
+            this.loadPromise = this.refreshFromServer(true).finally(() => {
+                this.loadPromise = null;
+            });
+        }
+        await this.loadPromise;
     }
 
     private requireBucket(categoryId: number): CachedCategoryBucket {
@@ -828,13 +832,21 @@ export class CategoryMetaFolderRepository implements IFolderRepository {
         });
     }
 
-    public async migrateManga(fromMangaId: number, toManga: FolderMangaSnapshotInput): Promise<number> {
+    public async migrateManga(
+        fromMangaId: number,
+        toManga: FolderMangaSnapshotInput,
+        options: { skipRefresh?: boolean } = {},
+    ): Promise<number> {
         return this.enqueueMutation(async () => {
             if (fromMangaId === toManga.mangaId) {
                 return 0;
             }
 
-            await this.refreshFromServer(true);
+            if (options.skipRefresh) {
+                await this.ensureLoaded();
+            } else {
+                await this.refreshFromServer(true);
+            }
             const timestamp = this.now();
             const dirtyBuckets: { categoryId: number; folders: FolderRecord[]; items: FolderItemRecord[] }[] = [];
             let migratedItemCount = 0;

@@ -8,17 +8,7 @@
 
 import fs from 'fs';
 import { expect, test } from '@playwright/test';
-
-const TINY_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-const TINY_PNG_BUFFER = Buffer.from(TINY_PNG_BASE64, 'base64');
-
-const MOCK_PAGE_INFO = {
-    __typename: 'PageInfo',
-    endCursor: null,
-    hasNextPage: false,
-    hasPreviousPage: false,
-    startCursor: null,
-};
+import { MOCK_PAGE_INFO, TINY_PNG_BUFFER, handleCommonSuwayomiGraphQL } from './helpers/mockSuwayomiGraphQL';
 
 const makeMockManga = (id: number, title: string, unreadCount: number, categoryIds: number[]) => ({
     __typename: 'MangaType',
@@ -72,99 +62,11 @@ const makeMockManga = (id: number, title: string, unreadCount: number, categoryI
     _categoryIds: categoryIds,
 });
 
-const buildServerSettings = () => ({
-    __typename: 'SettingsType',
-    ip: '127.0.0.1',
-    port: 4567,
-    socksProxyEnabled: false,
-    socksProxyVersion: 5,
-    socksProxyHost: '',
-    socksProxyPort: '',
-    socksProxyUsername: '',
-    socksProxyPassword: '',
-    webUIFlavor: 'CUSTOM',
-    initialOpenInBrowserEnabled: false,
-    webUIInterface: 'BROWSER',
-    electronPath: '',
-    webUIChannel: 'STABLE',
-    webUIUpdateCheckInterval: 0,
-    downloadAsCbz: false,
-    downloadsPath: '',
-    autoDownloadNewChapters: false,
-    excludeEntryWithUnreadChapters: true,
-    autoDownloadNewChaptersLimit: 0,
-    autoDownloadIgnoreReUploads: false,
-    downloadConversions: [],
-    serveConversions: [],
-    maxSourcesInParallel: 6,
-    excludeUnreadChapters: true,
-    excludeNotStarted: true,
-    excludeCompleted: true,
-    globalUpdateInterval: 12,
-    updateMangas: false,
-    authMode: 'NONE',
-    authPassword: '',
-    authUsername: '',
-    jwtAudience: '',
-    jwtTokenExpiry: '5m',
-    jwtRefreshExpiry: '60d',
-    debugLogsEnabled: false,
-    systemTrayEnabled: false,
-    maxLogFileSize: '10mb',
-    maxLogFiles: 5,
-    maxLogFolderSize: '100mb',
-    backupPath: '',
-    backupTime: '00:00',
-    backupInterval: 1,
-    backupTTL: 14,
-    autoBackupIncludeCategories: true,
-    autoBackupIncludeChapters: true,
-    autoBackupIncludeClientData: true,
-    autoBackupIncludeHistory: true,
-    autoBackupIncludeManga: true,
-    autoBackupIncludeServerSettings: true,
-    autoBackupIncludeTracking: true,
-    localSourcePath: '',
-    flareSolverrEnabled: false,
-    flareSolverrUrl: '',
-    flareSolverrTimeout: 60,
-    flareSolverrSessionName: '',
-    flareSolverrSessionTtl: 15,
-    flareSolverrAsResponseFallback: false,
-    opdsUseBinaryFileSizes: false,
-    opdsItemsPerPage: 50,
-    opdsEnablePageReadProgress: true,
-    opdsMarkAsReadOnDownload: false,
-    opdsShowOnlyUnreadChapters: false,
-    opdsShowOnlyDownloadedChapters: false,
-    opdsChapterSortOrder: 'DESC',
-    opdsCbzMimetype: 'LEGACY',
-    opdsSkipChapterMetadataFeed: false,
-    koreaderSyncChecksumMethod: 'BINARY',
-    koreaderSyncStrategyBackward: 'PROMPT',
-    koreaderSyncStrategyForward: 'PROMPT',
-    koreaderSyncPercentageTolerance: 1e-15,
-    databaseType: 'H2',
-    databaseUrl: '',
-    databaseUsername: '',
-    databasePassword: '',
-    useHikariConnectionPool: true,
-    kcefEnabled: false,
-    syncDataCategories: true,
-    syncDataChapters: true,
-    syncDataHistory: true,
-    syncDataManga: true,
-    syncDataTracking: true,
-    syncInterval: 0,
-    syncYomiApiKey: '',
-    syncYomiEnabled: false,
-    syncYomiHost: '',
-});
-
 test('nested folders smoke: create tree -> move & multi-folder -> recursive stats -> server meta persistence & export/wipe/import -> dormant restore & prune', async ({
     page,
 }) => {
     let batmanInComics = true;
+    const globalMeta = new Map<string, string>([['webUI_showUnreadBadge', 'true']]);
     const categoryMetaById = new Map<number, Map<string, string>>([
         [0, new Map()],
         [1, new Map()],
@@ -287,69 +189,19 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
         const op = postData?.operationName;
         const vars = postData?.variables;
 
+        const common = handleCommonSuwayomiGraphQL(op, vars, globalMeta);
+        if (common) {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify(common),
+            });
+            return;
+        }
+
         let responseBody: Record<string, any> = { data: {} };
 
         switch (op) {
-            case 'GET_ABOUT':
-                responseBody = {
-                    data: {
-                        aboutServer: {
-                            __typename: 'AboutServerPayload',
-                            buildTime: '0',
-                            buildType: 'Stable',
-                            discord: '',
-                            github: '',
-                            name: 'Suwayomi-Server',
-                            version: 'v2.4.2373',
-                            platformInfo: {
-                                __typename: 'PlatformInfo',
-                                os: { __typename: 'OSInfo', name: 'Linux', build: '', version: '' },
-                                arch: 'amd64',
-                                headless: true,
-                                jvm: {
-                                    __typename: 'JvmInfo',
-                                    javaVersion: '21',
-                                    vmName: '',
-                                    vmVendor: '',
-                                    vmVersion: '',
-                                },
-                            },
-                        },
-                        aboutWebUI: {
-                            __typename: 'AboutWebUI',
-                            channel: 'BUNDLED',
-                            tag: 'r3518',
-                            updateTimestamp: '0',
-                        },
-                    },
-                };
-                break;
-            case 'GET_GLOBAL_METADATAS':
-                responseBody = {
-                    data: {
-                        metas: {
-                            __typename: 'GlobalMetaNodeList',
-                            nodes: [
-                                {
-                                    __typename: 'GlobalMetaType',
-                                    key: 'webUI_showUnreadBadge',
-                                    value: 'true',
-                                },
-                            ],
-                            pageInfo: MOCK_PAGE_INFO,
-                            totalCount: 1,
-                        },
-                    },
-                };
-                break;
-            case 'GET_SERVER_SETTINGS':
-                responseBody = { data: { settings: buildServerSettings() } };
-                break;
-            case 'GET_DOWNLOAD_STATUS':
-                responseBody = {
-                    data: { downloadStatus: { __typename: 'DownloadStatus', state: 'STOPPED', queue: [] } },
-                };
-                break;
             case 'GET_UPDATE_STATUS':
                 responseBody = {
                     data: {
@@ -365,17 +217,6 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                             },
                             categoryUpdates: [],
                             mangaUpdates: [],
-                        },
-                    },
-                };
-                break;
-            case 'GET_EXTENSIONS_FETCH':
-                responseBody = {
-                    data: {
-                        fetchExtensions: {
-                            __typename: 'FetchExtensionsPayload',
-                            extensions: [],
-                            extensionStores: [],
                         },
                     },
                 };
@@ -542,33 +383,6 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
                 };
                 break;
             }
-            case 'CHECK_FOR_SERVER_UPDATES':
-                responseBody = { data: { checkForServerUpdates: [] } };
-                break;
-            case 'CHECK_FOR_WEBUI_UPDATE':
-                responseBody = {
-                    data: {
-                        checkForWebUIUpdate: {
-                            __typename: 'WebUIUpdateCheck',
-                            channel: 'BUNDLED',
-                            tag: 'r0',
-                            updateAvailable: false,
-                        },
-                    },
-                };
-                break;
-            case 'GET_WEBUI_UPDATE_STATUS':
-                responseBody = {
-                    data: {
-                        getWebUIUpdateStatus: {
-                            __typename: 'WebUIUpdateStatus',
-                            info: { __typename: 'WebUIUpdateInfo', channel: 'BUNDLED', tag: 'r0' },
-                            progress: 0,
-                            state: 'IDLE',
-                        },
-                    },
-                };
-                break;
             default:
                 break;
         }

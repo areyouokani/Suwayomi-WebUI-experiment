@@ -22,8 +22,10 @@ import { resolveReadingListItems } from '@/features/readingLists/resolver/readin
 import {
     getReadingListDataSource,
     getReadingListRepository,
+    invalidateReadingListCatalogCache,
     refreshReadingListsFromServer,
 } from '@/features/readingLists/services/readingListService.ts';
+import { buildBulkRelinkPatches } from '@/features/readingLists/utils/bulkRelinkHelpers.ts';
 import { toUnresolvedPlaceholder } from '@/features/readingLists/utils/readingListFilters.ts';
 import { buildRelinkItemPatch } from '@/features/readingLists/utils/relinkHelpers.ts';
 
@@ -248,6 +250,7 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
 
         set({ isResolving: true });
         try {
+            invalidateReadingListCatalogCache();
             const resolved = await resolveReadingListItems(items, getReadingListDataSource());
             set((state) => ({
                 resolvedByListId: {
@@ -521,10 +524,7 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
         }
 
         const repo = getReadingListRepository();
-        const updates = matches.map(({ item, chapter }) => ({
-            itemId: item.id,
-            patch: buildRelinkItemPatch(manga, chapter),
-        }));
+        const updates = buildBulkRelinkPatches(matches, manga);
 
         const nextItems = await repo.updateItems(listId, updates);
         const chapterByItemId = new Map(matches.map(({ item, chapter }) => [item.id, chapter]));

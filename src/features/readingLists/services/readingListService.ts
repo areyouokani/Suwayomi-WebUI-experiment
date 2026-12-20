@@ -41,6 +41,10 @@ export const getReadingListDataSource = (): ReadingListGraphQLDataSource => {
     return dataSourceSingleton;
 };
 
+export const invalidateReadingListCatalogCache = (): void => {
+    dataSourceSingleton?.invalidateCatalogCache?.();
+};
+
 export const sanitizeExportFilename = (name: string): string => {
     const slug = name
         .trim()
