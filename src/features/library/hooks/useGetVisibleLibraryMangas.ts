@@ -12,6 +12,7 @@ import { useMetadataServerSettings } from '@/features/settings/services/ServerSe
 import type { ChapterType, MangaType, TrackRecordType } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { enhancedCleanup } from '@/base/utils/Strings.ts';
 import { createFuzzySearch, fuzzySearch } from '@/base/utils/FuzzySearch.ts';
+import { partitionSearchResults } from '@/features/library/utils/librarySearchPartition.ts';
 import { useGetCategoryMetadata } from '@/features/category/services/CategoryMetadata.ts';
 import type { LibraryOptions, LibrarySortMode } from '@/features/library/Library.types.ts';
 import { FilterMode } from '@/features/library/Library.types.ts';
@@ -325,6 +326,7 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
     category?: CategoryMetadataInfo,
 ): {
     visibleMangas: Manga[];
+    fuzzyOnlyMangaIds: ReadonlySet<number>;
     searchSuggestions: Manga[];
     showFilteredOutMessage: boolean;
     filterKey: string;
@@ -380,12 +382,20 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
         [isFuzzySearchActive, filteredMangas],
     );
 
-    const visibleMangas = useMemo(() => {
-        if (fuzzySearchIndex && query) {
-            return fuzzySearch(fuzzySearchIndex, query);
+    const { allMatches: visibleMangas, fuzzyOnlyIds: fuzzyOnlyMangaIds } = useMemo(() => {
+        if (!query) {
+            return {
+                allMatches: filteredMangas,
+                fuzzyOnlyIds: new Set<number>(),
+            };
         }
 
-        return filteredMangas.filter((manga) => querySearchManga(query, manga));
+        return partitionSearchResults(filteredMangas, query, {
+            isStrictMatch: (manga) => querySearchManga(query, manga),
+            fuzzyEnabled: Boolean(fuzzySearchIndex),
+            fuzzyWeights: FUZZY_SEARCH_WEIGHTS,
+            precomputedFuzzyMatches: fuzzySearchIndex ? fuzzySearch(fuzzySearchIndex, query) : undefined,
+        });
     }, [fuzzySearchIndex, filteredMangas, query]);
 
     // Suggestions are based on the "unsearched" mangas; otherwise, the search query would incorrectly shrink the suggestions
@@ -409,6 +419,7 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
 
     return {
         visibleMangas,
+        fuzzyOnlyMangaIds,
         searchSuggestions,
         showFilteredOutMessage,
         filterKey: `${JSON.stringify(options)}${JSON.stringify(hasSource)}${query}${settings.ignoreFilters}${settings.fuzzySearch}`,

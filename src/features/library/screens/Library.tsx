@@ -108,12 +108,24 @@ export function Library() {
     const categoryMangas = categoryMangaResponse?.mangas.nodes ?? STABLE_EMPTY_ARRAY;
     const {
         visibleMangas: categoryVisibleMangas,
+        fuzzyOnlyMangaIds,
         searchSuggestions,
         showFilteredOutMessage,
         filterKey,
     } = useGetVisibleLibraryMangas(categoryMangas, activeTab);
     const folderView = useLibraryFolderView(activeTab, categoryMangas, categoryVisibleMangas, query);
     const mangas = folderView.visibleMangas;
+    const exactMangas = useMemo(
+        () => (fuzzyOnlyMangaIds.size === 0 ? mangas : mangas.filter((manga) => !fuzzyOnlyMangaIds.has(manga.id))),
+        [fuzzyOnlyMangaIds, mangas],
+    );
+    const fuzzyMangas = useMemo(
+        () =>
+            fuzzyOnlyMangaIds.size === 0
+                ? STABLE_EMPTY_ARRAY
+                : mangas.filter((manga) => fuzzyOnlyMangaIds.has(manga.id)),
+        [fuzzyOnlyMangaIds, mangas],
+    );
     const effectiveFilterKey = `${filterKey}-${folderView.folderFilterKey}`;
 
     const getTabCount = (tab: (typeof tabs)[number]) => {
@@ -322,7 +334,9 @@ export function Library() {
                     <LibraryMangaGrid
                         // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
                         key={effectiveFilterKey}
-                        mangas={mangas}
+                        mangas={exactMangas}
+                        fuzzyMangas={fuzzyMangas}
+                        searchQuery={query}
                         message={mangaError ? t`Could not load manga` : t`Your library is empty`}
                         messageExtra={mangaError?.message}
                         isLoading={mangaLoading}
@@ -367,7 +381,9 @@ export function Library() {
                                 <LibraryMangaGrid
                                     // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
                                     key={effectiveFilterKey}
-                                    mangas={mangas}
+                                    mangas={exactMangas}
+                                    fuzzyMangas={fuzzyMangas}
+                                    searchQuery={query}
                                     message={mangaError ? t`Could not load manga` : t`The category is empty`}
                                     messageExtra={mangaError?.message}
                                     isLoading={mangaLoading}

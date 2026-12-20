@@ -346,7 +346,7 @@ test('history smoke: delete single/grouped entry -> remove all for series -> cle
 
     await page.goto('/history');
     await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible();
-    await expect(page.getByText('Naruto')).toBeVisible();
+    await expect(page.getByText('Naruto').first()).toBeVisible();
     await expect(page.getByText('Bleach').first()).toBeVisible();
     await expect(page.getByText('One Piece')).toBeVisible();
 
