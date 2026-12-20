@@ -279,9 +279,6 @@ importers:
       eslint-plugin-unused-imports:
         specifier: 4.4.1
         version: 4.4.1(eslint@10.8.1(jiti@2.7.0))
-      fake-indexeddb:
-        specifier: 6.2.9
-        version: 6.2.9
       husky:
         specifier: 9.1.7
         version: 9.1.7
@@ -3740,10 +3737,6 @@ packages:
   extract-files@14.0.0:
     resolution: {integrity: sha512-VAoB+AlrOpQGciq2TswLpuaSx9DYRr0rE/TFj7VxsLuqPfD2U4bZPP/n2mKdfsvLHmWXLQdOsjunD/9Gx3RWIQ==}
     engines: {node: ^22.13.0 || ^24.0.0 || >=26.0.0}
-
-  fake-indexeddb@6.2.9:
-    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
-    engines: {node: '>=18'}
 
   fast-average-color@9.5.2:
     resolution: {integrity: sha512-FbaU8iPTPljP7tmnVhXbCyASNw/zxnmaNDf88gn5pTXlNvejl9w4FapeWMh6UNDwIjhJJU28EPfQWwW032YgPA==}
@@ -9575,8 +9568,6 @@ snapshots:
   extract-files@14.0.0:
     dependencies:
       is-plain-obj: 4.1.0
-
-  fake-indexeddb@6.2.9: {}
 
   fast-average-color@9.5.2: {}
 

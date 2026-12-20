@@ -85,6 +85,8 @@ export interface FolderTreeNode {
 
 export type FolderDeleteMode = 'reparent' | 'unfile';
 
+export type FolderImportMode = 'merge' | 'replace';
+
 export interface FolderSidecarFolderV1 {
     id: string;
     categoryId: number;

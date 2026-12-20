@@ -709,16 +709,7 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await expect(page.getByText('Detective Comics (2016)')).toBeVisible();
     await page.getByRole('button', { name: 'Flat view' }).click();
 
-    // 6. Verify folders survive browser IndexedDB wipe (persisted in server CategoryMeta), then wipe server meta & restore via JSON sidecar import
-    await page.evaluate(async () => {
-        await new Promise<void>((resolve, reject) => {
-            const req = indexedDB.deleteDatabase('suwayomi_folders');
-            req.onsuccess = () => resolve();
-            req.onerror = () => reject(req.error);
-            req.onblocked = () => resolve();
-        });
-    });
-
+    // 6. Verify folders survive page reload (persisted in server CategoryMeta), then wipe server meta & restore via JSON sidecar import
     await page.goto('/library');
     await expect(page.locator('[aria-label="2 series • 2 folders"]')).toBeVisible();
 

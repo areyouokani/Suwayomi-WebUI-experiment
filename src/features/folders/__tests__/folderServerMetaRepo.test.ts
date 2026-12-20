@@ -6,13 +6,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { FolderRepository } from '@/features/folders/storage/folderDb.ts';
 import {
     CategoryMetaFolderRepository,
     FOLDERS_CATEGORY_META_KEY,
-    migrateLegacyIndexedDbFoldersToServer,
 } from '@/features/folders/storage/folderServerMetaRepo.ts';
 import type { CategoryMetaSnapshot, ServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
 import type { ServerMetaRecord } from '@/features/serverMeta/serverMetaCodec.ts';
@@ -160,39 +157,5 @@ describe('CategoryMetaFolderRepository', () => {
         const restored = await repo.getAllState();
         expect(restored.folders).toHaveLength(3);
         expect(restored.items).toHaveLength(2);
-    });
-
-    it('migrates legacy IndexedDB folders once without duplicating existing server folders', async () => {
-        const legacyRepo = new FolderRepository({
-            dbName: `legacy_folders_${Math.random().toString(36).slice(2)}`,
-            indexedDB: new IDBFactory(),
-            now: () => 1700000000000,
-        });
-        const dc = await legacyRepo.createFolder({ categoryId: 1, categoryNameSnapshot: 'Comics', name: 'DC' });
-        await legacyRepo.moveMangasToFolder(1, dc.id, [{ mangaId: 10, seriesTitle: 'Batman' }]);
-
-        const { client } = createMockServerMetaClient([{ categoryId: 1, categoryName: 'Comics' }]);
-        const serverRepo = new CategoryMetaFolderRepository({ client, now: () => 1700000001000 });
-
-        const memoryStorage = new Map<string, string>();
-        const storage = {
-            getItem: (key: string) => memoryStorage.get(key) ?? null,
-            setItem: (key: string, value: string) => {
-                memoryStorage.set(key, value);
-            },
-        };
-
-        const first = await migrateLegacyIndexedDbFoldersToServer(serverRepo, { legacyRepo, storage });
-        expect(first).toEqual({ migrated: true, migratedFolderCount: 1, migratedItemCount: 1 });
-
-        const serverState = await serverRepo.getAllState();
-        expect(serverState.folders.map((f) => f.name)).toEqual(['DC']);
-        expect(serverState.items.map((i) => i.mangaId)).toEqual([10]);
-
-        // Second run is a no-op because the migration flag is set
-        const second = await migrateLegacyIndexedDbFoldersToServer(serverRepo, { legacyRepo, storage });
-        expect(second).toEqual({ migrated: false, migratedFolderCount: 0, migratedItemCount: 0 });
-
-        await legacyRepo.close();
     });
 });

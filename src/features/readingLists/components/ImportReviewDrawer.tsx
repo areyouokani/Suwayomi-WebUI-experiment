@@ -33,6 +33,7 @@ import { plural } from '@lingui/core/macro';
 import { Notifications } from '@/features/readingLists/utils/readingListNotifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import type {
+    ReadingListImportMode,
     ReadingListItemRecord,
     ReadingListSidecarV1,
     ResolvedReadingListItem,
@@ -41,7 +42,6 @@ import { resolveReadingListItems } from '@/features/readingLists/resolver/readin
 import { getReadingListDataSource } from '@/features/readingLists/services/readingListService.ts';
 import type { SidecarValidationError } from '@/features/readingLists/sidecar/readingListSidecar.ts';
 import { parseAndValidateReadingListSidecar } from '@/features/readingLists/sidecar/readingListSidecar.ts';
-import type { ReadingListImportMode } from '@/features/readingLists/storage/readingListDb.ts';
 import { useReadingListsStore } from '@/features/readingLists/stores/useReadingListsStore.ts';
 import { computeReadingListStats, toUnresolvedPlaceholder } from '@/features/readingLists/utils/readingListFilters.ts';
 

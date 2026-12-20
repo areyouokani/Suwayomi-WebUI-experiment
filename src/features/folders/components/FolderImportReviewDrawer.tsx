@@ -33,6 +33,7 @@ import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import type {
+    FolderImportMode,
     FolderImportResolutionPreview,
     FolderLiveMangaInfo,
     ResolvedFolderItemEntry,
@@ -40,7 +41,6 @@ import type {
 import { resolveFolderSidecarImport } from '@/features/folders/resolver/folderSidecarResolver.ts';
 import { createSuwayomiFolderGraphQLDataSource } from '@/features/folders/resolver/suwayomiFolderGraphQLDataSource.ts';
 import { parseAndValidateFolderSidecar } from '@/features/folders/sidecar/folderSidecar.ts';
-import type { FolderImportMode } from '@/features/folders/storage/folderDb.ts';
 import { useFoldersStore } from '@/features/folders/stores/useFoldersStore.ts';
 import { buildFolderSidecarFromCategoryPaths } from '@/features/folders/utils/categoryPathBootstrap.ts';
 import { FolderNotifications } from '@/features/folders/utils/folderNotifications.ts';

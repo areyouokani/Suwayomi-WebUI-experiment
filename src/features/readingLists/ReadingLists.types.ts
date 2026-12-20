@@ -81,6 +81,8 @@ export interface ReadingListSidecarListV1 {
     items: ReadingListSidecarItemV1[];
 }
 
+export type ReadingListImportMode = 'merge' | 'replace';
+
 export interface ReadingListSidecarV1 {
     schemaVersion: typeof READING_LIST_SIDECAR_SCHEMA_VERSION;
     exportedAt: number;

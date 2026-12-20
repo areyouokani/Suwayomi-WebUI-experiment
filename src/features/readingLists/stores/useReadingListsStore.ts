@@ -6,10 +6,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { t } from '@lingui/core/macro';
 import { create } from 'zustand';
 import type {
     NewReadingListItemInput,
+    ReadingListImportMode,
     ReadingListItemRecord,
     ReadingListRecord,
     ReadingListSidecarV1,
@@ -22,12 +22,9 @@ import { resolveReadingListItems } from '@/features/readingLists/resolver/readin
 import {
     getReadingListDataSource,
     getReadingListRepository,
-    migrateLegacyReadingListsIfNeeded,
     refreshReadingListsFromServer,
 } from '@/features/readingLists/services/readingListService.ts';
-import type { ReadingListImportMode } from '@/features/readingLists/storage/readingListDb.ts';
 import { toUnresolvedPlaceholder } from '@/features/readingLists/utils/readingListFilters.ts';
-import { Notifications } from '@/features/readingLists/utils/readingListNotifications.ts';
 import { buildRelinkItemPatch } from '@/features/readingLists/utils/relinkHelpers.ts';
 
 export type { ReadingListSummary };
@@ -114,10 +111,6 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
     async loadLists() {
         set({ isLoadingLists: true, error: null });
         try {
-            const migration = await migrateLegacyReadingListsIfNeeded();
-            if (migration.migrated) {
-                Notifications.info(t`Migrated local reading lists to Suwayomi server`);
-            }
             const repo = getReadingListRepository();
             const lists = await repo.getAllLists();
             const itemPairs = await Promise.all(
@@ -189,10 +182,6 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
     async loadListDetail(listId) {
         set({ isLoadingDetail: true, error: null });
         try {
-            const migration = await migrateLegacyReadingListsIfNeeded();
-            if (migration.migrated) {
-                Notifications.info(t`Migrated local reading lists to Suwayomi server`);
-            }
             await refreshReadingListsFromServer();
             const repo = getReadingListRepository();
             const [list, items] = await Promise.all([repo.getList(listId), repo.getItems(listId)]);

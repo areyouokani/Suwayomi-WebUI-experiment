@@ -126,7 +126,6 @@
         "eslint-plugin-no-only-tests": "3.4.0",
         "eslint-plugin-no-relative-import-paths": "1.6.1",
         "eslint-plugin-unused-imports": "4.4.1",
-        "fake-indexeddb": "6.2.9",
         "husky": "9.1.7",
         "lint-staged": "17.3.0",
         "oxfmt": "0.64.0",

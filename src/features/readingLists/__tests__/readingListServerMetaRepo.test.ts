@@ -6,13 +6,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { ReadingListRepository } from '@/features/readingLists/storage/readingListDb.ts';
 import {
     getReadingListItemsMetaKey,
     GlobalMetaReadingListRepository,
-    migrateLegacyIndexedDbReadingListsToServer,
     READING_LISTS_INDEX_META_KEY,
 } from '@/features/readingLists/storage/readingListServerMetaRepo.ts';
 import type { ServerMetaClient } from '@/features/serverMeta/serverMetaClient.ts';
@@ -147,40 +144,5 @@ describe('GlobalMetaReadingListRepository', () => {
         await repo.importSidecar(sidecar, { mode: 'replace' });
         const restored = await repo.getItems(list.id);
         expect(restored.map((item) => item.seriesTitle)).toEqual(['Series C', 'Series A', 'Series B']);
-    });
-
-    it('migrates legacy IndexedDB reading lists once without overwriting existing server lists', async () => {
-        const legacyRepo = new ReadingListRepository({
-            dbName: `legacy_lists_${Math.random().toString(36).slice(2)}`,
-            indexedDB: new IDBFactory(),
-            now: () => 1700000000000,
-        });
-        const list = await legacyRepo.createList({ name: 'Legacy Order' });
-        await legacyRepo.addItems(list.id, [
-            { seriesTitle: 'Batman (2016)', issueNumber: '1', mangaId: 10, chapterId: 101 },
-        ]);
-
-        const { client } = createMockGlobalMetaClient();
-        const serverRepo = new GlobalMetaReadingListRepository({ client, now: () => 1700000001000 });
-
-        const memoryStorage = new Map<string, string>();
-        const storage = {
-            getItem: (key: string) => memoryStorage.get(key) ?? null,
-            setItem: (key: string, value: string) => {
-                memoryStorage.set(key, value);
-            },
-        };
-
-        const first = await migrateLegacyIndexedDbReadingListsToServer(serverRepo, { legacyRepo, storage });
-        expect(first).toEqual({ migrated: true, migratedListCount: 1, migratedItemCount: 1 });
-
-        const serverLists = await serverRepo.getAllLists();
-        expect(serverLists.map((entry) => entry.name)).toEqual(['Legacy Order']);
-        expect((await serverRepo.getItems(list.id)).map((item) => item.seriesTitle)).toEqual(['Batman (2016)']);
-
-        const second = await migrateLegacyIndexedDbReadingListsToServer(serverRepo, { legacyRepo, storage });
-        expect(second).toEqual({ migrated: false, migratedListCount: 0, migratedItemCount: 0 });
-
-        await legacyRepo.close();
     });
 });

@@ -532,16 +532,7 @@ test('reading lists smoke: paste -> server meta persistence -> export -> wipe se
     expect(exportedSidecar.lists[0].items[0].chapterId).toBe(101);
     expect(exportedSidecar.lists[0].items[2].chapterId).toBe(101);
 
-    // 5. Verify persistence survives browser IndexedDB wipe (stored in server GlobalMeta), then clear server meta and restore via JSON import
-    await page.evaluate(async () => {
-        await new Promise<void>((resolve, reject) => {
-            const req = indexedDB.deleteDatabase('suwayomi_reading_lists');
-            req.onsuccess = () => resolve();
-            req.onerror = () => reject(req.error);
-            req.onblocked = () => resolve();
-        });
-    });
-
+    // 5. Verify persistence survives reload (stored in server GlobalMeta), then clear server meta and restore via JSON import
     await page.goto('/reading-lists');
     await expect(page.getByRole('link', { name: /Monster Men Crossover/ })).toBeVisible();
 

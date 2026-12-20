@@ -8,6 +8,7 @@
 
 import type {
     NewReadingListItemInput,
+    ReadingListImportMode,
     ReadingListItemRecord,
     ReadingListRecord,
     ReadingListSidecarV1,
@@ -17,8 +18,6 @@ import {
     serializeReadingListSidecar,
     validateReadingListSidecar,
 } from '@/features/readingLists/sidecar/readingListSidecar.ts';
-import type { ReadingListImportMode } from '@/features/readingLists/storage/readingListDb.ts';
-import { getReadingListDbName, ReadingListRepository } from '@/features/readingLists/storage/readingListDb.ts';
 import { createReadingListId } from '@/features/readingLists/utils/id.ts';
 import {
     computeInsertedPositionsBatch,
@@ -917,100 +916,3 @@ export class GlobalMetaReadingListRepository implements IReadingListRepository {
         });
     }
 }
-
-export const getLegacyReadingListMigrationFlagKey = (subpath?: string): string =>
-    `suwayomiOrg_readingLists_idb_migrated_v1_${getReadingListDbName(subpath)}`;
-
-export interface LegacyReadingListMigrationResult {
-    migrated: boolean;
-    migratedListCount: number;
-    migratedItemCount: number;
-}
-
-/**
- * One-time non-destructive migration of existing browser IndexedDB reading lists into server GlobalMeta.
- * Safe no-op when IndexedDB is unavailable, empty, or already migrated.
- */
-export const migrateLegacyIndexedDbReadingListsToServer = async (
-    serverRepo: GlobalMetaReadingListRepository,
-    options: {
-        legacyRepo?: ReadingListRepository;
-        storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
-        flagKey?: string;
-    } = {},
-): Promise<LegacyReadingListMigrationResult> => {
-    const { storage: providedStorage } = options;
-    let storage: Pick<Storage, 'getItem' | 'setItem'> | null = null;
-    if (providedStorage !== undefined) {
-        storage = providedStorage;
-    } else if (typeof window !== 'undefined') {
-        storage = window.localStorage;
-    }
-    const flagKey = options.flagKey ?? getLegacyReadingListMigrationFlagKey();
-
-    try {
-        if (storage?.getItem(flagKey) === '1') {
-            return { migrated: false, migratedListCount: 0, migratedItemCount: 0 };
-        }
-    } catch {
-        // Ignore storage read restrictions
-    }
-
-    if (!options.legacyRepo && typeof globalThis.indexedDB === 'undefined') {
-        return { migrated: false, migratedListCount: 0, migratedItemCount: 0 };
-    }
-
-    const legacyRepo = options.legacyRepo ?? new ReadingListRepository();
-    let legacySidecar: ReadingListSidecarV1;
-    try {
-        legacySidecar = await legacyRepo.exportSidecar();
-    } catch {
-        return { migrated: false, migratedListCount: 0, migratedItemCount: 0 };
-    } finally {
-        if (!options.legacyRepo) {
-            await legacyRepo.close().catch(() => {});
-        }
-    }
-
-    if (!legacySidecar.lists.length) {
-        try {
-            storage?.setItem(flagKey, '1');
-        } catch {
-            // Ignore storage write restrictions
-        }
-        return { migrated: false, migratedListCount: 0, migratedItemCount: 0 };
-    }
-
-    const existingServerLists = await serverRepo.getAllLists();
-    const existingIds = new Set(existingServerLists.map((list) => list.id));
-    const listsToMigrate = legacySidecar.lists.filter((list) => !existingIds.has(list.id));
-
-    if (!listsToMigrate.length) {
-        try {
-            storage?.setItem(flagKey, '1');
-        } catch {
-            // Ignore storage write restrictions
-        }
-        return { migrated: false, migratedListCount: 0, migratedItemCount: 0 };
-    }
-
-    const partialSidecar: ReadingListSidecarV1 = {
-        schemaVersion: 1,
-        exportedAt: legacySidecar.exportedAt,
-        lists: listsToMigrate,
-    };
-
-    const result = await serverRepo.importSidecar(partialSidecar, { mode: 'merge' });
-
-    try {
-        storage?.setItem(flagKey, '1');
-    } catch {
-        // Ignore storage write restrictions
-    }
-
-    return {
-        migrated: result.importedListIds.length > 0,
-        migratedListCount: result.importedListIds.length,
-        migratedItemCount: result.importedItemCount,
-    };
-};

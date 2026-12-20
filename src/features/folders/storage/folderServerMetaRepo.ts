@@ -8,6 +8,7 @@
 
 import type {
     FolderDeleteMode,
+    FolderImportMode,
     FolderItemRecord,
     FolderMangaSnapshotInput,
     FolderRecord,
@@ -18,8 +19,6 @@ import {
     serializeFolderSidecar,
     validateFolderSidecar,
 } from '@/features/folders/sidecar/folderSidecar.ts';
-import type { FolderImportMode } from '@/features/folders/storage/folderDb.ts';
-import { FolderRepository, getFolderDbName } from '@/features/folders/storage/folderDb.ts';
 import { createFolderId } from '@/features/folders/utils/folderId.ts';
 import {
     getDescendantFolderIds,
@@ -972,107 +971,3 @@ export class CategoryMetaFolderRepository implements IFolderRepository {
         });
     }
 }
-
-export const getLegacyFolderMigrationFlagKey = (subpath?: string): string =>
-    `suwayomiOrg_folders_idb_migrated_v1_${getFolderDbName(subpath)}`;
-
-export interface LegacyFolderMigrationResult {
-    migrated: boolean;
-    migratedFolderCount: number;
-    migratedItemCount: number;
-}
-
-/**
- * One-time non-destructive migration of existing browser IndexedDB folders into server CategoryMeta.
- * Safe no-op when IndexedDB is unavailable, empty, or already migrated.
- */
-export const migrateLegacyIndexedDbFoldersToServer = async (
-    serverRepo: CategoryMetaFolderRepository,
-    options: {
-        legacyRepo?: FolderRepository;
-        storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
-        flagKey?: string;
-    } = {},
-): Promise<LegacyFolderMigrationResult> => {
-    const { storage: providedStorage } = options;
-    let storage: Pick<Storage, 'getItem' | 'setItem'> | null = null;
-    if (providedStorage !== undefined) {
-        storage = providedStorage;
-    } else if (typeof window !== 'undefined') {
-        storage = window.localStorage;
-    }
-    const flagKey = options.flagKey ?? getLegacyFolderMigrationFlagKey();
-
-    try {
-        if (storage?.getItem(flagKey) === '1') {
-            return { migrated: false, migratedFolderCount: 0, migratedItemCount: 0 };
-        }
-    } catch {
-        // Ignore storage read restrictions
-    }
-
-    if (!options.legacyRepo && typeof globalThis.indexedDB === 'undefined') {
-        return { migrated: false, migratedFolderCount: 0, migratedItemCount: 0 };
-    }
-
-    const legacyRepo = options.legacyRepo ?? new FolderRepository();
-    let legacyState: { folders: FolderRecord[]; items: FolderItemRecord[] };
-    try {
-        legacyState = await legacyRepo.getAllState();
-    } catch {
-        return { migrated: false, migratedFolderCount: 0, migratedItemCount: 0 };
-    } finally {
-        if (!options.legacyRepo) {
-            await legacyRepo.close().catch(() => {});
-        }
-    }
-
-    if (!legacyState.folders.length && !legacyState.items.length) {
-        try {
-            storage?.setItem(flagKey, '1');
-        } catch {
-            // Ignore storage write restrictions
-        }
-        return { migrated: false, migratedFolderCount: 0, migratedItemCount: 0 };
-    }
-
-    const serverState = await serverRepo.getAllState();
-    const existingServerFolderIds = new Set(serverState.folders.map((folder) => folder.id));
-
-    const foldersToMigrate = legacyState.folders.filter((folder) => !existingServerFolderIds.has(folder.id));
-    const migratingFolderIds = new Set(foldersToMigrate.map((folder) => folder.id));
-    const itemsToMigrate = legacyState.items.filter((item) => migratingFolderIds.has(item.folderId));
-
-    if (!foldersToMigrate.length) {
-        try {
-            storage?.setItem(flagKey, '1');
-        } catch {
-            // Ignore storage write restrictions
-        }
-        return { migrated: false, migratedFolderCount: 0, migratedItemCount: 0 };
-    }
-
-    // Reparent any orphaned parent references whose parent was already absent from foldersToMigrate
-    const normalizedFolders = foldersToMigrate.map((folder) => ({
-        ...folder,
-        parentId:
-            folder.parentId && (migratingFolderIds.has(folder.parentId) || existingServerFolderIds.has(folder.parentId))
-                ? folder.parentId
-                : null,
-    }));
-
-    const sidecar = serializeFolderSidecar(normalizedFolders, itemsToMigrate);
-    const result = await serverRepo.importSidecar(sidecar, { mode: 'merge' });
-
-    try {
-        storage?.setItem(flagKey, '1');
-    } catch {
-        // Ignore storage write restrictions
-    }
-
-    return {
-        migrated: result.importedFolderCount > 0,
-        migratedFolderCount: result.importedFolderCount,
-        migratedItemCount: result.importedItemCount,
-    };
-};
