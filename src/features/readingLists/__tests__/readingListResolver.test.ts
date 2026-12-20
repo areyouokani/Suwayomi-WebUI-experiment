@@ -189,6 +189,43 @@ describe('resolveReadingListItems', () => {
         expect(results[2].candidates.map((c) => c.chapter.id).sort()).toEqual([3201, 3202]);
     });
 
+    it('auto-resolves to the sole in-library match when other candidates are non-library browse-cache duplicates', async () => {
+        const mangas = [
+            makeManga({ id: 172, title: 'Bleach', inLibrary: false, sourceId: 'old', sourceName: null }),
+            makeManga({ id: 750, title: 'Bleach', inLibrary: true, sourceId: 'wc', sourceName: 'Weeb Central (EN)' }),
+            makeManga({ id: 1645, title: 'Bleach', inLibrary: false, sourceId: 'mf', sourceName: 'MangaFire (EN)' }),
+            makeManga({ id: 901, title: 'Gintama', inLibrary: false, sourceId: 'wc', sourceName: 'Weeb Central (EN)' }),
+            makeManga({ id: 902, title: 'Gintama', inLibrary: false, sourceId: 'mf', sourceName: 'MangaFire (EN)' }),
+        ];
+        const chapters = [
+            makeChapter({ id: 17201, mangaId: 172, chapterNumber: 25, name: 'Ch. 25' }),
+            makeChapter({ id: 75001, mangaId: 750, chapterNumber: 25, name: 'Chapter 25' }),
+            makeChapter({ id: 164501, mangaId: 1645, chapterNumber: 25, name: 'Chapter 25' }),
+            makeChapter({ id: 90101, mangaId: 901, chapterNumber: 1, name: 'Ch. 1' }),
+            makeChapter({ id: 90201, mangaId: 902, chapterNumber: 1, name: 'Ch. 1' }),
+        ];
+        const { dataSource } = createMockDataSource(mangas, chapters);
+
+        const [bleachResult, gintamaResult] = await resolveReadingListItems(
+            [
+                makeItem({ id: 'bleach-25', seriesTitle: 'Bleach', issueNumber: '25' }),
+                makeItem({ id: 'gintama-1', seriesTitle: 'Gintama', issueNumber: '1' }),
+            ],
+            dataSource,
+        );
+
+        // Sole inLibrary copy auto-resolves while keeping all candidates sorted with inLibrary first
+        expect(bleachResult.status).toBe('resolved');
+        expect(bleachResult.matchMethod).toBe('normalized_fallback');
+        expect(bleachResult.manga?.id).toBe(750);
+        expect(bleachResult.chapter?.id).toBe(75001);
+        expect(bleachResult.candidates[0].manga.id).toBe(750);
+
+        // Zero inLibrary matches stays ambiguous
+        expect(gintamaResult.status).toBe('ambiguous');
+        expect(gintamaResult.candidates).toHaveLength(2);
+    });
+
     it('returns missing with stored item metadata intact when series or issue is deleted/purged', async () => {
         const { dataSource } = createMockDataSource([], []);
 

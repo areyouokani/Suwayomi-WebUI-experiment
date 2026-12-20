@@ -17,6 +17,7 @@ import GridViewIcon from '@mui/icons-material/GridView';
 import LayersIcon from '@mui/icons-material/Layers';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import UploadIcon from '@mui/icons-material/Upload';
+import Box from '@mui/material/Box';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -74,6 +75,7 @@ export const LibraryFolderBar = ({
     const { t } = useLingui();
 
     const parentFolderId = ancestors.length >= 2 ? ancestors[ancestors.length - 2].id : null;
+    const canGoUp = Boolean(activeFolderId && !flatView);
 
     return (
         <Paper
@@ -97,25 +99,26 @@ export const LibraryFolderBar = ({
                 }}
             >
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-                    {activeFolderId && !flatView && (
-                        <CustomTooltip title={t`Up one folder`}>
+                    <CustomTooltip title={t`Up one folder`} disabled={!canGoUp}>
+                        <Box component="span" sx={{ display: 'inline-flex', flexShrink: 0 }}>
                             <CustomIconButton
                                 size="small"
                                 variant="outlined"
                                 color="inherit"
+                                disabled={!canGoUp}
                                 aria-label={t`Up one folder`}
                                 onClick={() => onNavigateFolder(parentFolderId)}
                                 sx={{ px: 0.75, minHeight: 30, borderColor: 'divider' }}
                             >
                                 <ArrowUpwardIcon fontSize="small" />
                             </CustomIconButton>
-                        </CustomTooltip>
-                    )}
+                        </Box>
+                    </CustomTooltip>
 
                     <Breadcrumbs
                         separator={<NavigateNextIcon fontSize="small" />}
                         aria-label={t`Folder breadcrumb`}
-                        sx={{ '& .MuiBreadcrumbs-ol': { flexWrap: 'wrap' } }}
+                        sx={{ '& .MuiBreadcrumbs-ol': { flexWrap: 'wrap', alignItems: 'center' } }}
                     >
                         {ancestors.length === 0 || flatView ? (
                             <Typography variant="body2" color="text.primary" sx={{ fontWeight: 500 }}>
@@ -126,9 +129,10 @@ export const LibraryFolderBar = ({
                                 component="button"
                                 type="button"
                                 underline="hover"
-                                color="inherit"
+                                color="text.secondary"
                                 variant="body2"
                                 onClick={() => onNavigateFolder(null)}
+                                sx={{ fontWeight: 500, verticalAlign: 'baseline' }}
                             >
                                 {categoryName}
                             </Link>
@@ -156,9 +160,10 @@ export const LibraryFolderBar = ({
                                         component="button"
                                         type="button"
                                         underline="hover"
-                                        color="inherit"
+                                        color="text.secondary"
                                         variant="body2"
                                         onClick={() => onNavigateFolder(folder.id)}
+                                        sx={{ fontWeight: 500, verticalAlign: 'baseline' }}
                                     >
                                         {folder.name}
                                     </Link>

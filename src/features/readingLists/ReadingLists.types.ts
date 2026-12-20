@@ -99,6 +99,7 @@ export interface ResolverMangaNode {
     thumbnailUrl: string | null;
     inLibrary: boolean;
     sourceId: string;
+    sourceName?: string | null;
 }
 
 export interface ResolverChapterNode {

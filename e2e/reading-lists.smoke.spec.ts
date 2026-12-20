@@ -175,7 +175,38 @@ const buildGraphQLResponse = (
     operationName: string | undefined,
     variables: Record<string, any> | undefined,
     globalMeta: Map<string, string>,
+    overrides?: {
+        mangas?: typeof MOCK_MANGAS;
+        chapters?: typeof MOCK_CHAPTERS;
+        sources?: Array<{
+            __typename: 'SourceType';
+            id: string;
+            name: string;
+            displayName: string;
+            iconUrl: string;
+            isConfigurable: boolean;
+            isNsfw: boolean;
+            lang: string;
+            supportsLatest: boolean;
+        }>;
+    },
 ) => {
+    const allMangas = overrides?.mangas ?? MOCK_MANGAS;
+    const allChapters = overrides?.chapters ?? MOCK_CHAPTERS;
+    const allSources = overrides?.sources ?? [
+        {
+            __typename: 'SourceType' as const,
+            id: '1',
+            name: 'Local source',
+            displayName: 'Local source',
+            iconUrl: '',
+            isConfigurable: false,
+            isNsfw: false,
+            lang: 'en',
+            supportsLatest: false,
+        },
+    ];
+
     switch (operationName) {
         case 'GET_ABOUT':
             return {
@@ -361,8 +392,17 @@ const buildGraphQLResponse = (
                     },
                 },
             };
+        case 'GET_SOURCES_LIST':
+            return {
+                data: {
+                    sources: {
+                        __typename: 'SourceNodeList',
+                        nodes: allSources,
+                    },
+                },
+            };
         case 'GET_MANGAS_BASE': {
-            const nodes = filterNodes(MOCK_MANGAS, variables);
+            const nodes = filterNodes(allMangas, variables);
             return {
                 data: {
                     mangas: {
@@ -375,7 +415,7 @@ const buildGraphQLResponse = (
             };
         }
         case 'GET_MANGA_READER': {
-            const manga = MOCK_MANGAS.find((m) => m.id === Number(variables?.id)) ?? MOCK_MANGAS[0];
+            const manga = allMangas.find((m) => m.id === Number(variables?.id)) ?? allMangas[0];
             return {
                 data: {
                     manga,
@@ -384,7 +424,7 @@ const buildGraphQLResponse = (
         }
         case 'GET_CHAPTERS_MANGA':
         case 'GET_CHAPTERS_READER': {
-            const nodes = filterNodes(MOCK_CHAPTERS, variables);
+            const nodes = filterNodes(allChapters, variables);
             return {
                 data: {
                     chapters: {
@@ -398,7 +438,7 @@ const buildGraphQLResponse = (
         }
         case 'GET_CHAPTER_PAGES_FETCH': {
             const chapterId = Number(variables?.input?.chapterId);
-            const chapter = MOCK_CHAPTERS.find((c) => c.id === chapterId) ?? MOCK_CHAPTERS[0];
+            const chapter = allChapters.find((c) => c.id === chapterId) ?? allChapters[0];
             const pages = Array.from(
                 { length: chapter.pageCount },
                 (_, pageIndex) => `/api/v1/manga/${chapter.mangaId}/chapter/${chapter.sourceOrder}/page/${pageIndex}`,
@@ -514,7 +554,7 @@ test('reading lists smoke: paste -> server meta persistence -> export -> wipe se
     await expect(page.getByRole('heading', { name: 'Monster Men Crossover' })).toBeVisible();
     await expect(page.getByText('Resolved: 3')).toBeVisible();
     await expect(page.getByText('Purged Tie-In #7')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Relink' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Relink', exact: true })).toBeVisible();
     await expect(page.getByText('Duplicate').first()).toBeVisible();
 
     // 4. Export JSON sidecar (schemaVersion: 1)
@@ -780,4 +820,190 @@ test('reading lists index: sort options, direction toggle, persistence across re
     await expect(page.getByText('No reading lists match your search')).toBeVisible();
     await page.getByRole('button', { name: 'Clear search' }).last().click();
     await expect(listHeadings).toHaveText(['Midnight Tie-In', 'Alpha Prelude', 'Zebra Crisis']);
+});
+
+test('reading list detail: grouped blocks, split & block move, and one-click bulk relink', async ({ page }) => {
+    const globalMeta = new Map<string, string>();
+    const wcSource = {
+        __typename: 'SourceType' as const,
+        id: '100',
+        name: 'Weeb Central',
+        displayName: 'Weeb Central (EN)',
+        iconUrl: '',
+        isConfigurable: false,
+        isNsfw: false,
+        lang: 'en',
+        supportsLatest: false,
+    };
+    const mfSource = {
+        __typename: 'SourceType' as const,
+        id: '200',
+        name: 'MangaFire',
+        displayName: 'MangaFire (EN)',
+        iconUrl: '',
+        isConfigurable: false,
+        isNsfw: false,
+        lang: 'en',
+        supportsLatest: false,
+    };
+
+    const customMangas: typeof MOCK_MANGAS = [
+        {
+            __typename: 'MangaType',
+            id: 836,
+            title: 'Naruto',
+            thumbnailUrl: '/api/v1/manga/836/thumbnail',
+            thumbnailUrlLastFetched: '0',
+            inLibrary: true,
+            initialized: true,
+            sourceId: '100',
+            genre: ['Action'],
+            source: wcSource,
+            meta: [],
+            chapters: { __typename: 'ChapterNodeList', totalCount: 4 },
+            trackRecords: { __typename: 'TrackRecordNodeList', totalCount: 0 },
+        },
+        {
+            __typename: 'MangaType',
+            id: 750,
+            title: 'Bleach',
+            thumbnailUrl: '/api/v1/manga/750/thumbnail',
+            thumbnailUrlLastFetched: '0',
+            inLibrary: true,
+            initialized: true,
+            sourceId: '100',
+            genre: ['Action'],
+            source: wcSource,
+            meta: [],
+            chapters: { __typename: 'ChapterNodeList', totalCount: 3 },
+            trackRecords: { __typename: 'TrackRecordNodeList', totalCount: 0 },
+        },
+        {
+            __typename: 'MangaType',
+            id: 1645,
+            title: 'Bleach',
+            thumbnailUrl: '/api/v1/manga/1645/thumbnail',
+            thumbnailUrlLastFetched: '0',
+            inLibrary: true, // Both Bleach sources in library -> stays ambiguous until bulk-relinked
+            initialized: true,
+            sourceId: '200',
+            genre: ['Action'],
+            source: mfSource,
+            meta: [],
+            chapters: { __typename: 'ChapterNodeList', totalCount: 3 },
+            trackRecords: { __typename: 'TrackRecordNodeList', totalCount: 0 },
+        },
+    ];
+
+    const makeCh = (id: number, mangaId: number, num: number, sourceOrder: number) => ({
+        __typename: 'ChapterType' as const,
+        id,
+        mangaId,
+        name: `Chapter ${num}`,
+        chapterNumber: num,
+        sourceOrder,
+        scanlator: null,
+        realUrl: null,
+        isRead: false,
+        isDownloaded: false,
+        isBookmarked: false,
+        pageCount: 20,
+        lastPageRead: 0,
+        uploadDate: '1700000000000',
+        fetchedAt: '1700000000',
+        lastReadAt: '0',
+    });
+
+    const customChapters: typeof MOCK_CHAPTERS = [
+        makeCh(8361, 836, 1, 1),
+        makeCh(8362, 836, 2, 2),
+        makeCh(8363, 836, 3, 3),
+        makeCh(8364, 836, 4, 4),
+        makeCh(75024, 750, 24, 1),
+        makeCh(75025, 750, 25, 2),
+        makeCh(75026, 750, 26, 3),
+        makeCh(164524, 1645, 24, 1),
+        makeCh(164525, 1645, 25, 2),
+        makeCh(164526, 1645, 26, 3),
+    ];
+
+    await page.route('**/api/graphql', async (route) => {
+        const postData = route.request().postDataJSON() as {
+            operationName?: string;
+            variables?: Record<string, any>;
+        };
+        const responseBody = buildGraphQLResponse(postData?.operationName, postData?.variables, globalMeta, {
+            mangas: customMangas,
+            chapters: customChapters,
+            sources: [wcSource, mfSource],
+        });
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(responseBody),
+        });
+    });
+
+    await page.route('**/api/v1/manga/**', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'image/png',
+            body: TINY_PNG_BUFFER,
+        });
+    });
+
+    await page.goto('/reading-lists');
+    await page.getByRole('button', { name: 'Paste reading order' }).first().click();
+    await page.getByLabel('Reading list name').fill('Shonen Crossover');
+    await page.getByLabel('Reading order lines').fill(['Naruto #1-4', 'Bleach #24-26'].join('\n'));
+    await expect(page.getByText('Resolved: 4')).toBeVisible();
+    await expect(page.getByText('Ambiguous: 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Import 7 entries' }).click();
+
+    await page.getByRole('link', { name: /Shonen Crossover/ }).click();
+    await expect(page.getByRole('heading', { name: 'Shonen Crossover' })).toBeVisible();
+
+    // 1. Grouped view collapses Naruto #1–#4 and Bleach #24–#26 into 2 blocks
+    await expect(page.getByText('#1 – #4')).toBeVisible();
+    await expect(page.getByText('#24 – #26')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bulk relink (3)' })).toBeVisible();
+
+    // 2. One-click Bulk Relink resolves all 3 ambiguous Bleach items to Weeb Central (EN)
+    await page.getByRole('button', { name: 'Bulk relink (3)' }).click();
+    await expect(page.getByText('Weeb Central (EN) · Matches 3 / 3')).toBeVisible();
+    await expect(page.getByText('MangaFire (EN) · Matches 3 / 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Relink 3' }).first().click();
+    await expect(page.getByText('Resolved: 7')).toBeVisible();
+    await expect(page.getByText('Ambiguous: 0')).toBeVisible();
+
+    // 3. Expand Naruto, split before #3, and move Bleach block between Naruto #1-2 and Naruto #3-4
+    await page.getByRole('button', { name: 'Expand Naruto' }).click();
+    await expect(page.getByText('Naruto #3')).toBeVisible();
+
+    const naruto3Row = page.locator('.MuiCard-root', { hasText: 'Naruto #3' }).last();
+    await naruto3Row.getByRole('button', { name: 'Item options' }).click();
+    await page.getByRole('menuitem', { name: 'Split block here' }).click();
+
+    await expect(page.getByText('#1 – #2')).toBeVisible();
+    await expect(page.getByText('#3 – #4')).toBeVisible();
+
+    // Collapse all so blocks are crisp, then move Bleach block up once (between Naruto #1-2 and Naruto #3-4)
+    await page.getByRole('button', { name: 'Collapse all' }).click();
+    const bleachBlock = page.locator('.MuiCard-root', { hasText: '#24 – #26' }).first();
+    await bleachBlock.getByRole('button', { name: 'Block options' }).click();
+    await page.getByRole('menuitem', { name: 'Move block up' }).click();
+
+    // 4. Switch to Flat view and verify interleaved order persists across reload
+    await page.getByRole('button', { name: 'Flat list' }).click();
+    await page.reload();
+    const rowTitles = page.locator('.MuiCard-root h6');
+    await expect(rowTitles).toHaveText([
+        'Naruto #1',
+        'Naruto #2',
+        'Bleach #24',
+        'Bleach #25',
+        'Bleach #26',
+        'Naruto #3',
+        'Naruto #4',
+    ]);
 });

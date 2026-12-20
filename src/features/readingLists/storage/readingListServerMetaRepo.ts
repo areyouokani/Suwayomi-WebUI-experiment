@@ -37,6 +37,22 @@ export const READING_LISTS_INDEX_META_KEY = buildServerMetaKey('readingLists_ind
 
 export const getReadingListItemsMetaKey = (listId: string): string => buildServerMetaKey(`readingList_${listId}_v1`);
 
+export type ReadingListItemPatch = Partial<
+    Pick<
+        ReadingListItemRecord,
+        | 'completedInList'
+        | 'mangaId'
+        | 'chapterId'
+        | 'sourceOrder'
+        | 'seriesTitle'
+        | 'issueNumber'
+        | 'chapterName'
+        | 'scanlator'
+        | 'thumbnailUrl'
+        | 'notes'
+    >
+>;
+
 export interface IReadingListRepository {
     getAllLists: () => Promise<ReadingListRecord[]>;
     getList: (listId: string) => Promise<ReadingListRecord | null>;
@@ -54,25 +70,18 @@ export interface IReadingListRepository {
         options?: { insertAfterItemId?: string | null },
     ) => Promise<ReadingListItemRecord[]>;
     moveItem: (listId: string, itemId: string, targetIndex: number) => Promise<ReadingListItemRecord[]>;
-    updateItem: (
-        itemId: string,
-        patch: Partial<
-            Pick<
-                ReadingListItemRecord,
-                | 'completedInList'
-                | 'mangaId'
-                | 'chapterId'
-                | 'sourceOrder'
-                | 'seriesTitle'
-                | 'issueNumber'
-                | 'chapterName'
-                | 'scanlator'
-                | 'thumbnailUrl'
-                | 'notes'
-            >
-        >,
-    ) => Promise<ReadingListItemRecord>;
+    moveItemsBlock: (
+        listId: string,
+        itemIds: readonly string[],
+        targetIndexInRemaining: number,
+    ) => Promise<ReadingListItemRecord[]>;
+    updateItem: (itemId: string, patch: ReadingListItemPatch) => Promise<ReadingListItemRecord>;
+    updateItems: (
+        listId: string,
+        updates: readonly { itemId: string; patch: ReadingListItemPatch }[],
+    ) => Promise<ReadingListItemRecord[]>;
     removeItem: (listId: string, itemId: string) => Promise<void>;
+    removeItems: (listId: string, itemIds: readonly string[]) => Promise<void>;
     setCursor: (listId: string, cursorItemId: string | null) => Promise<ReadingListRecord>;
     markItemCompletedAndAdvance: (
         listId: string,
@@ -658,24 +667,52 @@ export class GlobalMetaReadingListRepository implements IReadingListRepository {
         });
     }
 
-    public async updateItem(
-        itemId: string,
-        patch: Partial<
-            Pick<
-                ReadingListItemRecord,
-                | 'completedInList'
-                | 'mangaId'
-                | 'chapterId'
-                | 'sourceOrder'
-                | 'seriesTitle'
-                | 'issueNumber'
-                | 'chapterName'
-                | 'scanlator'
-                | 'thumbnailUrl'
-                | 'notes'
-            >
-        >,
-    ): Promise<ReadingListItemRecord> {
+    public async moveItemsBlock(
+        listId: string,
+        itemIds: readonly string[],
+        targetIndexInRemaining: number,
+    ): Promise<ReadingListItemRecord[]> {
+        return this.enqueueMutation(async () => {
+            await this.ensureLoaded();
+            const list = this.listsById.get(listId);
+            if (!list) {
+                throw new Error(`Reading list "${listId}" not found`);
+            }
+
+            const sortedItems = sortByPosition(this.itemsByListId.get(listId) ?? []);
+            const movingIdSet = new Set(itemIds);
+            const movingItems = sortedItems.filter((item) => movingIdSet.has(item.id));
+            if (!movingItems.length) {
+                return sortedItems;
+            }
+
+            const remainingItems = sortedItems.filter((item) => !movingIdSet.has(item.id));
+            const clampedTarget = Math.max(0, Math.min(targetIndexInRemaining, remainingItems.length));
+            const combined = [
+                ...remainingItems.slice(0, clampedTarget),
+                ...movingItems,
+                ...remainingItems.slice(clampedTarget),
+            ];
+
+            const timestamp = this.now();
+            const nextItems = rebalancePositions(combined).map((item) =>
+                movingIdSet.has(item.id) ? { ...item, updatedAt: timestamp } : item,
+            );
+
+            const nextLists = [...this.listsById.values()].map((entry) =>
+                entry.id === listId ? { ...entry, updatedAt: timestamp } : entry,
+            );
+
+            await this.commitGlobalMetaChanges({
+                nextLists,
+                updatedListItems: [{ listId, items: nextItems }],
+            });
+
+            return nextItems;
+        });
+    }
+
+    public async updateItem(itemId: string, patch: ReadingListItemPatch): Promise<ReadingListItemRecord> {
         return this.enqueueMutation(async () => {
             await this.ensureLoaded();
 
@@ -732,7 +769,10 @@ export class GlobalMetaReadingListRepository implements IReadingListRepository {
         });
     }
 
-    public async removeItem(listId: string, itemId: string): Promise<void> {
+    public async updateItems(
+        listId: string,
+        updates: readonly { itemId: string; patch: ReadingListItemPatch }[],
+    ): Promise<ReadingListItemRecord[]> {
         return this.enqueueMutation(async () => {
             await this.ensureLoaded();
             const list = this.listsById.get(listId);
@@ -740,18 +780,104 @@ export class GlobalMetaReadingListRepository implements IReadingListRepository {
                 throw new Error(`Reading list "${listId}" not found`);
             }
 
-            const sortedItems = sortByPosition(this.itemsByListId.get(listId) ?? []);
-            const itemIndex = sortedItems.findIndex((item) => item.id === itemId);
-            if (itemIndex === -1) {
+            if (!updates.length) {
+                return [...(this.itemsByListId.get(listId) ?? [])];
+            }
+
+            const patchById = new Map<string, ReadingListItemPatch>();
+            updates.forEach(({ itemId, patch }) => {
+                patchById.set(itemId, patch);
+            });
+
+            const timestamp = this.now();
+            const existingItems = this.itemsByListId.get(listId) ?? [];
+            let changed = false;
+
+            const nextItems = existingItems.map((existing) => {
+                const patch = patchById.get(existing.id);
+                if (!patch) {
+                    return existing;
+                }
+
+                let nextSeriesTitle = existing.seriesTitle;
+                if (patch.seriesTitle !== undefined) {
+                    const trimmed = patch.seriesTitle.trim();
+                    if (!trimmed) {
+                        throw new Error('Reading list item seriesTitle cannot be empty');
+                    }
+                    nextSeriesTitle = trimmed;
+                }
+
+                changed = true;
+                return {
+                    ...existing,
+                    completedInList:
+                        patch.completedInList !== undefined ? patch.completedInList : existing.completedInList,
+                    mangaId: patch.mangaId !== undefined ? patch.mangaId : existing.mangaId,
+                    chapterId: patch.chapterId !== undefined ? patch.chapterId : existing.chapterId,
+                    sourceOrder: patch.sourceOrder !== undefined ? patch.sourceOrder : existing.sourceOrder,
+                    seriesTitle: nextSeriesTitle,
+                    issueNumber: patch.issueNumber !== undefined ? patch.issueNumber : existing.issueNumber,
+                    chapterName: patch.chapterName !== undefined ? patch.chapterName : existing.chapterName,
+                    scanlator: patch.scanlator !== undefined ? patch.scanlator : existing.scanlator,
+                    thumbnailUrl: patch.thumbnailUrl !== undefined ? patch.thumbnailUrl : existing.thumbnailUrl,
+                    notes: patch.notes !== undefined ? patch.notes : existing.notes,
+                    updatedAt: timestamp,
+                };
+            });
+
+            if (!changed) {
+                return [...existingItems];
+            }
+
+            const nextLists = [...this.listsById.values()].map((entry) =>
+                entry.id === listId ? { ...entry, updatedAt: timestamp } : entry,
+            );
+
+            await this.commitGlobalMetaChanges({
+                nextLists,
+                updatedListItems: [{ listId, items: nextItems }],
+            });
+
+            return nextItems;
+        });
+    }
+
+    public async removeItem(listId: string, itemId: string): Promise<void> {
+        await this.removeItems(listId, [itemId]);
+    }
+
+    public async removeItems(listId: string, itemIds: readonly string[]): Promise<void> {
+        return this.enqueueMutation(async () => {
+            if (!itemIds.length) {
                 return;
             }
 
-            const remaining = sortedItems.filter((item) => item.id !== itemId);
+            await this.ensureLoaded();
+            const list = this.listsById.get(listId);
+            if (!list) {
+                throw new Error(`Reading list "${listId}" not found`);
+            }
+
+            const removeIdSet = new Set(itemIds);
+            const sortedItems = sortByPosition(this.itemsByListId.get(listId) ?? []);
+            const remaining = sortedItems.filter((item) => !removeIdSet.has(item.id));
+            if (remaining.length === sortedItems.length) {
+                return;
+            }
 
             let nextCursorItemId = list.cursorItemId;
-            if (list.cursorItemId === itemId) {
-                const fallbackItem = remaining[itemIndex] ?? remaining[itemIndex - 1] ?? null;
-                nextCursorItemId = fallbackItem?.id ?? null;
+            if (nextCursorItemId && removeIdSet.has(nextCursorItemId)) {
+                const oldCursorIndex = sortedItems.findIndex((item) => item.id === nextCursorItemId);
+                const nextAfterCursor =
+                    oldCursorIndex >= 0
+                        ? sortedItems.slice(oldCursorIndex + 1).find((item) => !removeIdSet.has(item.id))
+                        : undefined;
+                const fallbackPrev =
+                    oldCursorIndex > 0
+                        ? [...sortedItems.slice(0, oldCursorIndex)].reverse().find((item) => !removeIdSet.has(item.id))
+                        : undefined;
+                nextCursorItemId = nextAfterCursor?.id ?? fallbackPrev?.id ?? remaining[0]?.id ?? null;
             }
 
             const updatedList: ReadingListRecord = {

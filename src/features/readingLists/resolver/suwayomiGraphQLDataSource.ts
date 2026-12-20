@@ -12,8 +12,11 @@ import type {
     GetChaptersReaderQueryVariables,
     GetMangasBaseQuery,
     GetMangasBaseQueryVariables,
+    GetSourcesListQuery,
+    GetSourcesListQueryVariables,
 } from '@/lib/graphql/generated/graphql.ts';
 import { GET_MANGAS_BASE } from '@/lib/graphql/manga/MangaQuery.ts';
+import { GET_SOURCES_LIST } from '@/lib/graphql/source/SourceQuery.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import type { ResolverChapterNode, ResolverMangaNode } from '@/features/readingLists/ReadingLists.types.ts';
 import type { ReadingListGraphQLDataSource } from '@/features/readingLists/resolver/readingListResolver.ts';
@@ -30,12 +33,16 @@ const chunkArray = <T>(items: readonly T[], chunkSize: number): T[][] => {
     return chunks;
 };
 
-const toResolverMangaNode = (node: GetMangasBaseQuery['mangas']['nodes'][number]): ResolverMangaNode => ({
+const toResolverMangaNode = (
+    node: GetMangasBaseQuery['mangas']['nodes'][number],
+    sourceNameById: ReadonlyMap<string, string>,
+): ResolverMangaNode => ({
     id: node.id,
     title: node.title,
     thumbnailUrl: node.thumbnailUrl,
     inLibrary: node.inLibrary,
     sourceId: node.sourceId,
+    sourceName: sourceNameById.get(node.sourceId) ?? null,
 });
 
 const toResolverChapterNode = (node: GetChaptersReaderQuery['chapters']['nodes'][number]): ResolverChapterNode => ({
@@ -54,74 +61,108 @@ const toResolverChapterNode = (node: GetChaptersReaderQuery['chapters']['nodes']
 
 export const createSuwayomiGraphQLDataSource = (
     chunkSize: number = DEFAULT_RESOLVER_BATCH_SIZE,
-): ReadingListGraphQLDataSource => ({
-    async getChaptersByIds(ids: number[]): Promise<ResolverChapterNode[]> {
-        if (!ids.length) {
-            return [];
+): ReadingListGraphQLDataSource => {
+    let sourceNameMapPromise: Promise<Map<string, string>> | null = null;
+
+    const getSourceNameMap = (): Promise<Map<string, string>> => {
+        if (!sourceNameMapPromise) {
+            sourceNameMapPromise = requestManager.graphQLClient.client
+                .query<GetSourcesListQuery, GetSourcesListQueryVariables>({
+                    query: GET_SOURCES_LIST,
+                    fetchPolicy: 'cache-first',
+                })
+                .then((res) => {
+                    const map = new Map<string, string>();
+                    (res.data?.sources.nodes ?? []).forEach((source) => {
+                        map.set(source.id, source.displayName || source.name);
+                    });
+                    return map;
+                })
+                .catch(() => {
+                    sourceNameMapPromise = null;
+                    return new Map<string, string>();
+                });
         }
 
-        const chunks = chunkArray([...new Set(ids)], chunkSize);
-        const responses = await Promise.all(
-            chunks.map(
-                (chunk) =>
-                    requestManager.getChapters<GetChaptersReaderQuery, GetChaptersReaderQueryVariables>(
-                        GET_CHAPTERS_READER,
-                        { filter: { id: { in: chunk } } },
-                        { fetchPolicy: 'network-only' },
-                    ).response,
-            ),
-        );
+        return sourceNameMapPromise;
+    };
 
-        return responses.flatMap((res) => (res.data?.chapters.nodes ?? []).map(toResolverChapterNode));
-    },
+    return {
+        async getChaptersByIds(ids: number[]): Promise<ResolverChapterNode[]> {
+            if (!ids.length) {
+                return [];
+            }
 
-    async getMangasByIds(ids: number[]): Promise<ResolverMangaNode[]> {
-        if (!ids.length) {
-            return [];
-        }
+            const chunks = chunkArray([...new Set(ids)], chunkSize);
+            const responses = await Promise.all(
+                chunks.map(
+                    (chunk) =>
+                        requestManager.getChapters<GetChaptersReaderQuery, GetChaptersReaderQueryVariables>(
+                            GET_CHAPTERS_READER,
+                            { filter: { id: { in: chunk } } },
+                            { fetchPolicy: 'network-only' },
+                        ).response,
+                ),
+            );
 
-        const chunks = chunkArray([...new Set(ids)], chunkSize);
-        const responses = await Promise.all(
-            chunks.map(
-                (chunk) =>
-                    requestManager.getMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
-                        GET_MANGAS_BASE,
-                        { filter: { id: { in: chunk } } },
-                        { fetchPolicy: 'network-only' },
-                    ).response,
-            ),
-        );
+            return responses.flatMap((res) => (res.data?.chapters.nodes ?? []).map(toResolverChapterNode));
+        },
 
-        return responses.flatMap((res) => (res.data?.mangas.nodes ?? []).map(toResolverMangaNode));
-    },
+        async getMangasByIds(ids: number[]): Promise<ResolverMangaNode[]> {
+            if (!ids.length) {
+                return [];
+            }
 
-    async getAllMangas(): Promise<ResolverMangaNode[]> {
-        const res = await requestManager.getMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
-            GET_MANGAS_BASE,
-            {},
-            { fetchPolicy: 'network-only' },
-        ).response;
+            const [sourceNameById, responses] = await Promise.all([
+                getSourceNameMap(),
+                Promise.all(
+                    chunkArray([...new Set(ids)], chunkSize).map(
+                        (chunk) =>
+                            requestManager.getMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
+                                GET_MANGAS_BASE,
+                                { filter: { id: { in: chunk } } },
+                                { fetchPolicy: 'network-only' },
+                            ).response,
+                    ),
+                ),
+            ]);
 
-        return (res.data?.mangas.nodes ?? []).map(toResolverMangaNode);
-    },
+            return responses.flatMap((res) =>
+                (res.data?.mangas.nodes ?? []).map((node) => toResolverMangaNode(node, sourceNameById)),
+            );
+        },
 
-    async getChaptersByMangaIds(mangaIds: number[]): Promise<ResolverChapterNode[]> {
-        if (!mangaIds.length) {
-            return [];
-        }
+        async getAllMangas(): Promise<ResolverMangaNode[]> {
+            const [sourceNameById, res] = await Promise.all([
+                getSourceNameMap(),
+                requestManager.getMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
+                    GET_MANGAS_BASE,
+                    {},
+                    { fetchPolicy: 'network-only' },
+                ).response,
+            ]);
 
-        const chunks = chunkArray([...new Set(mangaIds)], chunkSize);
-        const responses = await Promise.all(
-            chunks.map(
-                (chunk) =>
-                    requestManager.getChapters<GetChaptersReaderQuery, GetChaptersReaderQueryVariables>(
-                        GET_CHAPTERS_READER,
-                        { filter: { mangaId: { in: chunk } } },
-                        { fetchPolicy: 'network-only' },
-                    ).response,
-            ),
-        );
+            return (res.data?.mangas.nodes ?? []).map((node) => toResolverMangaNode(node, sourceNameById));
+        },
 
-        return responses.flatMap((res) => (res.data?.chapters.nodes ?? []).map(toResolverChapterNode));
-    },
-});
+        async getChaptersByMangaIds(mangaIds: number[]): Promise<ResolverChapterNode[]> {
+            if (!mangaIds.length) {
+                return [];
+            }
+
+            const chunks = chunkArray([...new Set(mangaIds)], chunkSize);
+            const responses = await Promise.all(
+                chunks.map(
+                    (chunk) =>
+                        requestManager.getChapters<GetChaptersReaderQuery, GetChaptersReaderQueryVariables>(
+                            GET_CHAPTERS_READER,
+                            { filter: { mangaId: { in: chunk } } },
+                            { fetchPolicy: 'network-only' },
+                        ).response,
+                ),
+            );
+
+            return responses.flatMap((res) => (res.data?.chapters.nodes ?? []).map(toResolverChapterNode));
+        },
+    };
+};

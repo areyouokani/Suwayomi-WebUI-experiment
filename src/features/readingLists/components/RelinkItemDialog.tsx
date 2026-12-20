@@ -11,6 +11,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
@@ -30,6 +31,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
+import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 import { Notifications } from '@/features/readingLists/utils/readingListNotifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import type {
@@ -39,6 +41,10 @@ import type {
 } from '@/features/readingLists/ReadingLists.types.ts';
 import { getReadingListDataSource } from '@/features/readingLists/services/readingListService.ts';
 import { useReadingListsStore } from '@/features/readingLists/stores/useReadingListsStore.ts';
+import {
+    findSiblingUnresolvedItems,
+    matchItemsToTargetManga,
+} from '@/features/readingLists/utils/bulkRelinkHelpers.ts';
 import { rankRelinkMangaCandidates } from '@/features/readingLists/utils/relinkHelpers.ts';
 
 interface RelinkItemDialogProps {
@@ -50,7 +56,9 @@ interface RelinkItemDialogProps {
 
 export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDialogProps) => {
     const { t } = useLingui();
+    const allResolvedEntries = useReadingListsStore((state) => state.resolvedByListId[listId] ?? STABLE_EMPTY_ARRAY);
     const relinkItem = useReadingListsStore((state) => state.relinkItem);
+    const relinkItems = useReadingListsStore((state) => state.relinkItems);
 
     const [allMangas, setAllMangas] = useState<ResolverMangaNode[]>([]);
     const [isLoadingMangas, setIsLoadingMangas] = useState(false);
@@ -62,7 +70,13 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
     const [chapters, setChapters] = useState<ResolverChapterNode[]>([]);
     const [isLoadingChapters, setIsLoadingChapters] = useState(false);
     const [chapterQuery, setChapterQuery] = useState('');
+    const [alsoRelinkSiblings, setAlsoRelinkSiblings] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+
+    const siblingUnresolved = useMemo(
+        () => (entry ? findSiblingUnresolvedItems(allResolvedEntries, entry) : []),
+        [allResolvedEntries, entry],
+    );
 
     useEffect(() => {
         if (!open || !entry) {
@@ -73,6 +87,7 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
         setChapterQuery(entry.item.issueNumber ?? '');
         setSelectedManga(entry.manga ?? null);
         setChapters([]);
+        setAlsoRelinkSiblings(true);
         setMangaError(null);
         setIsLoadingMangas(true);
 
@@ -159,8 +174,27 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
 
         setIsSaving(true);
         try {
-            await relinkItem(listId, entry.item.id, manga, chapter);
-            Notifications.success(t`Reading list item relinked`);
+            if (alsoRelinkSiblings && siblingUnresolved.length > 0) {
+                const targetChapters =
+                    selectedManga?.id === manga.id && chapters.length > 0
+                        ? chapters
+                        : await getReadingListDataSource().getChaptersByMangaIds([manga.id]);
+                const siblingMatches = matchItemsToTargetManga(
+                    siblingUnresolved.map((sibling) => sibling.item),
+                    targetChapters,
+                );
+                const allMatches = [{ item: entry.item, chapter }, ...siblingMatches.matched];
+                await relinkItems(listId, manga, allMatches);
+                const sourceSuffix = manga.sourceName ? ` (${manga.sourceName})` : '';
+                Notifications.success(
+                    allMatches.length > 1
+                        ? t`Relinked ${allMatches.length} items to "${manga.title}"${sourceSuffix}`
+                        : t`Reading list item relinked`,
+                );
+            } else {
+                await relinkItem(listId, entry.item.id, manga, chapter);
+                Notifications.success(t`Reading list item relinked`);
+            }
             onClose();
         } catch (err) {
             Notifications.error(t`Failed to relink item`, getErrorMessage(err));
@@ -200,6 +234,25 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
                         )}
                     </Paper>
 
+                    {siblingUnresolved.length > 0 && (
+                        <Paper variant="outlined" sx={{ px: 1.5, py: 0.75, bgcolor: 'action.hover' }}>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        size="small"
+                                        checked={alsoRelinkSiblings}
+                                        onChange={(e) => setAlsoRelinkSiblings(e.target.checked)}
+                                    />
+                                }
+                                label={
+                                    <Typography variant="body2">
+                                        {t`Also relink ${siblingUnresolved.length} other unresolved "${item.seriesTitle}" items to this series`}
+                                    </Typography>
+                                }
+                            />
+                        </Paper>
+                    )}
+
                     {candidates.length > 0 && (
                         <Stack sx={{ gap: 1 }}>
                             <Typography variant="subtitle2">{t`Suggested matches (${candidates.length})`}</Typography>
@@ -212,8 +265,33 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
                                             onClick={() => void handleSelectChapter(candidate.manga, candidate.chapter)}
                                         >
                                             <ListItemText
-                                                primary={`${candidate.manga.title} — ${candidate.chapter.name}`}
-                                                secondary={candidate.chapter.scanlator ?? t`No scanlator`}
+                                                primary={
+                                                    <Stack
+                                                        sx={{
+                                                            flexDirection: 'row',
+                                                            alignItems: 'center',
+                                                            gap: 0.75,
+                                                            flexWrap: 'wrap',
+                                                        }}
+                                                    >
+                                                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                                            {`${candidate.manga.title} — ${candidate.chapter.name}`}
+                                                        </Typography>
+                                                        {candidate.manga.inLibrary && (
+                                                            <Chip
+                                                                size="small"
+                                                                color="success"
+                                                                variant="outlined"
+                                                                label={t`In library`}
+                                                            />
+                                                        )}
+                                                    </Stack>
+                                                }
+                                                secondary={`${
+                                                    candidate.manga.sourceName
+                                                        ? candidate.manga.sourceName
+                                                        : `Source #${candidate.manga.sourceId}`
+                                                }${candidate.chapter.scanlator ? ` · ${candidate.chapter.scanlator}` : ''}`}
                                             />
                                             <Chip size="small" color="primary" icon={<LinkIcon />} label={t`Select`} />
                                         </ListItemButton>
@@ -291,7 +369,11 @@ export const RelinkItemDialog = ({ open, listId, entry, onClose }: RelinkItemDia
                                             >
                                                 <ListItemText
                                                     primary={manga.title}
-                                                    secondary={manga.inLibrary ? t`In library` : t`Not in library`}
+                                                    secondary={`${
+                                                        manga.sourceName
+                                                            ? manga.sourceName
+                                                            : `Source #${manga.sourceId}`
+                                                    } · ${manga.inLibrary ? t`In library` : t`Not in library`}`}
                                                 />
                                             </ListItemButton>
                                         ))}

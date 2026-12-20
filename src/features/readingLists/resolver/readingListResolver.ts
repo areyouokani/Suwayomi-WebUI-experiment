@@ -201,13 +201,34 @@ export const resolveReadingListItems = async (
             }
 
             if (candidates.length > 1) {
+                const sortedCandidates = [...candidates].sort((a, b) => {
+                    if (a.manga.inLibrary !== b.manga.inLibrary) {
+                        return a.manga.inLibrary ? -1 : 1;
+                    }
+                    return a.manga.title.localeCompare(b.manga.title);
+                });
+
+                const inLibraryCandidates = sortedCandidates.filter((candidate) => candidate.manga.inLibrary);
+                if (inLibraryCandidates.length === 1) {
+                    const [match] = inLibraryCandidates;
+                    resolvedByItemId.set(item.id, {
+                        item,
+                        status: 'resolved',
+                        matchMethod: 'normalized_fallback',
+                        manga: match.manga,
+                        chapter: match.chapter,
+                        candidates: sortedCandidates,
+                    });
+                    return;
+                }
+
                 resolvedByItemId.set(item.id, {
                     item,
                     status: 'ambiguous',
                     matchMethod: 'none',
                     manga: null,
                     chapter: null,
-                    candidates,
+                    candidates: sortedCandidates,
                 });
                 return;
             }

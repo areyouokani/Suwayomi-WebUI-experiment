@@ -50,8 +50,10 @@ interface ReadingListsStoreState {
     loadListDetail: (listId: string) => Promise<void>;
     refreshResolution: (listId: string) => Promise<void>;
     moveItem: (listId: string, itemId: string, targetIndex: number) => Promise<void>;
+    moveItemsBlock: (listId: string, itemIds: readonly string[], targetIndexInRemaining: number) => Promise<void>;
     addItems: (listId: string, inputs: readonly NewReadingListItemInput[]) => Promise<ReadingListItemRecord[]>;
     toggleItemCompleted: (listId: string, itemId: string, completedInList: boolean) => Promise<void>;
+    setItemsCompleted: (listId: string, itemIds: readonly string[], completedInList: boolean) => Promise<void>;
     markItemCompletedAndAdvance: (
         listId: string,
         itemId: string,
@@ -62,8 +64,14 @@ interface ReadingListsStoreState {
         manga: ResolverMangaNode,
         chapter: ResolverChapterNode,
     ) => Promise<ReadingListItemRecord>;
+    relinkItems: (
+        listId: string,
+        manga: ResolverMangaNode,
+        matches: readonly { item: ReadingListItemRecord; chapter: ResolverChapterNode }[],
+    ) => Promise<number>;
     setCursor: (listId: string, cursorItemId: string | null) => Promise<void>;
     removeItem: (listId: string, itemId: string) => Promise<void>;
+    removeItems: (listId: string, itemIds: readonly string[]) => Promise<void>;
     exportSidecar: (listIds?: readonly string[]) => Promise<ReadingListSidecarV1>;
     importSidecar: (
         sidecar: ReadingListSidecarV1,
@@ -315,6 +323,74 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
         }
     },
 
+    async moveItemsBlock(listId, itemIds, targetIndexInRemaining) {
+        if (!itemIds.length) {
+            return;
+        }
+
+        const repo = getReadingListRepository();
+        const previousItems = get().itemsByListId[listId] ?? [];
+        const previousResolved = get().resolvedByListId[listId] ?? [];
+
+        const movingSet = new Set(itemIds);
+        const movingItems = previousItems.filter((item) => movingSet.has(item.id));
+        if (!movingItems.length) {
+            return;
+        }
+
+        const remainingItems = previousItems.filter((item) => !movingSet.has(item.id));
+        const clampedTarget = Math.max(0, Math.min(targetIndexInRemaining, remainingItems.length));
+        const optimisticItems = [
+            ...remainingItems.slice(0, clampedTarget),
+            ...movingItems,
+            ...remainingItems.slice(clampedTarget),
+        ];
+
+        const optimisticResolved = mergeItemsWithExistingResolution(optimisticItems, previousResolved);
+
+        set((state) => ({
+            itemsByListId: {
+                ...state.itemsByListId,
+                [listId]: optimisticItems,
+            },
+            resolvedByListId: {
+                ...state.resolvedByListId,
+                [listId]: optimisticResolved,
+            },
+        }));
+
+        try {
+            const persistedItems = await repo.moveItemsBlock(listId, itemIds, clampedTarget);
+            const updatedList = await repo.getList(listId);
+
+            set((state) => ({
+                lists: updatedList
+                    ? state.lists.map((existing) => (existing.id === listId ? updatedList : existing))
+                    : state.lists,
+                itemsByListId: {
+                    ...state.itemsByListId,
+                    [listId]: persistedItems,
+                },
+                resolvedByListId: {
+                    ...state.resolvedByListId,
+                    [listId]: mergeItemsWithExistingResolution(persistedItems, state.resolvedByListId[listId]),
+                },
+            }));
+        } catch (err) {
+            set((state) => ({
+                itemsByListId: {
+                    ...state.itemsByListId,
+                    [listId]: previousItems,
+                },
+                resolvedByListId: {
+                    ...state.resolvedByListId,
+                    [listId]: previousResolved,
+                },
+            }));
+            throw err;
+        }
+    },
+
     async addItems(listId, inputs) {
         const repo = getReadingListRepository();
         const created = await repo.addItems(listId, inputs);
@@ -342,28 +418,34 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
     },
 
     async toggleItemCompleted(listId, itemId, completedInList) {
-        const repo = getReadingListRepository();
-        const updatedItem = await repo.updateItem(itemId, { completedInList });
+        await get().setItemsCompleted(listId, [itemId], completedInList);
+    },
 
-        set((state) => {
-            const nextItems = (state.itemsByListId[listId] ?? []).map((item) =>
-                item.id === itemId ? updatedItem : item,
-            );
-            return {
-                listSummaries: {
-                    ...state.listSummaries,
-                    [listId]: buildSummary(nextItems),
-                },
-                itemsByListId: {
-                    ...state.itemsByListId,
-                    [listId]: nextItems,
-                },
-                resolvedByListId: {
-                    ...state.resolvedByListId,
-                    [listId]: mergeItemsWithExistingResolution(nextItems, state.resolvedByListId[listId]),
-                },
-            };
-        });
+    async setItemsCompleted(listId, itemIds, completedInList) {
+        if (!itemIds.length) {
+            return;
+        }
+
+        const repo = getReadingListRepository();
+        const nextItems = await repo.updateItems(
+            listId,
+            itemIds.map((itemId) => ({ itemId, patch: { completedInList } })),
+        );
+
+        set((state) => ({
+            listSummaries: {
+                ...state.listSummaries,
+                [listId]: buildSummary(nextItems),
+            },
+            itemsByListId: {
+                ...state.itemsByListId,
+                [listId]: nextItems,
+            },
+            resolvedByListId: {
+                ...state.resolvedByListId,
+                [listId]: mergeItemsWithExistingResolution(nextItems, state.resolvedByListId[listId]),
+            },
+        }));
     },
 
     async markItemCompletedAndAdvance(listId, itemId) {
@@ -433,13 +515,69 @@ export const useReadingListsStore = create<ReadingListsStoreState>((set, get) =>
         return updatedItem;
     },
 
+    async relinkItems(listId, manga, matches) {
+        if (!matches.length) {
+            return 0;
+        }
+
+        const repo = getReadingListRepository();
+        const updates = matches.map(({ item, chapter }) => ({
+            itemId: item.id,
+            patch: buildRelinkItemPatch(manga, chapter),
+        }));
+
+        const nextItems = await repo.updateItems(listId, updates);
+        const chapterByItemId = new Map(matches.map(({ item, chapter }) => [item.id, chapter]));
+        const nextItemById = new Map(nextItems.map((item) => [item.id, item]));
+
+        set((state) => {
+            const nextResolved = (state.resolvedByListId[listId] ?? []).map((entry) => {
+                const relinkedChapter = chapterByItemId.get(entry.item.id);
+                const updatedItem = nextItemById.get(entry.item.id);
+                if (!relinkedChapter || !updatedItem) {
+                    return entry;
+                }
+
+                return {
+                    item: updatedItem,
+                    status: 'resolved' as const,
+                    matchMethod: 'exact_id' as const,
+                    manga,
+                    chapter: relinkedChapter,
+                    candidates: [{ manga, chapter: relinkedChapter }],
+                };
+            });
+
+            return {
+                itemsByListId: {
+                    ...state.itemsByListId,
+                    [listId]: nextItems,
+                },
+                resolvedByListId: {
+                    ...state.resolvedByListId,
+                    [listId]: nextResolved,
+                },
+            };
+        });
+
+        return matches.length;
+    },
+
     async setCursor(listId, cursorItemId) {
         await get().updateList(listId, { cursorItemId });
     },
 
     async removeItem(listId, itemId) {
+        await get().removeItems(listId, [itemId]);
+    },
+
+    async removeItems(listId, itemIds) {
+        if (!itemIds.length) {
+            return;
+        }
+
         const repo = getReadingListRepository();
-        await repo.removeItem(listId, itemId);
+        await repo.removeItems(listId, itemIds);
         const [updatedList, remainingItems] = await Promise.all([repo.getList(listId), repo.getItems(listId)]);
 
         set((state) => ({

@@ -600,8 +600,18 @@ test('nested folders smoke: create tree -> move & multi-folder -> recursive stat
     await page.getByLabel('Folder name').fill('DC');
     await page.getByRole('button', { name: 'Create' }).click();
 
+    const upButton = page.getByRole('button', { name: 'Up one folder' });
+    const breadcrumb = page.getByRole('navigation', { name: 'Folder breadcrumb' });
+    await expect(upButton).toBeDisabled();
+    const rootBreadcrumbBox = await breadcrumb.boundingBox();
+    expect(rootBreadcrumbBox).not.toBeNull();
+
     await page.getByRole('button', { name: /DC/ }).click();
     await expect(page.getByText('This folder is empty')).toBeVisible();
+    await expect(upButton).toBeEnabled();
+    const nestedBreadcrumbBox = await breadcrumb.boundingBox();
+    expect(nestedBreadcrumbBox).not.toBeNull();
+    expect(Math.abs(nestedBreadcrumbBox!.x - rootBreadcrumbBox!.x)).toBeLessThanOrEqual(1);
 
     await page.getByRole('button', { name: 'New folder' }).click();
     await expect(page.getByText('Location: Comics › DC')).toBeVisible();

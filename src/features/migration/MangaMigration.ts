@@ -21,6 +21,8 @@ import type {
     MigrationChapter,
 } from '@/features/migration/Migration.types.ts';
 import { getMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
+import { migrateFoldersForManga } from '@/features/folders/services/folderMigration.ts';
+import { migrateReadingListsForManga } from '@/features/readingLists/services/readingListMigration.ts';
 import { t } from '@lingui/core/macro';
 import { makeToast } from '@/base/utils/Toast.ts';
 
@@ -95,6 +97,13 @@ export class MangaMigration {
                     ),
             ],
         );
+
+        if (mode === 'migrate') {
+            await Promise.allSettled([
+                migrateReadingListsForManga(mangaToMigrate.id, mangaToMigrateTo.id),
+                migrateFoldersForManga(mangaToMigrate.id, mangaToMigrateTo.id, mangaToMigrateTo.title),
+            ]);
+        }
     }
 
     static async migrateByIdWithQuery(

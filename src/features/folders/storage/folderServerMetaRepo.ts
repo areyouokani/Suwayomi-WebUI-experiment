@@ -77,6 +77,7 @@ export interface IFolderRepository {
         mangas: readonly FolderMangaSnapshotInput[],
     ) => Promise<FolderItemRecord[]>;
     pruneDormantItems: (itemIds: readonly string[]) => Promise<number>;
+    migrateManga: (fromMangaId: number, toManga: FolderMangaSnapshotInput) => Promise<number>;
     exportSidecar: (options?: {
         categoryIds?: readonly number[];
         folderIds?: readonly string[];
@@ -824,6 +825,74 @@ export class CategoryMetaFolderRepository implements IFolderRepository {
             }
 
             return removedCount;
+        });
+    }
+
+    public async migrateManga(fromMangaId: number, toManga: FolderMangaSnapshotInput): Promise<number> {
+        return this.enqueueMutation(async () => {
+            if (fromMangaId === toManga.mangaId) {
+                return 0;
+            }
+
+            await this.refreshFromServer(true);
+            const timestamp = this.now();
+            const dirtyBuckets: { categoryId: number; folders: FolderRecord[]; items: FolderItemRecord[] }[] = [];
+            let migratedItemCount = 0;
+
+            this.bucketsByCategoryId.forEach((bucket) => {
+                const hasAffectedItem = bucket.items.some((item) => item.mangaId === fromMangaId);
+                const hasAffectedCover = bucket.folders.some((folder) => folder.coverMangaId === fromMangaId);
+                if (!hasAffectedItem && !hasAffectedCover) {
+                    return;
+                }
+
+                const nextFolders = hasAffectedCover
+                    ? bucket.folders.map((folder) =>
+                          folder.coverMangaId === fromMangaId
+                              ? { ...folder, coverMangaId: toManga.mangaId, updatedAt: timestamp }
+                              : folder,
+                      )
+                    : bucket.folders;
+
+                const destFolderIdSet = new Set(
+                    bucket.items.filter((item) => item.mangaId === toManga.mangaId).map((item) => item.folderId),
+                );
+
+                const nextItems: FolderItemRecord[] = [];
+                bucket.items.forEach((item) => {
+                    if (item.mangaId !== fromMangaId) {
+                        nextItems.push(item);
+                        return;
+                    }
+
+                    migratedItemCount += 1;
+                    if (destFolderIdSet.has(item.folderId)) {
+                        return;
+                    }
+
+                    destFolderIdSet.add(item.folderId);
+                    nextItems.push({
+                        ...item,
+                        mangaId: toManga.mangaId,
+                        seriesTitle: toManga.seriesTitle.trim() || item.seriesTitle,
+                        sourceId: toManga.sourceId !== undefined ? toManga.sourceId : item.sourceId,
+                        thumbnailUrl: toManga.thumbnailUrl !== undefined ? toManga.thumbnailUrl : item.thumbnailUrl,
+                        updatedAt: timestamp,
+                    });
+                });
+
+                dirtyBuckets.push({
+                    categoryId: bucket.categoryId,
+                    folders: nextFolders,
+                    items: nextItems,
+                });
+            });
+
+            if (dirtyBuckets.length > 0) {
+                await this.persistCategoryBuckets(dirtyBuckets);
+            }
+
+            return migratedItemCount;
         });
     }
 

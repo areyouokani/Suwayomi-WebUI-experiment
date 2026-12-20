@@ -7,6 +7,8 @@
  */
 
 import BookmarkIcon from '@mui/icons-material/Bookmark';
+import CallMergeIcon from '@mui/icons-material/CallMerge';
+import CallSplitIcon from '@mui/icons-material/CallSplit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import LinkIcon from '@mui/icons-material/Link';
@@ -42,12 +44,21 @@ import { buildReadingListReaderUrl } from '@/features/readingLists/reader/readin
 export interface ReadingListQueueRowProps {
     listId: string;
     entry: ResolvedReadingListItem;
+    sortableId?: string;
     orderNumber: number;
     isCursor: boolean;
     isDuplicate: boolean;
     isDragDisabled: boolean;
     isDragging?: boolean;
     isOverlay?: boolean;
+    isSelectionMode?: boolean;
+    isSelected?: boolean;
+    nested?: boolean;
+    canSplitBefore?: boolean;
+    canMergeWithPrevious?: boolean;
+    onToggleSelect?: (itemId: string, shiftKey: boolean) => void;
+    onSplitBefore?: (itemId: string) => void;
+    onMergeWithPrevious?: (itemId: string) => void;
     onToggleCompleted: (itemId: string, completedInList: boolean) => void;
     onSetCursor: (itemId: string) => void;
     onRelink: (entry: ResolvedReadingListItem) => void;
@@ -76,7 +87,15 @@ const ReadingListQueueRowContent = ({
     isDuplicate,
     isDragDisabled,
     isOverlay = false,
+    isSelectionMode = false,
+    isSelected = false,
+    nested = false,
+    canSplitBefore = false,
+    canMergeWithPrevious = false,
     dragHandleProps,
+    onToggleSelect,
+    onSplitBefore,
+    onMergeWithPrevious,
     onToggleCompleted,
     onSetCursor,
     onRelink,
@@ -120,9 +139,24 @@ const ReadingListQueueRowContent = ({
         <Card
             variant={isOverlay ? 'elevation' : 'outlined'}
             elevation={isOverlay ? 6 : undefined}
+            onClick={
+                isSelectionMode && onToggleSelect
+                    ? (e) => {
+                          e.preventDefault();
+                          onToggleSelect(item.id, e.shiftKey);
+                      }
+                    : undefined
+            }
             sx={{
-                mx: 1,
+                mx: nested ? 0 : 1,
                 my: 0.5,
+                ...applyStyles(isSelectionMode, {
+                    cursor: 'pointer',
+                }),
+                ...applyStyles(isSelected, {
+                    bgcolor: 'action.selected',
+                    borderColor: 'primary.main',
+                }),
                 ...applyStyles(isCursor, {
                     borderColor: 'primary.main',
                     borderWidth: 2,
@@ -135,16 +169,34 @@ const ReadingListQueueRowContent = ({
             <Stack
                 sx={{
                     px: 1,
-                    py: 1,
+                    py: nested ? 0.75 : 1,
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 1,
                 }}
             >
+                {isSelectionMode && onToggleSelect && (
+                    <Checkbox
+                        size="small"
+                        color="primary"
+                        checked={isSelected}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleSelect(item.id, e.shiftKey);
+                        }}
+                        slotProps={{
+                            input: {
+                                'aria-label': t`Select item`,
+                            },
+                        }}
+                    />
+                )}
+
                 <IconButton
                     size="small"
                     disabled={isDragDisabled}
                     aria-label={t`Drag to reorder`}
+                    onClick={isSelectionMode ? (e) => e.stopPropagation() : undefined}
                     sx={{
                         cursor: isDragDisabled ? 'default' : 'grab',
                         touchAction: 'none',
@@ -165,6 +217,7 @@ const ReadingListQueueRowContent = ({
                 <Checkbox
                     size="small"
                     checked={item.completedInList}
+                    onClick={isSelectionMode ? (e) => e.stopPropagation() : undefined}
                     onChange={(e) => onToggleCompleted(item.id, e.target.checked)}
                     slotProps={{
                         input: {
@@ -197,6 +250,13 @@ const ReadingListQueueRowContent = ({
                         {isCursor && <Chip size="small" color="primary" label={t`Current`} />}
                         <Chip size="small" variant="outlined" color={getStatusColor(status)} label={statusLabel} />
                         {isDuplicate && <Chip size="small" variant="outlined" label={t`Duplicate`} />}
+                        {isResolved && !manga.inLibrary && (
+                            <CustomTooltip
+                                title={t`Linked to a copy not in your library — use Relink to switch sources`}
+                            >
+                                <Chip size="small" variant="outlined" color="warning" label={t`Not in library`} />
+                            </CustomTooltip>
+                        )}
                         {chapter?.isRead && !item.completedInList && (
                             <Chip size="small" variant="outlined" label={t`Read globally`} />
                         )}
@@ -216,6 +276,21 @@ const ReadingListQueueRowContent = ({
                         </Typography>
                     )}
                 </Box>
+
+                {canSplitBefore && onSplitBefore && !isOverlay && (
+                    <CustomTooltip title={t`Split block before this issue`}>
+                        <IconButton
+                            size="small"
+                            aria-label={t`Split block before this issue`}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onSplitBefore(item.id);
+                            }}
+                        >
+                            <CallSplitIcon fontSize="small" />
+                        </IconButton>
+                    </CustomTooltip>
+                )}
 
                 {isResolved ? (
                     <CustomTooltip title={t`Open in reader`}>
@@ -253,6 +328,26 @@ const ReadingListQueueRowContent = ({
                                     <Menu {...bindMenu(popupState)}>
                                         {(onClose) => (
                                             <>
+                                                {canSplitBefore && onSplitBefore && (
+                                                    <MenuItem
+                                                        Icon={CallSplitIcon}
+                                                        title={t`Split block here`}
+                                                        onClick={() => {
+                                                            onSplitBefore(item.id);
+                                                            onClose();
+                                                        }}
+                                                    />
+                                                )}
+                                                {canMergeWithPrevious && onMergeWithPrevious && (
+                                                    <MenuItem
+                                                        Icon={CallMergeIcon}
+                                                        title={t`Merge with block above`}
+                                                        onClick={() => {
+                                                            onMergeWithPrevious(item.id);
+                                                            onClose();
+                                                        }}
+                                                    />
+                                                )}
                                                 <MenuItem
                                                     Icon={BookmarkIcon}
                                                     title={t`Set as current cursor`}
@@ -309,9 +404,9 @@ const ReadingListQueueRowContent = ({
 };
 
 export const ReadingListQueueRow = memo((props: ReadingListQueueRowProps) => {
-    const { entry, isDragDisabled, isDragging = false, isOverlay = false } = props;
+    const { entry, sortableId, isDragDisabled, isDragging = false, isOverlay = false } = props;
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-        id: entry.item.id,
+        id: sortableId ?? entry.item.id,
         disabled: isDragDisabled || isOverlay,
     });
 

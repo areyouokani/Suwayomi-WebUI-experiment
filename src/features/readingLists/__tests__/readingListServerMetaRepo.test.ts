@@ -145,4 +145,48 @@ describe('GlobalMetaReadingListRepository', () => {
         const restored = await repo.getItems(list.id);
         expect(restored.map((item) => item.seriesTitle)).toEqual(['Series C', 'Series A', 'Series B']);
     });
+
+    it('supports atomic batch moveItemsBlock, updateItems, and removeItems in single GlobalMeta writes', async () => {
+        const { client, writtenKeyBatches } = createMockGlobalMetaClient();
+        const repo = new GlobalMetaReadingListRepository({ client, now: () => 1700000000000 });
+
+        const list = await repo.createList({ name: 'Big Crossover' });
+        const added = await repo.addItems(list.id, [
+            { seriesTitle: 'Naruto', issueNumber: '1' },
+            { seriesTitle: 'Naruto', issueNumber: '2' },
+            { seriesTitle: 'Boruto', issueNumber: '3' },
+            { seriesTitle: 'Bleach', issueNumber: '24' },
+            { seriesTitle: 'Bleach', issueNumber: '25' },
+        ]);
+
+        // Move Bleach block [24, 25] to index 1 (between Naruto #1 and Naruto #2) in ONE GlobalMeta write
+        const beforeMove = writtenKeyBatches.length;
+        const afterBlockMove = await repo.moveItemsBlock(list.id, [added[3].id, added[4].id], 1);
+        expect(writtenKeyBatches.length - beforeMove).toBe(1);
+        expect(afterBlockMove.map((item) => `${item.seriesTitle} #${item.issueNumber}`)).toEqual([
+            'Naruto #1',
+            'Bleach #24',
+            'Bleach #25',
+            'Naruto #2',
+            'Boruto #3',
+        ]);
+
+        // Batch update both Bleach items in ONE GlobalMeta write
+        const beforeUpdate = writtenKeyBatches.length;
+        const afterUpdate = await repo.updateItems(list.id, [
+            { itemId: added[3].id, patch: { mangaId: 750, chapterId: 75024, completedInList: true } },
+            { itemId: added[4].id, patch: { mangaId: 750, chapterId: 75025, completedInList: true } },
+        ]);
+        expect(writtenKeyBatches.length - beforeUpdate).toBe(1);
+        expect(afterUpdate.filter((item) => item.completedInList)).toHaveLength(2);
+        expect(afterUpdate.find((item) => item.id === added[3].id)?.mangaId).toBe(750);
+
+        // Batch remove cursor + next item in ONE GlobalMeta write, shifting cursor cleanly
+        await repo.setCursor(list.id, added[0].id);
+        const beforeRemove = writtenKeyBatches.length;
+        await repo.removeItems(list.id, [added[0].id, added[3].id]);
+        expect(writtenKeyBatches.length - beforeRemove).toBe(1);
+        expect((await repo.getList(list.id))?.cursorItemId).toBe(added[4].id);
+        expect((await repo.getItems(list.id)).map((item) => item.id)).toEqual([added[4].id, added[1].id, added[2].id]);
+    });
 });

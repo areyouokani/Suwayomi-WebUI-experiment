@@ -158,4 +158,44 @@ describe('CategoryMetaFolderRepository', () => {
         expect(restored.folders).toHaveLength(3);
         expect(restored.items).toHaveLength(2);
     });
+
+    it('migrates folder assignments and pinned folder covers to destination manga ID without duplicates', async () => {
+        const { client } = createMockServerMetaClient([{ categoryId: 1, categoryName: 'Comics' }]);
+        const repo = new CategoryMetaFolderRepository({ client, now: () => 1700000000000 });
+
+        const folderA = await repo.createFolder({
+            categoryId: 1,
+            categoryNameSnapshot: 'Comics',
+            name: 'Shonen',
+            coverMangaId: 750,
+        });
+        const folderB = await repo.createFolder({
+            categoryId: 1,
+            categoryNameSnapshot: 'Comics',
+            name: 'Favorites',
+        });
+
+        // Old manga 750 in both folders; destination 1645 already in folderB
+        await repo.setMangasFolders(1, [folderA.id, folderB.id], [{ mangaId: 750, seriesTitle: 'Bleach' }]);
+        await repo.moveMangasToFolder(1, folderB.id, [{ mangaId: 1645, seriesTitle: 'Bleach (New)' }]);
+
+        const migratedCount = await repo.migrateManga(750, {
+            mangaId: 1645,
+            seriesTitle: 'Bleach',
+            sourceId: '200',
+            thumbnailUrl: '/api/v1/manga/1645/thumbnail',
+        });
+        expect(migratedCount).toBe(2);
+
+        const state = await repo.getCategoryState(1);
+        expect(state.folders.find((f) => f.id === folderA.id)?.coverMangaId).toBe(1645);
+        expect(state.items.filter((i) => i.mangaId === 750)).toHaveLength(0);
+        // FolderA got remapped to 1645, FolderB kept single deduplicated entry for 1645
+        expect(
+            state.items
+                .filter((i) => i.mangaId === 1645)
+                .map((i) => i.folderId)
+                .sort(),
+        ).toEqual([folderA.id, folderB.id].sort());
+    });
 });
