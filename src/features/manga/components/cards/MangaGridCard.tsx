@@ -23,6 +23,7 @@ import { TypographyMaxLines } from '@/base/components/texts/TypographyMaxLines.t
 import { MANGA_COVER_ASPECT_RATIO } from '@/features/manga/Manga.constants.ts';
 import { GridLayout } from '@/base/Base.types.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
+import { getDisplayMangaTitle } from '@/features/library/utils/displayTitle.ts';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 const BottomGradient = styled('div')({
@@ -55,10 +56,12 @@ export const MangaGridCard = memo(
         continueReadingButton,
         mangaBadges,
         mode,
+        hideTitleReleaseYear,
     }: SpecificMangaCardProps) => {
         const optionButtonRef = useRef<HTMLButtonElement>(null);
 
         const { id, title } = manga;
+        const displayTitle = getDisplayMangaTitle(title, hideTitleReleaseYear);
 
         return (
             <Link
@@ -174,7 +177,7 @@ export const MangaGridCard = memo(
                                                     textShadow: '0px 0px 3px #000000',
                                                 }}
                                             >
-                                                {title}
+                                                {displayTitle}
                                             </TypographyMaxLines>
                                         </CustomTooltip>
                                     )}
@@ -195,7 +198,7 @@ export const MangaGridCard = memo(
                                         pt: 0.5,
                                     }}
                                 >
-                                    {title}
+                                    {displayTitle}
                                 </TypographyMaxLines>
                             </CustomTooltip>
                         </Stack>

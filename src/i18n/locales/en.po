@@ -2078,6 +2078,10 @@ msgstr "Hide entries already in library"
 msgid "Hide history"
 msgstr "Hide history"
 
+#: src/features/library/components/LibraryOptionsPanel.tsx
+msgid "Hide release year in titles"
+msgstr "Hide release year in titles"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Hikari connection pool"
 msgstr "Hikari connection pool"

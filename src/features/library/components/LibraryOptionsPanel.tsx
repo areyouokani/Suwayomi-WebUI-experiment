@@ -385,6 +385,16 @@ export const LibraryOptionsPanel = ({
                                     )
                                 }
                             />
+                            <CheckboxInput
+                                label={t`Hide release year in titles`}
+                                checked={Boolean(categoryLibraryOptions.hideTitleReleaseYear)}
+                                onChange={() =>
+                                    updateCategoryLibraryOptions(
+                                        'hideTitleReleaseYear',
+                                        !categoryLibraryOptions.hideTitleReleaseYear,
+                                    )
+                                }
+                            />
                         </>
                     );
                 }

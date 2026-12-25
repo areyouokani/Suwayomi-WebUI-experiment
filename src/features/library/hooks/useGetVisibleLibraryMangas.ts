@@ -330,9 +330,14 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
     searchSuggestions: Manga[];
     showFilteredOutMessage: boolean;
     filterKey: string;
+    hideTitleReleaseYear: boolean;
 } => {
     const [query] = useQueryParam(SearchParam.QUERY, StringParam);
-    const { hasSource: hasSourceFilter, ...options } = useGetCategoryMetadata(category ?? DEFAULT_CATEGORY);
+    const {
+        hasSource: hasSourceFilter,
+        hideTitleReleaseYear,
+        ...options
+    } = useGetCategoryMetadata(category ?? DEFAULT_CATEGORY);
     const {
         hasUnreadChapters,
         hasReadChapters,
@@ -414,5 +419,6 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
         searchSuggestions,
         showFilteredOutMessage,
         filterKey: `${JSON.stringify(options)}${JSON.stringify(hasSource)}${query}${settings.ignoreFilters}${settings.fuzzySearch}`,
+        hideTitleReleaseYear: Boolean(hideTitleReleaseYear),
     };
 };

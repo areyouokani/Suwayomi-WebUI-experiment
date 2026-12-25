@@ -20,6 +20,7 @@ import { MangaOptionButton } from '@/features/manga/components/MangaOptionButton
 import { ListCardAvatar } from '@/base/components/lists/cards/ListCardAvatar.tsx';
 import { ListCardContent } from '@/base/components/lists/cards/ListCardContent';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
+import { getDisplayMangaTitle } from '@/features/library/utils/displayTitle.ts';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 export const MangaListCard = memo(
@@ -35,10 +36,12 @@ export const MangaListCard = memo(
         continueReadingButton,
         mangaBadges,
         mode,
+        hideTitleReleaseYear,
     }: SpecificMangaCardProps) => {
         const optionButtonRef = useRef<HTMLButtonElement>(null);
 
         const { id, title } = manga;
+        const displayTitle = getDisplayMangaTitle(title, hideTitleReleaseYear);
 
         return (
             <Card>
@@ -90,7 +93,7 @@ export const MangaListCard = memo(
                         >
                             <CustomTooltip title={title} placement="top">
                                 <TypographyMaxLines variant="h6" component="h3">
-                                    {title}
+                                    {displayTitle}
                                 </TypographyMaxLines>
                             </CustomTooltip>
                         </Box>

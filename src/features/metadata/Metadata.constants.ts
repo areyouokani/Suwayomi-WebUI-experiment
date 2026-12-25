@@ -189,6 +189,9 @@ export const APP_METADATA: Record<
     sortDesc: {
         convert: convertToBooleanNullAndUndefined,
     },
+    hideTitleReleaseYear: {
+        convert: convertToBooleanNullAndUndefined,
+    },
     hasDownloadedChapters: {
         convert: convertToBooleanNullAndUndefined,
     },
@@ -473,6 +476,7 @@ export const GLOBAL_METADATA_KEYS: AppMetadataKeys[] = [
     'showUnreadBadge',
     'showTabSize',
     'showContinueReadingButton',
+    'hideTitleReleaseYear',
 
     // client
     'devices',

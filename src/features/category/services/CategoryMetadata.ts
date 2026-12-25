@@ -42,6 +42,9 @@ export const DEFAULT_CATEGORY_METADATA: ICategoryMetadata = {
     },
     hasStatus: {} as LibraryOptions['hasStatus'],
     hasSource: {},
+
+    // display options
+    hideTitleReleaseYear: undefined,
 };
 
 const convertAppMetadataToGqlMetadata = (
