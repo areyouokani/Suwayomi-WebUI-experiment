@@ -28,6 +28,7 @@ export interface ChapterListFilterSortOptions extends ChapterListFilterOptions, 
 
 export interface ChapterListOptions extends ChapterListFilterSortOptions {
     showChapterNumber: boolean;
+    combineSplitChapters: boolean;
 }
 
 export type TChapterReader = ChapterReaderFieldsFragment;

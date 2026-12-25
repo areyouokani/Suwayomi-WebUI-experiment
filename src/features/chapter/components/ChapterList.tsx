@@ -42,7 +42,11 @@ import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { shouldForwardProp } from '@/base/utils/ShouldForwardProp.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import { ChapterListCard } from '@/features/chapter/components/cards/ChapterListCard.tsx';
+import { ChapterCard } from '@/features/chapter/components/cards/ChapterCard.tsx';
+import { CombinedChapterCard } from '@/features/chapter/components/cards/CombinedChapterCard.tsx';
+import { MissingChaptersInfoSeparator } from '@/features/chapter/components/MissingChaptersInfoSeparator.tsx';
+import { getCombinedEntryMissingGap, groupSplitChapters } from '@/features/chapter/utils/splitChapters.ts';
+import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { VirtuosoPersisted } from '@/lib/virtuoso/Component/VirtuosoPersisted.tsx';
 import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 import { useElementSize } from '@mantine/hooks';
@@ -140,6 +144,10 @@ export const ChapterList = ({
     const chapters = chaptersData?.chapters.nodes ?? STABLE_EMPTY_ARRAY;
 
     const visibleChapters = useMemo(() => filterAndSortChapters(chapters, options), [chapters, options]);
+    const displayEntries = useMemo(
+        () => groupSplitChapters(visibleChapters, options.combineSplitChapters),
+        [visibleChapters, options.combineSplitChapters],
+    );
     const visibleChapterIds = useMemo(() => Chapters.getIds(visibleChapters), [visibleChapters]);
     const missingChapterCount = useMemo(() => Chapters.getMissingCount(visibleChapters), [visibleChapters]);
 
@@ -157,6 +165,13 @@ export const ChapterList = ({
 
     const onSelect = useCallback(
         (id: number, selected: boolean, selectRange?: boolean) => handleSelection(id, selected, { selectRange }),
+        [handleSelection],
+    );
+
+    const handleToggleGroupSelection = useCallback(
+        (ids: number[], selected: boolean) => {
+            ids.forEach((id) => handleSelection(id, selected));
+        },
         [handleSelection],
     );
 
@@ -194,7 +209,7 @@ export const ChapterList = ({
                 >
                     <Stack>
                         <Typography variant="h5" component="h3">
-                            {plural(visibleChapters.length, {
+                            {plural(displayEntries.length, {
                                 one: '# chapter',
                                 other: '# chapters',
                             })}
@@ -242,18 +257,42 @@ export const ChapterList = ({
                         height: 'undefined',
                     }}
                     components={{ Footer: () => <Box sx={{ paddingBottom: DEFAULT_FULL_FAB_HEIGHT }} /> }}
-                    totalCount={visibleChapters.length}
-                    computeItemKey={(index) => visibleChapters[index].id}
-                    itemContent={(index: number) => (
-                        <ChapterListCard
-                            index={index}
-                            isSortDesc={options.reverse}
-                            chapters={visibleChapters}
-                            selected={!areNoItemsSelected ? selectedItemIds.includes(visibleChapters[index].id) : null}
-                            showChapterNumber={options.showChapterNumber}
-                            onSelect={onSelect}
-                        />
-                    )}
+                    totalCount={displayEntries.length}
+                    computeItemKey={(index) => displayEntries[index].key}
+                    itemContent={(index: number) => {
+                        const entry = displayEntries[index];
+                        const missingChaptersGap = getCombinedEntryMissingGap(index, options.reverse, displayEntries);
+                        if (entry.isCombined) {
+                            return (
+                                <CombinedChapterCard
+                                    entry={entry}
+                                    showChapterNumber={options.showChapterNumber}
+                                    selectedIds={selectedItemIds}
+                                    isSelectMode={!areNoItemsSelected}
+                                    onToggleGroupSelection={handleToggleGroupSelection}
+                                    onSelectChapter={onSelect}
+                                    missingChaptersGap={missingChaptersGap}
+                                    isSortDesc={options.reverse}
+                                />
+                            );
+                        }
+
+                        return (
+                            <Stack sx={applyStyles(!options.reverse, { flexDirection: 'column-reverse' })}>
+                                <ChapterCard
+                                    chapter={entry.primaryChapter}
+                                    selected={
+                                        !areNoItemsSelected ? selectedItemIds.includes(entry.primaryChapter.id) : null
+                                    }
+                                    showChapterNumber={options.showChapterNumber}
+                                    onSelect={onSelect}
+                                />
+                                {missingChaptersGap > 0 && (
+                                    <MissingChaptersInfoSeparator missingChaptersGap={missingChaptersGap} />
+                                )}
+                            </Stack>
+                        );
+                    }}
                     useWindowScroll={isMobileWidth}
                     overscan={window.innerHeight * 0.5}
                 />

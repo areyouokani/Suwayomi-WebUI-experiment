@@ -19,8 +19,8 @@ msgstr ""
 msgid "— State: {0}"
 msgstr "— State: {0}"
 
+#. placeholder {0}: displayEntries.length
 #. placeholder {0}: selectedChapters.length
-#. placeholder {0}: visibleChapters.length
 #: src/features/chapter/components/ChapterList.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# chapter} other {# chapters}}"
@@ -44,6 +44,11 @@ msgstr "{0, plural, one {# manga} other {# manga}}"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "{0, plural, one {# minute} other {# minutes}}"
 msgstr "{0, plural, one {# minute} other {# minutes}}"
+
+#. placeholder {0}: entry.parts.length
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
+msgid "{0, plural, one {# part} other {# parts}}"
+msgstr "{0, plural, one {# part} other {# parts}}"
 
 #. placeholder {0}: autoScroll.value
 #. placeholder {0}: serverSettings.flareSolverrTimeout
@@ -317,6 +322,11 @@ msgstr "{currentAutoUpdateIntervalHours}h"
 msgid "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 
+#. placeholder {0}: entry.parts.length
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
+msgid "{downloadedCount}/{0} downloaded"
+msgstr "{downloadedCount}/{0} downloaded"
+
 #: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{entryCount, plural, one {in # entry} other {in # entries}}"
 msgstr "{entryCount, plural, one {in # entry} other {in # entries}}"
@@ -350,6 +360,11 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
+
+#. placeholder {0}: entry.parts.length
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
+msgid "{readCount}/{0} read"
+msgstr "{readCount}/{0} read"
 
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -872,6 +887,7 @@ msgid "Channel"
 msgstr "Channel"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
 #: src/features/downloads/components/DownloadAheadSetting.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -985,9 +1001,17 @@ msgstr "Close"
 msgid "Cloudflare bypass"
 msgstr "Cloudflare bypass"
 
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
+msgid "Collapse parts"
+msgstr "Collapse parts"
+
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Color filter blend mode"
 msgstr "Color filter blend mode"
+
+#: src/features/chapter/components/ChapterOptions.tsx
+msgid "Combine split chapters"
+msgstr "Combine split chapters"
 
 #: src/base/components/GridLayouts.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -1501,6 +1525,7 @@ msgid "Descending"
 msgstr "Descending"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
 #: src/features/manga/components/MangaOptionButton.tsx
 msgid "Deselect"
 msgstr "Deselect"
@@ -1626,6 +1651,7 @@ msgid "Download selected"
 msgstr "Download selected"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
 #: src/features/chapter/components/ChapterOptions.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Downloaded"
@@ -1815,6 +1841,10 @@ msgstr "Exit to manga page"
 #: src/features/reader/viewer/components/ReaderTransitionPage.tsx
 msgid "Exit to previous page"
 msgstr "Exit to previous page"
+
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
+msgid "Expand parts"
+msgstr "Expand parts"
 
 #: src/features/browse/screens/Browse.tsx
 msgid "Extension"
@@ -2991,6 +3021,7 @@ msgid "Open website"
 msgstr "Open website"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
 #: src/features/manga/components/MangaOptionButton.tsx
 msgid "Options"
 msgstr "Options"
@@ -3466,6 +3497,7 @@ msgstr "See the official <0>MUI documentation</0> for how to customize the theme
 
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 #: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/components/cards/CombinedChapterCard.tsx
 #: src/features/manga/components/cards/MangaCard.tsx
 #: src/features/manga/components/MangaActionMenuItems.tsx
 #: src/features/manga/components/MangaOptionButton.tsx

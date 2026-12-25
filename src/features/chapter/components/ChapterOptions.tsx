@@ -7,10 +7,12 @@
  */
 
 import type { MessageDescriptor } from '@lingui/core';
+import Divider from '@mui/material/Divider';
 import RadioGroup from '@mui/material/RadioGroup';
 import React from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
+import { CheckboxInput } from '@/base/components/inputs/CheckboxInput.tsx';
 import { RadioInput } from '@/base/components/inputs/RadioInput.tsx';
 import { SortRadioInput } from '@/base/components/inputs/SortRadioInput.tsx';
 import { ThreeStateCheckboxInput } from '@/base/components/inputs/ThreeStateCheckboxInput.tsx';
@@ -96,13 +98,21 @@ export const ChapterOptions: React.FC<IProps> = ({
                 }
                 if (key === 'display') {
                     return (
-                        <RadioGroup
-                            onChange={() => updateOption('showChapterNumber', !options.showChapterNumber)}
-                            value={options.showChapterNumber}
-                        >
-                            <RadioInput label={t`Source title`} value={false} />
-                            <RadioInput label={t`Chapter number`} value />
-                        </RadioGroup>
+                        <>
+                            <RadioGroup
+                                onChange={() => updateOption('showChapterNumber', !options.showChapterNumber)}
+                                value={options.showChapterNumber}
+                            >
+                                <RadioInput label={t`Source title`} value={false} />
+                                <RadioInput label={t`Chapter number`} value />
+                            </RadioGroup>
+                            <Divider sx={{ my: 1 }} />
+                            <CheckboxInput
+                                label={t`Combine split chapters`}
+                                checked={options.combineSplitChapters}
+                                onChange={() => updateOption('combineSplitChapters', !options.combineSplitChapters)}
+                            />
+                        </>
                     );
                 }
                 return null;
