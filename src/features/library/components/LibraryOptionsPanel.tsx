@@ -6,12 +6,14 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import type { MessageDescriptor } from '@lingui/core';
+import Button from '@mui/material/Button';
 import FormLabel from '@mui/material/FormLabel';
 import RadioGroup from '@mui/material/RadioGroup';
 import { useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { CheckboxInput } from '@/base/components/inputs/CheckboxInput.tsx';
 import { RadioInput } from '@/base/components/inputs/RadioInput.tsx';
 import { SortRadioInput } from '@/base/components/inputs/SortRadioInput.tsx';
@@ -28,8 +30,10 @@ import {
     createUpdateCategoryMetadata,
     useGetCategoryMetadata,
 } from '@/features/category/services/CategoryMetadata.ts';
+import { CategoryReaderSettingsDialog } from '@/features/category/components/CategoryReaderSettingsDialog.tsx';
+import { countCategoryReaderSettingOverrides } from '@/features/category/utils/categoryReaderSettings.ts';
 import { FilterMode, type LibrarySortMode } from '@/features/library/Library.types.ts';
-import type { CategoryMetadataInfo, ICategoryMetadata } from '@/features/category/Category.types.ts';
+import type { CategoryMetadataInfo, CategoryNameInfo, ICategoryMetadata } from '@/features/category/Category.types.ts';
 import { MANGA_STATUS_TO_TRANSLATION } from '@/features/manga/Manga.constants.ts';
 import { GridLayout, type ValueToDisplayData } from '@/base/Base.types';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
@@ -157,7 +161,7 @@ export const LibraryOptionsPanel = ({
     isTrackerFilterActive,
     isSourceFilterActive,
 }: {
-    category: CategoryMetadataInfo;
+    category: CategoryMetadataInfo & Partial<CategoryNameInfo>;
     open: boolean;
     onClose: () => void;
     active: boolean;
@@ -173,6 +177,8 @@ export const LibraryOptionsPanel = ({
     const { sources: librarySources } = Sources.useGetMigratableSources();
 
     const categoryLibraryOptions = useGetCategoryMetadata(category);
+    const readerSettingsOverrideCount = countCategoryReaderSettingOverrides(categoryLibraryOptions.readerSettings);
+    const [isReaderSettingsOpen, setIsReaderSettingsOpen] = useState(false);
     const updateCategoryLibraryOptions = createUpdateCategoryMetadata(category, (e) =>
         Notifications.error(t`Failed to save changes`, getErrorMessage(e)),
     );
@@ -205,191 +211,211 @@ export const LibraryOptionsPanel = ({
     };
 
     return (
-        <OptionsTabs<'filter' | 'sort' | 'display'>
-            open={open}
-            onClose={onClose}
-            tabs={['filter', 'sort', 'display']}
-            tabTitle={(key) => t(TITLES[key])}
-            tabContent={(key) => {
-                if (key === 'filter') {
-                    return (
-                        <>
-                            <ResetButton
-                                disabled={!active}
-                                onClick={() => resetFilters()}
-                                sx={{ alignSelf: 'flex-end' }}
-                                variant="outlined"
-                                size="small"
-                            />
-                            <ThreeStateCheckboxInput
-                                label={t`Unread`}
-                                checked={categoryLibraryOptions.hasUnreadChapters}
-                                onChange={(c) => updateCategoryLibraryOptions('hasUnreadChapters', c)}
-                            />
-                            <ThreeStateCheckboxInput
-                                label={t`Started`}
-                                checked={categoryLibraryOptions.hasReadChapters}
-                                onChange={(c) => updateCategoryLibraryOptions('hasReadChapters', c)}
-                            />
-                            <ThreeStateCheckboxInput
-                                label={t`Downloaded`}
-                                checked={categoryLibraryOptions.hasDownloadedChapters}
-                                onChange={(c) => updateCategoryLibraryOptions('hasDownloadedChapters', c)}
-                            />
-                            <ThreeStateCheckboxInput
-                                label={t`Bookmarked`}
-                                checked={categoryLibraryOptions.hasBookmarkedChapters}
-                                onChange={(c) => updateCategoryLibraryOptions('hasBookmarkedChapters', c)}
-                            />
-                            <ThreeStateCheckboxInput
-                                label={t`Duplicate chapters`}
-                                checked={categoryLibraryOptions.hasDuplicateChapters}
-                                onChange={(c) => updateCategoryLibraryOptions('hasDuplicateChapters', c)}
-                            />
-                            <CollapsableFilter
-                                title={t`Status`}
-                                items={Object.values(MangaStatus).map((status) => (
-                                    <ThreeStateCheckboxInput
-                                        key={status}
-                                        label={t(MANGA_STATUS_TO_TRANSLATION[status])}
-                                        checked={categoryLibraryOptions.hasStatus[status]}
-                                        onChange={(checked) =>
-                                            updateCategoryLibraryOptions('hasStatus', {
-                                                ...categoryLibraryOptions.hasStatus,
-                                                [status]: checked,
+        <>
+            <OptionsTabs<'filter' | 'sort' | 'display'>
+                open={open}
+                onClose={onClose}
+                tabs={['filter', 'sort', 'display']}
+                tabTitle={(key) => t(TITLES[key])}
+                tabContent={(key) => {
+                    if (key === 'filter') {
+                        return (
+                            <>
+                                <ResetButton
+                                    disabled={!active}
+                                    onClick={() => resetFilters()}
+                                    sx={{ alignSelf: 'flex-end' }}
+                                    variant="outlined"
+                                    size="small"
+                                />
+                                <ThreeStateCheckboxInput
+                                    label={t`Unread`}
+                                    checked={categoryLibraryOptions.hasUnreadChapters}
+                                    onChange={(c) => updateCategoryLibraryOptions('hasUnreadChapters', c)}
+                                />
+                                <ThreeStateCheckboxInput
+                                    label={t`Started`}
+                                    checked={categoryLibraryOptions.hasReadChapters}
+                                    onChange={(c) => updateCategoryLibraryOptions('hasReadChapters', c)}
+                                />
+                                <ThreeStateCheckboxInput
+                                    label={t`Downloaded`}
+                                    checked={categoryLibraryOptions.hasDownloadedChapters}
+                                    onChange={(c) => updateCategoryLibraryOptions('hasDownloadedChapters', c)}
+                                />
+                                <ThreeStateCheckboxInput
+                                    label={t`Bookmarked`}
+                                    checked={categoryLibraryOptions.hasBookmarkedChapters}
+                                    onChange={(c) => updateCategoryLibraryOptions('hasBookmarkedChapters', c)}
+                                />
+                                <ThreeStateCheckboxInput
+                                    label={t`Duplicate chapters`}
+                                    checked={categoryLibraryOptions.hasDuplicateChapters}
+                                    onChange={(c) => updateCategoryLibraryOptions('hasDuplicateChapters', c)}
+                                />
+                                <CollapsableFilter
+                                    title={t`Status`}
+                                    items={Object.values(MangaStatus).map((status) => (
+                                        <ThreeStateCheckboxInput
+                                            key={status}
+                                            label={t(MANGA_STATUS_TO_TRANSLATION[status])}
+                                            checked={categoryLibraryOptions.hasStatus[status]}
+                                            onChange={(checked) =>
+                                                updateCategoryLibraryOptions('hasStatus', {
+                                                    ...categoryLibraryOptions.hasStatus,
+                                                    [status]: checked,
+                                                })
+                                            }
+                                        />
+                                    ))}
+                                    isActive={isStatusFilterActive}
+                                    reset={() => resetFilters(['hasStatus'])}
+                                />
+                                {!!loggedInTrackers.length && (
+                                    <CollapsableFilter
+                                        title={t`Tracked`}
+                                        items={loggedInTrackers.map((tracker) => (
+                                            <ThreeStateCheckboxInput
+                                                key={tracker.id}
+                                                label={tracker.name}
+                                                checked={categoryLibraryOptions.hasTrackerBinding.filters[tracker.id]}
+                                                onChange={(checked) =>
+                                                    updateCategoryLibraryOptions('hasTrackerBinding', {
+                                                        ...categoryLibraryOptions.hasTrackerBinding,
+                                                        filters: {
+                                                            ...categoryLibraryOptions.hasTrackerBinding.filters,
+                                                            [tracker.id]: checked,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                        ))}
+                                        isActive={isTrackerFilterActive}
+                                        reset={() => resetFilters(['hasTrackerBinding'])}
+                                        mode={categoryLibraryOptions.hasTrackerBinding.mode}
+                                        setMode={(mode) =>
+                                            updateCategoryLibraryOptions('hasTrackerBinding', {
+                                                ...categoryLibraryOptions.hasTrackerBinding,
+                                                mode,
                                             })
                                         }
                                     />
-                                ))}
-                                isActive={isStatusFilterActive}
-                                reset={() => resetFilters(['hasStatus'])}
-                            />
-                            {!!loggedInTrackers.length && (
-                                <CollapsableFilter
-                                    title={t`Tracked`}
-                                    items={loggedInTrackers.map((tracker) => (
-                                        <ThreeStateCheckboxInput
-                                            key={tracker.id}
-                                            label={tracker.name}
-                                            checked={categoryLibraryOptions.hasTrackerBinding.filters[tracker.id]}
-                                            onChange={(checked) =>
-                                                updateCategoryLibraryOptions('hasTrackerBinding', {
-                                                    ...categoryLibraryOptions.hasTrackerBinding,
-                                                    filters: {
-                                                        ...categoryLibraryOptions.hasTrackerBinding.filters,
-                                                        [tracker.id]: checked,
-                                                    },
-                                                })
-                                            }
-                                        />
-                                    ))}
-                                    isActive={isTrackerFilterActive}
-                                    reset={() => resetFilters(['hasTrackerBinding'])}
-                                    mode={categoryLibraryOptions.hasTrackerBinding.mode}
-                                    setMode={(mode) =>
-                                        updateCategoryLibraryOptions('hasTrackerBinding', {
-                                            ...categoryLibraryOptions.hasTrackerBinding,
-                                            mode,
-                                        })
-                                    }
-                                />
-                            )}
-                            {!!librarySources.length && (
-                                <CollapsableFilter
-                                    title={t`Source`}
-                                    items={librarySources.map((source) => (
-                                        <ThreeStateCheckboxInput
-                                            key={source.id}
-                                            label={source.displayName ?? source.id}
-                                            checked={categoryLibraryOptions.hasSource[source.id]}
-                                            onChange={(checked) =>
-                                                updateCategoryLibraryOptions('hasSource', {
-                                                    ...categoryLibraryOptions.hasSource,
-                                                    [source.id]: checked,
-                                                })
-                                            }
-                                        />
-                                    ))}
-                                    isActive={isSourceFilterActive}
-                                    reset={() => resetFilters(['hasSource'])}
-                                />
-                            )}
-                        </>
-                    );
-                }
-                if (key === 'sort') {
-                    return SORT_OPTIONS.map(([mode, label]) => (
-                        <SortRadioInput
-                            key={mode}
-                            label={t(label)}
-                            checked={categoryLibraryOptions.sortBy === mode}
-                            checkedIcon={mode === 'random' ? <Replay color="primary" /> : undefined}
-                            sortDescending={categoryLibraryOptions.sortDesc}
-                            onClick={() =>
-                                mode !== categoryLibraryOptions.sortBy
-                                    ? updateCategoryLibraryOptions('sortBy', mode)
-                                    : updateCategoryLibraryOptions('sortDesc', !categoryLibraryOptions.sortDesc)
-                            }
-                        />
-                    ));
-                }
-                if (key === 'display') {
-                    return (
-                        <>
-                            <FormLabel>{t`Display mode`}</FormLabel>
-                            <RadioGroup
-                                onChange={(e) => updateMetadataServerSettings('gridLayout', Number(e.target.value))}
-                                value={gridLayout}
-                            >
-                                <RadioInput
-                                    label={t`Compact grid`}
-                                    value={GridLayout.Compact}
-                                    checked={gridLayout == null || gridLayout === GridLayout.Compact}
-                                />
-                                <RadioInput
-                                    label={t`Comfortable grid`}
-                                    value={GridLayout.Comfortable}
-                                    checked={gridLayout === GridLayout.Comfortable}
-                                />
-                                <RadioInput
-                                    label={t`List`}
-                                    value={GridLayout.List}
-                                    checked={gridLayout === GridLayout.List}
-                                />
-                            </RadioGroup>
-                            <FormLabel sx={{ mt: 2 }}>{t`Badges`}</FormLabel>
-                            <CheckboxInput
-                                label={t`Unread badges`}
-                                checked={showUnreadBadge}
-                                onChange={() => updateMetadataServerSettings('showUnreadBadge', !showUnreadBadge)}
-                            />
-                            <CheckboxInput
-                                label={t`Download badges`}
-                                checked={showDownloadBadge}
-                                onChange={() => updateMetadataServerSettings('showDownloadBadge', !showDownloadBadge)}
-                            />
-                            <FormLabel sx={{ mt: 2 }}>{t`Tabs`}</FormLabel>
-                            <CheckboxInput
-                                label={t`Show number of items`}
-                                checked={showTabSize}
-                                onChange={() => setSettingValue('showTabSize', !showTabSize)}
-                            />
-                            <FormLabel sx={{ mt: 2 }}>{t`Other`}</FormLabel>
-                            <CheckboxInput
-                                label={t`Show continue reading button`}
-                                checked={showContinueReadingButton}
-                                onChange={() =>
-                                    updateMetadataServerSettings(
-                                        'showContinueReadingButton',
-                                        !showContinueReadingButton,
-                                    )
+                                )}
+                                {!!librarySources.length && (
+                                    <CollapsableFilter
+                                        title={t`Source`}
+                                        items={librarySources.map((source) => (
+                                            <ThreeStateCheckboxInput
+                                                key={source.id}
+                                                label={source.displayName ?? source.id}
+                                                checked={categoryLibraryOptions.hasSource[source.id]}
+                                                onChange={(checked) =>
+                                                    updateCategoryLibraryOptions('hasSource', {
+                                                        ...categoryLibraryOptions.hasSource,
+                                                        [source.id]: checked,
+                                                    })
+                                                }
+                                            />
+                                        ))}
+                                        isActive={isSourceFilterActive}
+                                        reset={() => resetFilters(['hasSource'])}
+                                    />
+                                )}
+                            </>
+                        );
+                    }
+                    if (key === 'sort') {
+                        return SORT_OPTIONS.map(([mode, label]) => (
+                            <SortRadioInput
+                                key={mode}
+                                label={t(label)}
+                                checked={categoryLibraryOptions.sortBy === mode}
+                                checkedIcon={mode === 'random' ? <Replay color="primary" /> : undefined}
+                                sortDescending={categoryLibraryOptions.sortDesc}
+                                onClick={() =>
+                                    mode !== categoryLibraryOptions.sortBy
+                                        ? updateCategoryLibraryOptions('sortBy', mode)
+                                        : updateCategoryLibraryOptions('sortDesc', !categoryLibraryOptions.sortDesc)
                                 }
                             />
-                        </>
-                    );
-                }
-                return null;
-            }}
-        />
+                        ));
+                    }
+                    if (key === 'display') {
+                        return (
+                            <>
+                                <FormLabel>{t`Display mode`}</FormLabel>
+                                <RadioGroup
+                                    onChange={(e) => updateMetadataServerSettings('gridLayout', Number(e.target.value))}
+                                    value={gridLayout}
+                                >
+                                    <RadioInput
+                                        label={t`Compact grid`}
+                                        value={GridLayout.Compact}
+                                        checked={gridLayout == null || gridLayout === GridLayout.Compact}
+                                    />
+                                    <RadioInput
+                                        label={t`Comfortable grid`}
+                                        value={GridLayout.Comfortable}
+                                        checked={gridLayout === GridLayout.Comfortable}
+                                    />
+                                    <RadioInput
+                                        label={t`List`}
+                                        value={GridLayout.List}
+                                        checked={gridLayout === GridLayout.List}
+                                    />
+                                </RadioGroup>
+                                <FormLabel sx={{ mt: 2 }}>{t`Badges`}</FormLabel>
+                                <CheckboxInput
+                                    label={t`Unread badges`}
+                                    checked={showUnreadBadge}
+                                    onChange={() => updateMetadataServerSettings('showUnreadBadge', !showUnreadBadge)}
+                                />
+                                <CheckboxInput
+                                    label={t`Download badges`}
+                                    checked={showDownloadBadge}
+                                    onChange={() =>
+                                        updateMetadataServerSettings('showDownloadBadge', !showDownloadBadge)
+                                    }
+                                />
+                                <FormLabel sx={{ mt: 2 }}>{t`Tabs`}</FormLabel>
+                                <CheckboxInput
+                                    label={t`Show number of items`}
+                                    checked={showTabSize}
+                                    onChange={() => setSettingValue('showTabSize', !showTabSize)}
+                                />
+                                <FormLabel sx={{ mt: 2 }}>{t`Other`}</FormLabel>
+                                <CheckboxInput
+                                    label={t`Show continue reading button`}
+                                    checked={showContinueReadingButton}
+                                    onChange={() =>
+                                        updateMetadataServerSettings(
+                                            'showContinueReadingButton',
+                                            !showContinueReadingButton,
+                                        )
+                                    }
+                                />
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<MenuBookIcon fontSize="small" />}
+                                    onClick={() => setIsReaderSettingsOpen(true)}
+                                    sx={{ mt: 1, alignSelf: 'flex-start', textTransform: 'none' }}
+                                >
+                                    {readerSettingsOverrideCount > 0
+                                        ? t`Default reader settings (${readerSettingsOverrideCount})`
+                                        : t`Default reader settings`}
+                                </Button>
+                            </>
+                        );
+                    }
+                    return null;
+                }}
+            />
+            <CategoryReaderSettingsDialog
+                open={isReaderSettingsOpen}
+                category={category}
+                onClose={() => setIsReaderSettingsOpen(false)}
+            />
+        </>
     );
 };

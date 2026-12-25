@@ -7,13 +7,16 @@
  */
 
 import IconButton from '@mui/material/IconButton';
+import Chip from '@mui/material/Chip';
 import DragHandleIcon from '@mui/icons-material/DragHandle';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
@@ -26,9 +29,13 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 export const CategorySettingsCard = ({
     category,
     onEdit,
+    onEditReaderSettings,
+    readerSettingsCount = 0,
 }: {
     category: CategoryIdInfo & CategoryNameInfo;
     onEdit: () => void;
+    onEditReaderSettings?: () => void;
+    readerSettingsCount?: number;
 }) => {
     const { t } = useLingui();
 
@@ -50,10 +57,35 @@ export const CategorySettingsCard = ({
             <Card>
                 <ListCardContent sx={{ gap: 2 }}>
                     <DragHandleIcon />
-                    <Typography sx={{ flexGrow: 1 }} variant="h6" component="h2">
-                        {category.name}
-                    </Typography>
+                    <Stack sx={{ flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                        <Typography variant="h6" component="h2">
+                            {category.name}
+                        </Typography>
+                        {readerSettingsCount > 0 && (
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                color="primary"
+                                label={plural(readerSettingsCount, {
+                                    one: '# reader override',
+                                    other: '# reader overrides',
+                                })}
+                            />
+                        )}
+                    </Stack>
                     <Stack sx={{ flexDirection: 'row' }}>
+                        {onEditReaderSettings && (
+                            <CustomTooltip title={t`Default reader settings`}>
+                                <IconButton
+                                    component={Box}
+                                    aria-label={t`Default reader settings`}
+                                    color={readerSettingsCount > 0 ? 'primary' : 'default'}
+                                    onClick={onEditReaderSettings}
+                                >
+                                    <MenuBookIcon />
+                                </IconButton>
+                            </CustomTooltip>
+                        )}
                         <CustomTooltip title={t`Edit`}>
                             <IconButton component={Box} onClick={onEdit}>
                                 <EditIcon />

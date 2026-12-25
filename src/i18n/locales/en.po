@@ -351,6 +351,10 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
 
+#: src/features/category/components/CategorySettingsCard.tsx
+msgid "{readerSettingsCount, plural, one {# reader override} other {# reader overrides}}"
+msgstr "{readerSettingsCount, plural, one {# reader override} other {# reader overrides}}"
+
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
 msgstr "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -787,6 +791,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/backup/component/BackupFlagInclusionDialog.tsx
 #: src/features/backup/component/BackupValidationDialog.tsx
 #: src/features/category/components/CategoriesInclusionSetting.tsx
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
@@ -1349,6 +1354,10 @@ msgstr "Currently publishing"
 msgid "Custom"
 msgstr "Custom"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Custom (%)"
+msgstr "Custom (%)"
+
 #: src/features/reader/filters/settings/components/ReaderSettingBrightness.tsx
 msgid "Custom brightness"
 msgstr "Custom brightness"
@@ -1434,6 +1443,10 @@ msgstr "Decrease auto scroll speed"
 msgid "Default"
 msgstr "Default"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Default (inherit)"
+msgstr "Default (inherit)"
+
 #: src/features/category/components/CategorySelect.tsx
 msgid "Default (Suwayomi)"
 msgstr "Default (Suwayomi)"
@@ -1441,6 +1454,21 @@ msgstr "Default (Suwayomi)"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "Default category when adding new manga to the library"
 msgstr "Default category when adding new manga to the library"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+#: src/features/category/components/CategorySettingsCard.tsx
+#: src/features/library/components/LibraryOptionsPanel.tsx
+msgid "Default reader settings"
+msgstr "Default reader settings"
+
+#. placeholder {0}: category.name
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Default reader settings — {0}"
+msgstr "Default reader settings — {0}"
+
+#: src/features/library/components/LibraryOptionsPanel.tsx
+msgid "Default reader settings ({readerSettingsOverrideCount})"
+msgstr "Default reader settings ({readerSettingsOverrideCount})"
 
 #: src/base/components/AppbarSearch.tsx
 #: src/base/components/settings/MutableListSetting.tsx
@@ -1527,6 +1555,7 @@ msgstr "Devices"
 msgid "Disable authentication"
 msgstr "Disable authentication"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 #: src/features/settings/Settings.constants.ts
@@ -1663,6 +1692,7 @@ msgstr "Duplicated entries"
 msgid "Dynamic theme colors on manga page"
 msgstr "Dynamic theme colors on manga page"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Edge"
 msgstr "Edge"
@@ -1718,6 +1748,10 @@ msgstr "Enable page read progress"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Enable the WebView via CEF (Chromium)"
 msgstr "Enable the WebView via CEF (Chromium)"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Enabled"
+msgstr "Enabled"
 
 #: src/base/components/inputs/LanguageSelect.tsx
 msgid "Enabled languages"
@@ -1846,6 +1880,7 @@ msgstr "Failed to disconnect from KOReader Sync server."
 #: src/features/browse/screens/BrowseSettings.tsx
 #: src/features/browse/sources/components/SourceCard.tsx
 #: src/features/category/components/CategoriesInclusionSetting.tsx
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/chapter/components/buttons/ChapterDownloadButton.tsx
 #: src/features/chapter/components/ChapterList.tsx
@@ -2094,9 +2129,14 @@ msgstr "Hikari max pool size"
 msgid "History"
 msgstr "History"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Horizontal"
 msgstr "Horizontal"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Horizontal & Vertical"
+msgstr "Horizontal & Vertical"
 
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 msgid "Hotkey already exists"
@@ -2274,6 +2314,7 @@ msgstr "Invalid json"
 msgid "Invert"
 msgstr "Invert"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Invert tap zones"
 msgstr "Invert tap zones"
@@ -2322,6 +2363,7 @@ msgstr "Keep screen on"
 msgid "Keybinds"
 msgstr "Keybinds"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Kindle"
 msgstr "Kindle"
@@ -2330,6 +2372,7 @@ msgstr "Kindle"
 msgid "KOReader Sync"
 msgstr "KOReader Sync"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "L-Shape"
 msgstr "L-Shape"
@@ -2832,6 +2875,7 @@ msgstr "No sources installed"
 
 #: src/features/backup/Backup.utils.ts
 #: src/features/category/components/CategoriesInclusionSetting.tsx
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsEntries.tsx
@@ -2890,6 +2934,7 @@ msgstr "Obsolete"
 msgid "OEL"
 msgstr "OEL"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopOffsetDoubleSpread.tsx
 #: src/features/reader/settings/behaviour/ReaderBehaviourSettings.tsx
 msgid "Offset double spreads"
@@ -3029,6 +3074,14 @@ msgstr "Page"
 msgid "Page gap"
 msgstr "Page gap"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Page gap (px)"
+msgstr "Page gap (px)"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Page scale mode"
+msgstr "Page scale mode"
+
 #: src/features/chapter/services/Chapters.ts
 msgid "Page: {page}"
 msgstr "Page: {page}"
@@ -3166,15 +3219,18 @@ msgstr "Reader"
 msgid "Reader — Manga {mangaId} Chapter {chapterSourceOrder}"
 msgstr "Reader — Manga {mangaId} Chapter {chapterSourceOrder}"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingWidth.tsx
 msgid "Reader width"
 msgstr "Reader width"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopReadingDirection.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingReadingDirection.tsx
 msgid "Reading direction"
 msgstr "Reading direction"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopReadingMode.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingReadingMode.tsx
 msgid "Reading mode"
@@ -3269,6 +3325,10 @@ msgstr "Removed non library manga from categories"
 msgid "Reset"
 msgstr "Reset"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Reset all"
+msgstr "Reset all"
+
 #: src/base/components/settings/DateSetting.tsx
 #: src/base/components/settings/NumberSetting.tsx
 #: src/base/components/settings/TimeSetting.tsx
@@ -3320,6 +3380,7 @@ msgstr "Retry errored pages"
 msgid "Right"
 msgstr "Right"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Right and left"
 msgstr "Right and left"
@@ -3333,6 +3394,7 @@ msgstr "Right to left"
 msgid "Rosegold"
 msgstr "Rosegold"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/settings/screens/ImageProcessingSetting.tsx
 #: src/features/theme/components/CreateThemeDialog.tsx
@@ -3356,6 +3418,10 @@ msgstr "Save dynamic color theme"
 msgid "Save search"
 msgstr "Save search"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Saved category reader settings"
+msgstr "Saved category reader settings"
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saved theme changes"
 msgstr "Saved theme changes"
@@ -3363,6 +3429,10 @@ msgstr "Saved theme changes"
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saving theme changes…"
 msgstr "Saving theme changes…"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Saving…"
+msgstr "Saving…"
 
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopPageScale.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingPageScaleMode.tsx
@@ -3502,6 +3572,10 @@ msgstr "Selected"
 #: src/features/reader/filters/settings/components/ReaderSettingSepia.tsx
 msgid "Sepia"
 msgstr "Sepia"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Series in this category inherit these settings unless overridden per series. Settings left as Default inherit from global reader settings."
+msgstr "Series in this category inherit these settings unless overridden per series. Settings left as Default inherit from global reader settings."
 
 #: src/features/reader/settings/layout/ReaderLayoutSettings.tsx
 msgid "Series settings"
@@ -3818,6 +3892,7 @@ msgstr "Stop"
 msgid "Stop global update"
 msgstr "Stop global update"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopPageScale.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingStretchPage.tsx
 msgid "Stretch small pages"
@@ -3910,6 +3985,7 @@ msgstr "System"
 msgid "Tabs"
 msgstr "Tabs"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Tap zones"
 msgstr "Tap zones"
@@ -4366,6 +4442,7 @@ msgstr "Veronica"
 msgid "Version"
 msgstr "Version"
 
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Vertical"
 msgstr "Vertical"
@@ -4441,6 +4518,10 @@ msgstr "Where to start the WebUI when starting the server"
 #: src/features/reader/settings/general/components/ReaderSettingBackgroundColor.tsx
 msgid "White"
 msgstr "White"
+
+#: src/features/category/components/CategoryReaderSettingsDialog.tsx
+msgid "Width (%)"
+msgstr "Width (%)"
 
 #: src/features/settings/Settings.constants.ts
 msgid "With \"Completed\" status"

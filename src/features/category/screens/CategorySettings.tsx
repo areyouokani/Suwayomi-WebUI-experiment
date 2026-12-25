@@ -21,12 +21,19 @@ import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholde
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import type {
+    GetCategoriesLibraryQuery,
+    GetCategoriesLibraryQueryVariables,
     GetCategoriesSettingsQuery,
     GetCategoriesSettingsQueryVariables,
 } from '@/lib/graphql/generated/graphql.ts';
-import { GET_CATEGORIES_SETTINGS } from '@/lib/graphql/category/CategoryQuery.ts';
+import { GET_CATEGORIES_LIBRARY, GET_CATEGORIES_SETTINGS } from '@/lib/graphql/category/CategoryQuery.ts';
+import { CategoryReaderSettingsDialog } from '@/features/category/components/CategoryReaderSettingsDialog.tsx';
 import { CategorySettingsCard } from '@/features/category/components/CategorySettingsCard.tsx';
-import type { CategoryIdInfo } from '@/features/category/Category.types.ts';
+import type { CategoryIdInfo, CategoryMetadataInfo, CategoryNameInfo } from '@/features/category/Category.types.ts';
+import {
+    countCategoryReaderSettingOverrides,
+    parseCategoryReaderSettingsFromMeta,
+} from '@/features/category/utils/categoryReaderSettings.ts';
 import { getErrorMessage, noOp } from '@/lib/HelperFunctions.ts';
 import { DndSortableItem } from '@/lib/dnd-kit/DndSortableItem.tsx';
 import { DndKitUtil } from '@/lib/dnd-kit/DndKitUtil.ts';
@@ -45,10 +52,15 @@ export function CategorySettings() {
         GetCategoriesSettingsQuery,
         GetCategoriesSettingsQueryVariables
     >(GET_CATEGORIES_SETTINGS);
+    const { data: categoriesMetaData } = requestManager.useGetCategories<
+        GetCategoriesLibraryQuery,
+        GetCategoriesLibraryQueryVariables
+    >(GET_CATEGORIES_LIBRARY);
     const [reorderCategory, { reset: revertReorder }] = requestManager.useReorderCategory();
 
     const [categoryToEdit, setCategoryToEdit] = useState<number>(CREATE_NEW_CATEGORY_ID);
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [readerSettingsCategoryId, setReaderSettingsCategoryId] = useState<number | null>(null);
     const [dndActiveCategory, setDndActiveCategory] = useState<
         ComponentProps<typeof CategorySettingsCard>['category'] | null
     >(null);
@@ -57,6 +69,17 @@ export function CategorySettings() {
         () => (data?.categories.nodes ?? []).filter((category) => !category.isDefaultCategory),
         [data],
     );
+
+    const categoryMetaById = useMemo(() => {
+        const map = new Map<number, CategoryMetadataInfo & CategoryNameInfo>();
+        (categoriesMetaData?.categories.nodes ?? []).forEach((category) => {
+            map.set(category.id, category);
+        });
+        return map;
+    }, [categoriesMetaData]);
+
+    const selectedReaderSettingsCategory =
+        readerSettingsCategoryId !== null ? (categoryMetaById.get(readerSettingsCategoryId) ?? null) : null;
 
     const categoryReorder = (list: CategoryIdInfo[], from: number, to: number) => {
         const reorderedCategory = list[from];
@@ -125,7 +148,14 @@ export function CategorySettings() {
                                 id={category.id}
                                 isDragging={category.id === dndActiveCategory?.id}
                             >
-                                <CategorySettingsCard category={category} onEdit={() => handleDialogOpen(index)} />
+                                <CategorySettingsCard
+                                    category={category}
+                                    onEdit={() => handleDialogOpen(index)}
+                                    readerSettingsCount={countCategoryReaderSettingOverrides(
+                                        parseCategoryReaderSettingsFromMeta(categoryMetaById.get(category.id)?.meta),
+                                    )}
+                                    onEditReaderSettings={() => setReaderSettingsCategoryId(category.id)}
+                                />
                             </DndSortableItem>
                         ))}
                     </SortableContext>
@@ -150,6 +180,12 @@ export function CategorySettings() {
             {dialogOpen && (
                 <CreateOrEditCategoryDialog category={categories[categoryToEdit]} onClose={handleDialogCancel} />
             )}
+
+            <CategoryReaderSettingsDialog
+                open={readerSettingsCategoryId !== null}
+                category={selectedReaderSettingsCategory}
+                onClose={() => setReaderSettingsCategoryId(null)}
+            />
         </>
     );
 }

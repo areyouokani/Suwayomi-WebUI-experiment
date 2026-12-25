@@ -14,8 +14,15 @@ import { useDefaultReaderSettings } from '@/features/reader/settings/ReaderSetti
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { ReaderOverlay } from '@/features/reader/overlay/ReaderOverlay.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
-import type { GetChaptersReaderQuery, GetMangaReaderQuery } from '@/lib/graphql/generated/graphql.ts';
-import { GET_MANGA_READER } from '@/lib/graphql/manga/MangaQuery.ts';
+import type {
+    GetCategoriesLibraryQuery,
+    GetCategoriesLibraryQueryVariables,
+    GetChaptersReaderQuery,
+    GetMangaCategoriesQuery,
+    GetMangaReaderQuery,
+} from '@/lib/graphql/generated/graphql.ts';
+import { GET_CATEGORIES_LIBRARY } from '@/lib/graphql/category/CategoryQuery.ts';
+import { GET_MANGA_CATEGORIES, GET_MANGA_READER } from '@/lib/graphql/manga/MangaQuery.ts';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
@@ -108,6 +115,16 @@ const BaseReader = ({
     const mangaId = Number(paramMangaId);
 
     const mangaResponse = requestManager.useGetManga<GetMangaReaderQuery>(GET_MANGA_READER, mangaId);
+    const isMangaInLibrary = Boolean(mangaResponse.data?.manga?.inLibrary);
+    const mangaCategoriesResponse = requestManager.useGetManga<GetMangaCategoriesQuery>(GET_MANGA_CATEGORIES, mangaId, {
+        skip: !isMangaInLibrary,
+    });
+    const categoriesResponse = requestManager.useGetCategories<
+        GetCategoriesLibraryQuery,
+        GetCategoriesLibraryQueryVariables
+    >(GET_CATEGORIES_LIBRARY, {
+        skip: !isMangaInLibrary,
+    });
     const chaptersResponse = requestManager.useGetMangaChapters<GetChaptersReaderQuery>(GET_CHAPTERS_READER, mangaId);
 
     useAppTitle(
@@ -167,6 +184,8 @@ const BaseReader = ({
         defaultSettings,
         defaultSettingsMetadata,
         setAreSettingsSet,
+        mangaCategoriesResponse,
+        categoriesResponse,
     );
     useReaderShowSettingPreviewOnChange(
         isLoading,

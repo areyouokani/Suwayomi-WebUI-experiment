@@ -13,6 +13,11 @@ import {
 } from '@/features/metadata/services/MetadataUpdater.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import type { LibraryOptions } from '@/features/library/Library.types.ts';
+import type { CategoryReaderSettings } from '@/features/category/utils/categoryReaderSettings.ts';
+import {
+    countCategoryReaderSettingOverrides,
+    sanitizeCategoryReaderSettings,
+} from '@/features/category/utils/categoryReaderSettings.ts';
 import { FilterMode } from '@/features/library/Library.types.ts';
 import type { CategoryIdInfo, CategoryMetadataKeys, ICategoryMetadata } from '@/features/category/Category.types.ts';
 import { convertFromGqlMeta } from '@/features/metadata/services/MetadataConverter.ts';
@@ -42,6 +47,9 @@ export const DEFAULT_CATEGORY_METADATA: ICategoryMetadata = {
     },
     hasStatus: {} as LibraryOptions['hasStatus'],
     hasSource: {},
+
+    // display options
+    readerSettings: {},
 };
 
 const convertAppMetadataToGqlMetadata = (
@@ -51,6 +59,7 @@ const convertAppMetadataToGqlMetadata = (
     hasTrackerBinding: metadata.hasTrackerBinding ? JSON.stringify(metadata.hasTrackerBinding) : undefined,
     hasStatus: metadata.hasStatus ? JSON.stringify(metadata.hasStatus) : undefined,
     hasSource: metadata.hasSource ? JSON.stringify(metadata.hasSource) : undefined,
+    readerSettings: metadata.readerSettings ? JSON.stringify(metadata.readerSettings) : undefined,
 });
 
 const getCategoryMetadataWithDefaultValueFallback = (
@@ -112,3 +121,21 @@ export const createUpdateCategoryMetadata =
     ): ((...args: OmitFirst<Parameters<typeof updateCategoryMetadata<Settings>>>) => Promise<void>) =>
     (metadataKey, value) =>
         updateCategoryMetadata(category, metadataKey, value).catch(handleError);
+
+export const saveCategoryReaderSettings = async (
+    category: CategoryIdInfo & GqlMetaHolder,
+    settings: CategoryReaderSettings,
+): Promise<void> => {
+    const cleaned = sanitizeCategoryReaderSettings(settings);
+    if (countCategoryReaderSettingOverrides(cleaned) === 0) {
+        await batchUpdateCategoryMetadata([
+            {
+                categories: [category],
+                delete: ['readerSettings'],
+            },
+        ]);
+        return;
+    }
+
+    await updateCategoryMetadata(category, 'readerSettings', cleaned);
+};
