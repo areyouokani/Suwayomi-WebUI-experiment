@@ -6,10 +6,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import gql from 'graphql-tag';
 import { useEffect, useMemo } from 'react';
 import { DEFAULT_CHAPTER_OPTIONS } from '@/features/chapter/Chapter.constants.ts';
 import { getMetadataFrom } from '@/features/metadata/services/MetadataReader.ts';
-import type { MangaIdInfo, MangaMetadata, MangaMetadataKeys } from '@/features/manga/Manga.types.ts';
+import type { MangaIdInfo, MangaMetaInfo, MangaMetadata, MangaMetadataKeys } from '@/features/manga/Manga.types.ts';
 import type {
     AllowedMetadataValueTypes,
     GqlMetaHolder,
@@ -23,10 +24,24 @@ import {
     requestBatchMangaMetadataUpdate,
 } from '@/features/metadata/services/MetadataUpdater.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { MANGA_META_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+
+const MANGA_META_LOOKUP = gql`
+    ${MANGA_META_FIELDS}
+
+    fragment MANGA_META_LOOKUP on MangaType {
+        id
+        meta {
+            ...MANGA_META_FIELDS
+        }
+    }
+`;
 
 const DEFAULT_MANGA_METADATA: MangaMetadata = {
     ...DEFAULT_CHAPTER_OPTIONS,
     notes: '',
+    isAbandoned: false,
 };
 
 const convertAppMetadataToGqlMetadata = (
@@ -95,3 +110,44 @@ export const createUpdateMangaMetadata =
     ): ((...args: OmitFirst<Parameters<typeof updateMangaMetadata<Settings>>>) => Promise<void>) =>
     (metadataKey, value) =>
         updateMangaMetadata(manga, metadataKey, value).catch(handleError);
+
+export const setMangasAbandoned = async (
+    mangas: (MangaIdInfo & GqlMetaHolder)[],
+    isAbandoned: boolean,
+): Promise<void> => {
+    if (!mangas.length) {
+        return;
+    }
+
+    if (isAbandoned) {
+        await batchUpdateMangaMetadata([
+            {
+                mangas,
+                update: [{ key: 'isAbandoned', value: true }],
+            },
+        ]);
+        return;
+    }
+
+    await batchUpdateMangaMetadata([
+        {
+            mangas,
+            delete: ['isAbandoned'],
+        },
+    ]);
+};
+
+export const getMangaMetaFromCache = (mangaId: number): MangaMetaInfo['meta'] => {
+    const cached = requestManager.graphQLClient.client.cache.readFragment<{ id: number; meta?: MangaMetaInfo['meta'] }>(
+        {
+            id: requestManager.graphQLClient.client.cache.identify({
+                __typename: 'MangaType',
+                id: mangaId,
+            }),
+            fragment: MANGA_META_LOOKUP,
+            fragmentName: 'MANGA_META_LOOKUP',
+        },
+    );
+
+    return cached?.meta;
+};

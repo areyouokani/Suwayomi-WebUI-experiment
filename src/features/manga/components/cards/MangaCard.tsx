@@ -16,6 +16,7 @@ import { MangaGridCard } from '@/features/manga/components/cards/MangaGridCard.t
 import { MangaListCard } from '@/features/manga/components/cards/MangaListCard.tsx';
 import type { MangaCardMode, MangaCardProps } from '@/features/manga/Manga.types.ts';
 import { ContinueReadingButton } from '@/features/manga/components/ContinueReadingButton.tsx';
+import { getMangaReadingStatus } from '@/features/library/utils/readingStatus.ts';
 import { MangaBadges } from '@/features/manga/components/MangaBadges.tsx';
 import { GridLayout } from '@/base/Base.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
@@ -182,6 +183,8 @@ export const MangaCard = memo((props: MangaCardProps) => {
         [gridLayout],
     );
 
+    const readingStatus = mode === 'default' ? getMangaReadingStatus(manga) : null;
+
     return (
         <PopupState variant="popover" popupId="manga-card-action-menu">
             {(popupState) => (
@@ -206,6 +209,7 @@ export const MangaCard = memo((props: MangaCardProps) => {
                                 isInLibrary={isInLibrary}
                                 unread={unreadCount}
                                 downloadCount={downloadCount}
+                                readingStatus={readingStatus}
                                 updateLibraryState={updateLibraryState}
                                 mode={mode}
                             />

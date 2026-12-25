@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import type { SeriesReadingStatus } from '@/features/library/utils/readingStatus.ts';
 import type { MangaStatus } from '@/lib/graphql/generated/graphql-base.types.ts';
 import type { GridLayout } from '@/base/Base.types.ts';
 import type { MangaDescriptionInfo, MangaIdInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
@@ -20,6 +21,7 @@ export type MetadataLibrarySettings = {
     showContinueReadingButton: boolean;
     showDownloadBadge: boolean;
     showUnreadBadge: boolean;
+    showReadingStatusBadge: boolean;
     gridLayout: GridLayout;
     /** the notification permission is granted per browser, thus, this only takes effect where it was granted */
     notifyNewChapters: boolean;
@@ -51,6 +53,7 @@ export interface LibraryOptions {
         mode: FilterMode;
     };
     hasStatus: Record<MangaStatus, NullAndUndefined<boolean>>;
+    hasReadingStatus: Record<SeriesReadingStatus, NullAndUndefined<boolean>>;
     hasSource: Record<string, NullAndUndefined<boolean>>;
 }
 

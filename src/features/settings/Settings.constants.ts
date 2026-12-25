@@ -58,6 +58,7 @@ export const SERVER_SETTINGS_METADATA_DEFAULT: MetadataServerSettings = {
     showContinueReadingButton: false,
     showDownloadBadge: false,
     showUnreadBadge: false,
+    showReadingStatusBadge: true,
     gridLayout: GridLayout.Compact,
     notifyNewChapters: false,
     notifyNewChaptersLastNotifiedAt: 0,

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { LibraryOptionsPanel } from '@/features/library/components/LibraryOptionsPanel.tsx';
+import { isReadingStatusFilterActive as isReadingStatusFilterActiveFn } from '@/features/library/utils/readingStatus.ts';
 import { getCategoryMetadata } from '@/features/category/services/CategoryMetadata.ts';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
@@ -35,6 +36,7 @@ export const LibraryToolbarMenu = ({
     const options = getCategoryMetadata(category);
 
     const isStatusFilterActive = Object.values(options.hasStatus).some((hasStatus) => hasStatus != null);
+    const isReadingStatusFilterActive = isReadingStatusFilterActiveFn(options.hasReadingStatus);
     const isTrackerFilterActive = Object.values(options.hasTrackerBinding.filters).some(
         (trackerFilterStatus) => trackerFilterStatus != null,
     );
@@ -49,7 +51,8 @@ export const LibraryToolbarMenu = ({
         options.hasDuplicateChapters != null ||
         isSourceFilterActive ||
         isTrackerFilterActive ||
-        isStatusFilterActive;
+        isStatusFilterActive ||
+        isReadingStatusFilterActive;
 
     return (
         <>
@@ -83,6 +86,7 @@ export const LibraryToolbarMenu = ({
                 onClose={() => setOpen(false)}
                 active={active}
                 isStatusFilterActive={isStatusFilterActive}
+                isReadingStatusFilterActive={isReadingStatusFilterActive}
                 isTrackerFilterActive={isTrackerFilterActive}
                 isSourceFilterActive={isSourceFilterActive}
             />

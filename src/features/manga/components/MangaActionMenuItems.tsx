@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import BlockIcon from '@mui/icons-material/Block';
 import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank';
 import Delete from '@mui/icons-material/Delete';
 import Download from '@mui/icons-material/Download';
@@ -13,6 +14,7 @@ import RemoveDone from '@mui/icons-material/RemoveDone';
 import Done from '@mui/icons-material/Done';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Label from '@mui/icons-material/Label';
+import RestoreIcon from '@mui/icons-material/Restore';
 import { useMemo, useState } from 'react';
 import SyncAltIcon from '@mui/icons-material/SyncAlt';
 import SyncIcon from '@mui/icons-material/Sync';
@@ -28,6 +30,10 @@ import {
     createShouldShowMenuItem,
 } from '@/base/components/menu/Menu.utils.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
+import { isMangaAbandoned } from '@/features/library/utils/readingStatus.ts';
+import { setMangasAbandoned } from '@/features/manga/services/MangaMetadata.ts';
 import { TrackManga } from '@/features/tracker/components/TrackManga.tsx';
 import { ChaptersDownloadActionMenuItems } from '@/features/chapter/components/actions/ChaptersDownloadActionMenuItems.tsx';
 import { NestedMenuItem } from '@/base/components/menu/NestedMenuItem.tsx';
@@ -37,6 +43,7 @@ import type {
     MangaDownloadInfo,
     MangaIdInfo,
     MangaInLibraryInfo,
+    MangaMetaInfo,
     MangaSourceIdInfo,
     MangaTitleInfo,
     MangaUnreadInfo,
@@ -53,12 +60,13 @@ export type SingleModeProps = {
         MangaSourceIdInfo &
         MangaDownloadInfo &
         MangaUnreadInfo &
+        MangaMetaInfo &
         Pick<MangaInLibraryInfo, 'inLibrary'>;
     handleSelection?: SelectableCollectionReturnType<MangaIdInfo['id']>['handleSelection'];
 };
 
 type SelectModeProps = {
-    selectedMangas: MangaChapterStatFieldsFragment[];
+    selectedMangas: (MangaChapterStatFieldsFragment & MangaMetaInfo)[];
 };
 
 type Props =
@@ -100,21 +108,37 @@ export const MangaActionMenuItems = ({
         onClose();
     };
 
-    const { downloadableMangas, downloadedMangas, unreadMangas, readMangas } = useMemo(
-        () => ({
-            downloadableMangas: [
-                ...Mangas.getNotDownloaded(selectedMangas),
-                ...Mangas.getPartiallyDownloaded(selectedMangas),
-            ],
-            downloadedMangas: [
-                ...Mangas.getPartiallyDownloaded(selectedMangas),
-                ...Mangas.getFullyDownloaded(selectedMangas),
-            ],
-            unreadMangas: [...Mangas.getUnread(selectedMangas), ...Mangas.getPartiallyRead(selectedMangas)],
-            readMangas: [...Mangas.getPartiallyRead(selectedMangas), ...Mangas.getFullyRead(selectedMangas)],
-        }),
-        [selectedMangas],
-    );
+    const { downloadableMangas, downloadedMangas, unreadMangas, readMangas, abandonedMangas, nonAbandonedMangas } =
+        useMemo(
+            () => ({
+                downloadableMangas: [
+                    ...Mangas.getNotDownloaded(selectedMangas),
+                    ...Mangas.getPartiallyDownloaded(selectedMangas),
+                ],
+                downloadedMangas: [
+                    ...Mangas.getPartiallyDownloaded(selectedMangas),
+                    ...Mangas.getFullyDownloaded(selectedMangas),
+                ],
+                unreadMangas: [...Mangas.getUnread(selectedMangas), ...Mangas.getPartiallyRead(selectedMangas)],
+                readMangas: [...Mangas.getPartiallyRead(selectedMangas), ...Mangas.getFullyRead(selectedMangas)],
+                abandonedMangas: selectedMangas.filter((item) => isMangaAbandoned(item.meta)),
+                nonAbandonedMangas: selectedMangas.filter((item) => !isMangaAbandoned(item.meta)),
+            }),
+            [selectedMangas],
+        );
+
+    const isSingleAbandoned = isSingleMode && isMangaAbandoned(manga.meta);
+
+    const handleSetAbandoned = (targets: (MangaIdInfo & MangaMetaInfo)[], nextAbandoned: boolean) => {
+        void setMangasAbandoned(targets, nextAbandoned)
+            .then(() => {
+                Notifications.success(nextAbandoned ? t`Marked as abandoned` : t`Removed abandoned status`);
+            })
+            .catch((error) => {
+                Notifications.error(t`Failed to update reading status`, getErrorMessage(error));
+            });
+        onClose();
+    };
 
     return (
         <>
@@ -186,6 +210,29 @@ export const MangaActionMenuItems = ({
                 Icon={Label}
                 title={getMenuItemTitle('change_categories', selectedMangas.length)}
             />
+            {isSingleMode && manga.inLibrary && (
+                <MenuItem
+                    Icon={isSingleAbandoned ? RestoreIcon : BlockIcon}
+                    onClick={() => handleSetAbandoned([manga], !isSingleAbandoned)}
+                    title={isSingleAbandoned ? t`Remove abandoned status` : t`Mark as abandoned`}
+                />
+            )}
+            {!isSingleMode && (
+                <>
+                    <MenuItem
+                        Icon={BlockIcon}
+                        disabled={isMenuItemDisabled(!nonAbandonedMangas.length)}
+                        onClick={() => handleSetAbandoned(nonAbandonedMangas, true)}
+                        title={t`Mark selected as abandoned`}
+                    />
+                    <MenuItem
+                        Icon={RestoreIcon}
+                        disabled={isMenuItemDisabled(!abandonedMangas.length)}
+                        onClick={() => handleSetAbandoned(abandonedMangas, false)}
+                        title={t`Remove abandoned status`}
+                    />
+                </>
+            )}
             <MenuItem
                 onClick={() => performAction('remove_from_library', selectedMangas)}
                 Icon={FavoriteBorderIcon}

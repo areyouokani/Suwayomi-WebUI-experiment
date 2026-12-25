@@ -174,6 +174,9 @@ export const APP_METADATA: Record<
     showUnreadBadge: {
         convert: convertToBoolean,
     },
+    showReadingStatusBadge: {
+        convert: convertToBoolean,
+    },
     gridLayout: {
         convert: convertToNumber, // GridLayout (enum)
     },
@@ -209,6 +212,9 @@ export const APP_METADATA: Record<
     },
     hasStatus: {
         convert: convertToObject<LibraryOptions['hasStatus']>,
+    },
+    hasReadingStatus: {
+        convert: convertToObject<LibraryOptions['hasReadingStatus']>,
     },
     hasSource: {
         convert: convertToObject<LibraryOptions['hasSource']>,
@@ -416,6 +422,9 @@ export const APP_METADATA: Record<
     notes: {
         convert: convertToString,
     },
+    isAbandoned: {
+        convert: convertToBoolean,
+    },
     locale: {
         convert: convertToString,
         toConstrainedValue: (value: string) => {
@@ -464,6 +473,7 @@ export const GLOBAL_METADATA_KEYS: AppMetadataKeys[] = [
     'hasDuplicateChapters',
     'hasTrackerBinding',
     'hasStatus',
+    'hasReadingStatus',
     'hasSource',
     // sort
     'sortBy',
@@ -471,6 +481,7 @@ export const GLOBAL_METADATA_KEYS: AppMetadataKeys[] = [
     // display
     'showDownloadBadge',
     'showUnreadBadge',
+    'showReadingStatusBadge',
     'showTabSize',
     'showContinueReadingButton',
 
@@ -532,6 +543,7 @@ export const GLOBAL_METADATA_KEYS: AppMetadataKeys[] = [
     'showChapterNumber',
     'excludedScanlators',
     'notes',
+    'isAbandoned',
 ];
 
 /**

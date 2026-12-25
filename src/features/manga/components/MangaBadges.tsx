@@ -8,8 +8,11 @@
 
 import { styled } from '@mui/material/styles';
 import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useLingui } from '@lingui/react/macro';
+import { ReadingStatusBadge } from '@/features/library/components/ReadingStatusBadge.tsx';
+import type { SeriesReadingStatus } from '@/features/library/utils/readingStatus.ts';
 import type { MangaCardMode } from '@/features/manga/Manga.types.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
@@ -33,6 +36,7 @@ export const MangaBadges = ({
     isInLibrary,
     unread,
     downloadCount,
+    readingStatus,
     mode,
 }: {
     inLibraryIndicator?: boolean;
@@ -40,6 +44,7 @@ export const MangaBadges = ({
     isInLibrary: boolean;
     unread?: number;
     downloadCount?: number;
+    readingStatus?: SeriesReadingStatus | null;
     mode: MangaCardMode;
 }) => {
     const { t } = useLingui();
@@ -47,52 +52,57 @@ export const MangaBadges = ({
     const isTouchDevice = MediaQuery.useIsTouchDevice();
 
     const {
-        settings: { showUnreadBadge, showDownloadBadge },
+        settings: { showUnreadBadge, showDownloadBadge, showReadingStatusBadge },
     } = useMetadataServerSettings();
 
     return (
-        <BadgeContainer>
-            {!isTouchDevice && inLibraryIndicator && mode === 'source' && (
-                <Button
-                    className="source-manga-library-state-button"
-                    component="div"
-                    variant="contained"
-                    size="small"
-                    {...MUIUtil.preventRippleProp()}
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        updateLibraryState();
-                    }}
-                    sx={{
-                        display: 'none',
-                    }}
-                    color={isInLibrary ? 'error' : 'primary'}
-                >
-                    {isInLibrary ? t`Remove from the library` : t`Add To Library`}
-                </Button>
+        <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
+            <BadgeContainer>
+                {!isTouchDevice && inLibraryIndicator && mode === 'source' && (
+                    <Button
+                        className="source-manga-library-state-button"
+                        component="div"
+                        variant="contained"
+                        size="small"
+                        {...MUIUtil.preventRippleProp()}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            updateLibraryState();
+                        }}
+                        sx={{
+                            display: 'none',
+                        }}
+                        color={isInLibrary ? 'error' : 'primary'}
+                    >
+                        {isInLibrary ? t`Remove from the library` : t`Add To Library`}
+                    </Button>
+                )}
+                {inLibraryIndicator && isInLibrary && (
+                    <Typography
+                        className="source-manga-library-state-indicator"
+                        sx={{ backgroundColor: 'primary.dark', color: 'primary.contrastText', p: 0.3 }}
+                    >
+                        {t`In Library`}
+                    </Typography>
+                )}
+                {((showUnreadBadge && mode === 'default') || mode === 'duplicate') && (unread ?? 0) > 0 && (
+                    <Badge sx={{ backgroundColor: 'primary.main', color: 'primary.contrastText' }}>{unread}</Badge>
+                )}
+                {((showDownloadBadge && mode === 'default') || mode === 'duplicate') && (downloadCount ?? 0) > 0 && (
+                    <Badge
+                        sx={{
+                            backgroundColor: 'secondary.main',
+                            color: 'secondary.contrastText',
+                        }}
+                    >
+                        {downloadCount}
+                    </Badge>
+                )}
+            </BadgeContainer>
+            {showReadingStatusBadge && mode === 'default' && readingStatus != null && (
+                <ReadingStatusBadge status={readingStatus} />
             )}
-            {inLibraryIndicator && isInLibrary && (
-                <Typography
-                    className="source-manga-library-state-indicator"
-                    sx={{ backgroundColor: 'primary.dark', color: 'primary.contrastText', p: 0.3 }}
-                >
-                    {t`In Library`}
-                </Typography>
-            )}
-            {((showUnreadBadge && mode === 'default') || mode === 'duplicate') && (unread ?? 0) > 0 && (
-                <Badge sx={{ backgroundColor: 'primary.main', color: 'primary.contrastText' }}>{unread}</Badge>
-            )}
-            {((showDownloadBadge && mode === 'default') || mode === 'duplicate') && (downloadCount ?? 0) > 0 && (
-                <Badge
-                    sx={{
-                        backgroundColor: 'secondary.main',
-                        color: 'secondary.contrastText',
-                    }}
-                >
-                    {downloadCount}
-                </Badge>
-            )}
-        </BadgeContainer>
+        </Stack>
     );
 };

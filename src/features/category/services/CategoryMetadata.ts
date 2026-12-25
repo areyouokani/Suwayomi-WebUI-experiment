@@ -41,6 +41,7 @@ export const DEFAULT_CATEGORY_METADATA: ICategoryMetadata = {
         mode: FilterMode.OR,
     },
     hasStatus: {} as LibraryOptions['hasStatus'],
+    hasReadingStatus: {} as LibraryOptions['hasReadingStatus'],
     hasSource: {},
 };
 
@@ -50,6 +51,7 @@ const convertAppMetadataToGqlMetadata = (
     ...metadata,
     hasTrackerBinding: metadata.hasTrackerBinding ? JSON.stringify(metadata.hasTrackerBinding) : undefined,
     hasStatus: metadata.hasStatus ? JSON.stringify(metadata.hasStatus) : undefined,
+    hasReadingStatus: metadata.hasReadingStatus ? JSON.stringify(metadata.hasReadingStatus) : undefined,
     hasSource: metadata.hasSource ? JSON.stringify(metadata.hasSource) : undefined,
 });
 

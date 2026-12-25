@@ -12,6 +12,11 @@ import { useMetadataServerSettings } from '@/features/settings/services/ServerSe
 import type { ChapterType, MangaType, TrackRecordType } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { enhancedCleanup } from '@/base/utils/Strings.ts';
 import { createFuzzySearch, fuzzySearch } from '@/base/utils/FuzzySearch.ts';
+import {
+    getMangaReadingStatus,
+    isReadingStatusFilterActive,
+    matchesReadingStatusFilter,
+} from '@/features/library/utils/readingStatus.ts';
 import { useGetCategoryMetadata } from '@/features/category/services/CategoryMetadata.ts';
 import type { LibraryOptions, LibrarySortMode } from '@/features/library/Library.types.ts';
 import { FilterMode } from '@/features/library/Library.types.ts';
@@ -25,6 +30,7 @@ import type {
     MangaGenreInfo,
     MangaIdInfo,
     MangaInLibraryInfo,
+    MangaMetaInfo,
     MangaSourceIdInfo,
     MangaSourceNameInfo,
     MangaStatusInfo,
@@ -154,6 +160,7 @@ type TMangaFilterOptions = Pick<
     | 'hasDuplicateChapters'
     | 'hasTrackerBinding'
     | 'hasStatus'
+    | 'hasReadingStatus'
     | 'hasSource'
 >;
 type TMangaFilter = Pick<MangaType, 'bookmarkCount' | 'hasDuplicateChapters'> &
@@ -162,7 +169,8 @@ type TMangaFilter = Pick<MangaType, 'bookmarkCount' | 'hasDuplicateChapters'> &
     MangaSourceIdInfo &
     MangaChapterCountInfo &
     MangaDownloadInfo &
-    MangaUnreadInfo;
+    MangaUnreadInfo &
+    MangaMetaInfo;
 const filterManga = (
     manga: TMangaFilter,
     {
@@ -173,6 +181,7 @@ const filterManga = (
         hasDuplicateChapters,
         hasTrackerBinding,
         hasStatus,
+        hasReadingStatus,
         hasSource,
     }: TMangaFilterOptions,
 ): boolean =>
@@ -183,6 +192,7 @@ const filterManga = (
     triStateFilterBoolean(hasDuplicateChapters, manga.hasDuplicateChapters) &&
     trackerFilter(hasTrackerBinding, manga) &&
     statusFilter(hasStatus, manga) &&
+    matchesReadingStatusFilter(hasReadingStatus, getMangaReadingStatus(manga)) &&
     sourceFilter(hasSource, manga);
 
 const FUZZY_SEARCH_WEIGHTS = [
@@ -341,6 +351,7 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
         hasTrackerBinding,
         hasDuplicateChapters,
         hasStatus,
+        hasReadingStatus,
     } = options;
     const { settings } = useMetadataServerSettings();
     const { sources } = Sources.useGetMigratableSources();
@@ -372,6 +383,7 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
             hasTrackerBinding,
             hasDuplicateChapters,
             hasStatus,
+            hasReadingStatus,
             hasSource,
             settings.ignoreFilters,
         ],
@@ -398,6 +410,7 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
 
     const isATrackFilterActive = Object.values(hasTrackerBinding).some((trackFilterState) => trackFilterState != null);
     const isASourceFilterActive = Object.values(hasSource).some((sourceFilterState) => sourceFilterState != null);
+    const isAReadingStatusFilterActive = isReadingStatusFilterActive(hasReadingStatus);
     const showFilteredOutMessage =
         (hasUnreadChapters != null ||
             hasReadChapters != null ||
@@ -405,7 +418,8 @@ export const useGetVisibleLibraryMangas = <Manga extends MangaIdInfo & TMangasFi
             hasBookmarkedChapters != null ||
             !!query ||
             isATrackFilterActive ||
-            isASourceFilterActive) &&
+            isASourceFilterActive ||
+            isAReadingStatusFilterActive) &&
         visibleMangas.length === 0 &&
         mangas.length > 0;
 

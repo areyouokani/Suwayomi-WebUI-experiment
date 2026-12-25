@@ -43,6 +43,7 @@ import type {
 } from '@/lib/graphql/generated/graphql.ts';
 import { GET_CATEGORIES_LIBRARY } from '@/lib/graphql/category/CategoryQuery.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
+import { getMangaMetaFromCache } from '@/features/manga/services/MangaMetadata.ts';
 import { MANGA_CHAPTER_STAT_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
 import { GET_MANGAS_COUNT } from '@/lib/graphql/manga/MangaQuery.ts';
@@ -152,13 +153,20 @@ export function Library() {
     const selectedMangas = useMemo(
         () =>
             selectedItemIds
-                .map((id) =>
-                    Mangas.getFromCache<MangaChapterStatFieldsFragment>(
+                .map((id) => {
+                    const stats = Mangas.getFromCache<MangaChapterStatFieldsFragment>(
                         id,
                         MANGA_CHAPTER_STAT_FIELDS,
                         'MANGA_CHAPTER_STAT_FIELDS',
-                    ),
-                )
+                    );
+                    if (!stats) {
+                        return null;
+                    }
+                    return {
+                        ...stats,
+                        meta: getMangaMetaFromCache(id),
+                    };
+                })
                 .filter((manga) => !!manga),
         [selectedItemIds.length, mangas],
     );

@@ -16,10 +16,14 @@ import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import IconButton from '@mui/material/IconButton';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import Button from '@mui/material/Button';
 import ButtonGroup from '@mui/material/ButtonGroup';
 import { useLingui } from '@lingui/react/macro';
 import { t as translate } from '@lingui/core/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
+import { ReadingStatusBadge } from '@/features/library/components/ReadingStatusBadge.tsx';
+import { getMangaReadingStatus, isMangaAbandoned } from '@/features/library/utils/readingStatus.ts';
+import { setMangasAbandoned } from '@/features/manga/services/MangaMetadata.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { SpinnerImage } from '@/base/components/SpinnerImage.tsx';
 import { FlexWrapButton } from '@/base/components/buttons/FlexWrapButton.tsx';
@@ -43,6 +47,7 @@ import type {
     MangaThumbnailInfo,
     MangaTitleInfo,
     MangaTrackRecordInfo,
+    MangaUnreadInfo,
 } from '@/features/manga/Manga.types.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { CustomIconButton } from '@/base/components/buttons/CustomIconButton.tsx';
@@ -55,7 +60,7 @@ import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { IconBrowser } from '@/assets/icons/IconBrowser.tsx';
 import { IconWebView } from '@/assets/icons/IconWebView.tsx';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
-import { copyToClipboard } from '@/lib/HelperFunctions.ts';
+import { copyToClipboard, getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { ClipBoardGuard } from '@/base/components/guard/ClipBoardGuard.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
 
@@ -224,6 +229,7 @@ export const MangaDetails = ({
         MangaThumbnailInfo &
         MangaSourceIdInfo &
         MangaTrackRecordInfo &
+        Partial<MangaUnreadInfo> &
         MangaMetaInfo & {
             source?: Pick<SourceType, 'id' | 'displayName'> | null;
         };
@@ -242,6 +248,18 @@ export const MangaDetails = ({
     }, [manga.source, t]);
 
     const { updateLibraryState } = useManageMangaLibraryState(manga);
+    const isAbandoned = isMangaAbandoned(manga.meta);
+    const readingStatus = getMangaReadingStatus(manga);
+
+    const handleToggleAbandoned = () => {
+        void setMangasAbandoned([manga], !isAbandoned)
+            .then(() => {
+                Notifications.success(isAbandoned ? t`Removed abandoned status` : t`Marked as abandoned`);
+            })
+            .catch((error) => {
+                Notifications.error(t`Failed to update reading status`, getErrorMessage(error));
+            });
+    };
 
     return (
         <DetailsWrapper>
@@ -276,6 +294,27 @@ export const MangaDetails = ({
                             />
                         )}
                         <Metadata title={t`Status`} value={t(MANGA_STATUS_TO_TRANSLATION[manga.status])} />
+                        {manga.inLibrary && readingStatus && (
+                            <Metadata
+                                title={t`Reading status`}
+                                stackProps={{ sx: { alignItems: 'center' } }}
+                                valueProps={{ component: 'div' }}
+                                value={
+                                    <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                        <ReadingStatusBadge status={readingStatus} />
+                                        <Button
+                                            size="small"
+                                            variant="text"
+                                            color={isAbandoned ? 'inherit' : 'error'}
+                                            onClick={handleToggleAbandoned}
+                                            sx={{ py: 0, minHeight: 0, textTransform: 'none' }}
+                                        >
+                                            {isAbandoned ? t`Unmark abandoned` : t`Mark as abandoned`}
+                                        </Button>
+                                    </Stack>
+                                }
+                            />
+                        )}
                         <Metadata title={t`Source`} value={getSourceName(manga.source)} />
                     </MetadataContainer>
                 </ThumbnailMetadataWrapper>

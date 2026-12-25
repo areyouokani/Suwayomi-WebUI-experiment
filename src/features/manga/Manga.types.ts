@@ -37,7 +37,9 @@ export type MangaCardMode = 'default' | 'source' | 'migrate.select.bulk' | 'migr
 
 type MangaCardBaseProps = Pick<MangaTypeGql, 'id' | 'title' | 'sourceId' | 'inLibrary'> &
     Omit<SingleModeProps['manga'], 'downloadCount' | 'unreadCount' | 'chapters'> &
-    Partial<Pick<MangaTypeGql, 'downloadCount' | 'unreadCount'>> & {
+    Partial<Pick<MangaTypeGql, 'downloadCount' | 'unreadCount'>> &
+    Partial<MangaChapterCountInfo> &
+    MangaMetaInfo & {
         firstUnreadChapter?:
             | (ChapterIdInfo &
                   ChapterSourceOrderInfo &
@@ -94,6 +96,7 @@ export type SpecificMangaCardProps = Omit<MangaCardProps, 'manga'> &
 
 export type MangaMetadata = ChapterListOptions & {
     notes: string;
+    isAbandoned: boolean;
 };
 
 export type MangaMetadataKeys = keyof MangaMetadata;

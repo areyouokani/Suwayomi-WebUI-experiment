@@ -29,6 +29,8 @@ import {
     useGetCategoryMetadata,
 } from '@/features/category/services/CategoryMetadata.ts';
 import { FilterMode, type LibrarySortMode } from '@/features/library/Library.types.ts';
+import { READING_STATUS_TO_TRANSLATION } from '@/features/library/components/ReadingStatusBadge.tsx';
+import { SERIES_READING_STATUSES } from '@/features/library/utils/readingStatus.ts';
 import type { CategoryMetadataInfo, ICategoryMetadata } from '@/features/category/Category.types.ts';
 import { MANGA_STATUS_TO_TRANSLATION } from '@/features/manga/Manga.constants.ts';
 import { GridLayout, type ValueToDisplayData } from '@/base/Base.types';
@@ -154,6 +156,7 @@ export const LibraryOptionsPanel = ({
     onClose,
     active,
     isStatusFilterActive,
+    isReadingStatusFilterActive,
     isTrackerFilterActive,
     isSourceFilterActive,
 }: {
@@ -162,6 +165,7 @@ export const LibraryOptionsPanel = ({
     onClose: () => void;
     active: boolean;
     isStatusFilterActive: boolean;
+    isReadingStatusFilterActive: boolean;
     isTrackerFilterActive: boolean;
     isSourceFilterActive: boolean;
 }) => {
@@ -178,7 +182,14 @@ export const LibraryOptionsPanel = ({
     );
 
     const {
-        settings: { showTabSize, showContinueReadingButton, showDownloadBadge, showUnreadBadge, gridLayout },
+        settings: {
+            showTabSize,
+            showContinueReadingButton,
+            showDownloadBadge,
+            showUnreadBadge,
+            showReadingStatusBadge,
+            gridLayout,
+        },
     } = useMetadataServerSettings();
     const setSettingValue = createUpdateMetadataServerSettings((e) =>
         Notifications.error(t`Could not save the default search settings to the server`, getErrorMessage(e)),
@@ -192,6 +203,7 @@ export const LibraryOptionsPanel = ({
             'hasBookmarkedChapters',
             'hasDuplicateChapters',
             'hasStatus',
+            'hasReadingStatus',
             'hasTrackerBinding',
             'hasSource',
         ],
@@ -245,6 +257,24 @@ export const LibraryOptionsPanel = ({
                                 label={t`Duplicate chapters`}
                                 checked={categoryLibraryOptions.hasDuplicateChapters}
                                 onChange={(c) => updateCategoryLibraryOptions('hasDuplicateChapters', c)}
+                            />
+                            <CollapsableFilter
+                                title={t`Reading status`}
+                                items={SERIES_READING_STATUSES.map((status) => (
+                                    <ThreeStateCheckboxInput
+                                        key={status}
+                                        label={t(READING_STATUS_TO_TRANSLATION[status])}
+                                        checked={categoryLibraryOptions.hasReadingStatus[status]}
+                                        onChange={(checked) =>
+                                            updateCategoryLibraryOptions('hasReadingStatus', {
+                                                ...categoryLibraryOptions.hasReadingStatus,
+                                                [status]: checked,
+                                            })
+                                        }
+                                    />
+                                ))}
+                                isActive={isReadingStatusFilterActive}
+                                reset={() => resetFilters(['hasReadingStatus'])}
                             />
                             <CollapsableFilter
                                 title={t`Status`}
@@ -367,6 +397,13 @@ export const LibraryOptionsPanel = ({
                                 label={t`Download badges`}
                                 checked={showDownloadBadge}
                                 onChange={() => updateMetadataServerSettings('showDownloadBadge', !showDownloadBadge)}
+                            />
+                            <CheckboxInput
+                                label={t`Reading status badges`}
+                                checked={showReadingStatusBadge}
+                                onChange={() =>
+                                    updateMetadataServerSettings('showReadingStatusBadge', !showReadingStatusBadge)
+                                }
                             />
                             <FormLabel sx={{ mt: 2 }}>{t`Tabs`}</FormLabel>
                             <CheckboxInput

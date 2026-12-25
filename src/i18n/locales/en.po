@@ -375,6 +375,10 @@ msgstr "A preview focused web frontend built with svelte"
 msgid "A—Z"
 msgstr "A—Z"
 
+#: src/features/library/components/ReadingStatusBadge.tsx
+msgid "Abandoned"
+msgstr "Abandoned"
+
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 #: src/features/migration/screens/MigrationExecute.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
@@ -1875,6 +1879,11 @@ msgstr "Failed to disconnect from KOReader Sync server."
 msgid "Failed to save changes"
 msgstr "Failed to save changes"
 
+#: src/features/manga/components/details/MangaDetails.tsx
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Failed to update reading status"
+msgstr "Failed to update reading status"
+
 #: src/features/settings/Settings.constants.ts
 msgid "Features and changes in this version might not be completely ready yet and can cause bugs.\n"
 "Make sure that you have automatic backups enabled to prevent loss of your library!\n"
@@ -1925,6 +1934,7 @@ msgid "Finish date"
 msgstr "Finish date"
 
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/library/components/ReadingStatusBadge.tsx
 #: src/features/tracker/Tracker.constants.ts
 msgid "Finished"
 msgstr "Finished"
@@ -2183,6 +2193,10 @@ msgstr "In case no MIME-Type is defined, the \"default\" one will be used for th
 #: src/features/migration/components/migration-entry/MigrationEntryThumbnail.tsx
 msgid "In Library"
 msgstr "In Library"
+
+#: src/features/library/components/ReadingStatusBadge.tsx
+msgid "In Progress"
+msgstr "In Progress"
 
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Include"
@@ -2582,6 +2596,11 @@ msgstr "Manual search"
 msgid "Mark all as read"
 msgstr "Mark all as read"
 
+#: src/features/manga/components/details/MangaDetails.tsx
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Mark as abandoned"
+msgstr "Mark as abandoned"
+
 #: src/features/chapter/Chapter.constants.ts
 msgid "Mark as read"
 msgstr "Mark as read"
@@ -2598,6 +2617,10 @@ msgstr "Mark chapters as read on download"
 msgid "Mark previous as read"
 msgstr "Mark previous as read"
 
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Mark selected as abandoned"
+msgstr "Mark selected as abandoned"
+
 #: src/features/chapter/Chapter.constants.ts
 msgid "Mark selected as read"
 msgstr "Mark selected as read"
@@ -2605,6 +2628,11 @@ msgstr "Mark selected as read"
 #: src/features/chapter/Chapter.constants.ts
 msgid "Mark selected as unread"
 msgstr "Mark selected as unread"
+
+#: src/features/manga/components/details/MangaDetails.tsx
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Marked as abandoned"
+msgstr "Marked as abandoned"
 
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "Match based on chapter number"
@@ -3180,6 +3208,15 @@ msgstr "Reading direction"
 msgid "Reading mode"
 msgstr "Reading mode"
 
+#: src/features/library/components/LibraryOptionsPanel.tsx
+#: src/features/manga/components/details/MangaDetails.tsx
+msgid "Reading status"
+msgstr "Reading status"
+
+#: src/features/library/components/LibraryOptionsPanel.tsx
+msgid "Reading status badges"
+msgstr "Reading status badges"
+
 #: src/base/components/AppbarSearch.tsx
 msgid "Recent searches"
 msgstr "Recent searches"
@@ -3232,6 +3269,10 @@ msgstr "Remove"
 msgid "Remove {0} tracking?"
 msgstr "Remove {0} tracking?"
 
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Remove abandoned status"
+msgstr "Remove abandoned status"
+
 #: src/features/chapter/Chapter.constants.ts
 msgid "Remove bookmark"
 msgstr "Remove bookmark"
@@ -3257,6 +3298,11 @@ msgstr "Remove non library manga from categories"
 #: src/features/manga/Manga.constants.ts
 msgid "Remove selected from the library"
 msgstr "Remove selected from the library"
+
+#: src/features/manga/components/details/MangaDetails.tsx
+#: src/features/manga/components/MangaActionMenuItems.tsx
+msgid "Removed abandoned status"
+msgstr "Removed abandoned status"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Removed non library manga from categories"
@@ -4228,6 +4274,10 @@ msgstr "Unknown"
 msgid "Unknown source"
 msgstr "Unknown source"
 
+#: src/features/manga/components/details/MangaDetails.tsx
+msgid "Unmark abandoned"
+msgstr "Unmark abandoned"
+
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Unpin source"
 msgstr "Unpin source"
@@ -4235,6 +4285,7 @@ msgstr "Unpin source"
 #: src/features/chapter/components/actions/ChaptersDownloadActionMenuItems.tsx
 #: src/features/chapter/components/ChapterOptions.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
+#: src/features/library/components/ReadingStatusBadge.tsx
 msgid "Unread"
 msgstr "Unread"
 
