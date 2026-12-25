@@ -1778,6 +1778,11 @@ msgstr "Every 6 hours"
 msgid "Every hour"
 msgstr "Every hour"
 
+#. placeholder {0}: mangas.length
+#: src/features/library/components/LibraryMangaGrid.tsx
+msgid "Exact matches ({0})"
+msgstr "Exact matches ({0})"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)"
 msgstr "Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)"
@@ -2798,6 +2803,11 @@ msgstr "No chapters matching filter"
 msgid "No downloads"
 msgstr "No downloads"
 
+#. placeholder {0}: fuzzyMangas.length
+#: src/features/library/components/LibraryMangaGrid.tsx
+msgid "No exact matches — Similar matches ({0})"
+msgstr "No exact matches — Similar matches ({0})"
+
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/manga/components/MangaGrid.tsx
 #: src/features/source/browse/screens/SourceMangas.tsx
@@ -3660,6 +3670,11 @@ msgstr "Shows a dialog in case the version got updated. This dialog will be show
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Shows a dialog in case the version of the server has changed"
 msgstr "Shows a dialog in case the version of the server has changed"
+
+#. placeholder {0}: fuzzyMangas.length
+#: src/features/library/components/LibraryMangaGrid.tsx
+msgid "Similar matches ({0})"
+msgstr "Similar matches ({0})"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Simple Login"

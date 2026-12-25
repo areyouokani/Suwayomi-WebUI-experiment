@@ -106,10 +106,22 @@ export function Library() {
     const categoryMangas = categoryMangaResponse?.mangas.nodes ?? STABLE_EMPTY_ARRAY;
     const {
         visibleMangas: mangas,
+        fuzzyOnlyMangaIds,
         searchSuggestions,
         showFilteredOutMessage,
         filterKey,
     } = useGetVisibleLibraryMangas(categoryMangas, activeTab);
+    const exactMangas = useMemo(
+        () => (fuzzyOnlyMangaIds.size === 0 ? mangas : mangas.filter((manga) => !fuzzyOnlyMangaIds.has(manga.id))),
+        [fuzzyOnlyMangaIds, mangas],
+    );
+    const fuzzyMangas = useMemo(
+        () =>
+            fuzzyOnlyMangaIds.size === 0
+                ? STABLE_EMPTY_ARRAY
+                : mangas.filter((manga) => fuzzyOnlyMangaIds.has(manga.id)),
+        [fuzzyOnlyMangaIds, mangas],
+    );
 
     const getTabCount = (tab: (typeof tabs)[number]) => {
         if (mangaLoading || tab !== activeTab || mangas.length === tab.mangas.totalCount) {
@@ -285,7 +297,9 @@ export function Library() {
                 <LibraryMangaGrid
                     // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
                     key={filterKey}
-                    mangas={mangas}
+                    mangas={exactMangas}
+                    fuzzyMangas={fuzzyMangas}
+                    searchQuery={query}
                     message={mangaError ? t`Could not load manga` : t`Your library is empty`}
                     messageExtra={mangaError?.message}
                     isLoading={mangaLoading}
@@ -326,7 +340,9 @@ export function Library() {
                         <LibraryMangaGrid
                             // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
                             key={filterKey}
-                            mangas={mangas}
+                            mangas={exactMangas}
+                            fuzzyMangas={fuzzyMangas}
+                            searchQuery={query}
                             message={mangaError ? t`Could not load manga` : t`The category is empty`}
                             messageExtra={mangaError?.message}
                             isLoading={mangaLoading}

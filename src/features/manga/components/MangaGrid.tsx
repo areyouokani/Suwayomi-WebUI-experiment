@@ -152,14 +152,16 @@ const VerticalGrid = ({
     mode,
     ref,
     onMigrateSelect,
+    persistKey = MANGA_GRID_SNAPSHOT_KEY,
 }: DefaultGridProps & {
     hasNextPage: boolean;
     loadMore: () => void;
+    persistKey?: string;
 }) => (
     <>
         <Box ref={ref}>
             <VirtuosoGridPersisted
-                persistKey={MANGA_GRID_SNAPSHOT_KEY}
+                persistKey={persistKey}
                 useWindowScroll
                 increaseViewportBy={window.innerHeight * 0.5}
                 totalCount={mangas.length}
@@ -205,6 +207,7 @@ export interface IMangaGridProps
     horizontal?: boolean | undefined;
     noFaces?: boolean | undefined;
     gridWrapperProps?: Omit<BoxProps, 'ref'>;
+    persistKey?: string;
 }
 
 export const MangaGrid: React.FC<IMangaGridProps> = ({
@@ -225,6 +228,7 @@ export const MangaGrid: React.FC<IMangaGridProps> = ({
     retry,
     gridWrapperProps,
     onMigrateSelect,
+    persistKey,
 }) => {
     const { t } = useLingui();
 
@@ -372,6 +376,7 @@ export const MangaGrid: React.FC<IMangaGridProps> = ({
                     handleSelection={handleSelection}
                     mode={mode}
                     onMigrateSelect={onMigrateSelect}
+                    persistKey={persistKey}
                 />
             )}
         </Box>
