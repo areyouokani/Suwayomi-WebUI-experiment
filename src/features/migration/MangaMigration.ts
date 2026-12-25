@@ -21,6 +21,7 @@ import type {
     MigrationChapter,
 } from '@/features/migration/Migration.types.ts';
 import { getMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
+import { migrateReadingListsForManga } from '@/features/readingLists/services/readingListMigration.ts';
 import { t } from '@lingui/core/macro';
 import { Notifications } from '@/base/notification/Notifications.ts';
 
@@ -95,6 +96,10 @@ export class MangaMigration {
                     ),
             ],
         );
+
+        if (mode === 'migrate') {
+            await migrateReadingListsForManga(mangaToMigrate.id, mangaToMigrateTo.id);
+        }
     }
 
     static async migrateByIdWithQuery(

@@ -42,6 +42,11 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 const { Browse } = loadable(() => import('@/features/browse/screens/Browse.tsx'), lazyLoadFallback);
 const { DownloadQueue } = loadable(() => import('@/features/downloads/screens/DownloadQueue.tsx'), lazyLoadFallback);
 const { Library } = loadable(() => import('@/features/library/screens/Library.tsx'), lazyLoadFallback);
+const { ReadingLists } = loadable(() => import('@/features/readingLists/screens/ReadingLists.tsx'), lazyLoadFallback);
+const { ReadingListDetail } = loadable(
+    () => import('@/features/readingLists/screens/ReadingListDetail.tsx'),
+    lazyLoadFallback,
+);
 const { Manga } = loadable(() => import('@/features/manga/screens/Manga.tsx'), lazyLoadFallback);
 const { SearchAll } = loadable(() => import('@/features/global-search/screens/SearchAll.tsx'), lazyLoadFallback);
 const { MigrationManualSearch } = loadable(
@@ -314,6 +319,13 @@ const MainApp = () => {
                             <Route index element={<Manga />} />
                         </Route>
                         <Route path={AppRoutes.library.match} element={<Library />} />
+                        <Route path={AppRoutes.readingLists.match}>
+                            <Route index element={<ReadingLists />} />
+                            <Route
+                                path={AppRoutes.readingLists.children.detail.match}
+                                element={<ReadingListDetail />}
+                            />
+                        </Route>
                         <Route path={AppRoutes.updates.match} element={<Updates />} />
                         {!hideHistory && <Route path={AppRoutes.history.match} element={<History />} />}
                         <Route path={AppRoutes.browse.match} element={<Browse />} />

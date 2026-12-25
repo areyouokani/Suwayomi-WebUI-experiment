@@ -8,6 +8,7 @@
 
 import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark';
 import CollectionsOutlinedBookmarkIcon from '@mui/icons-material/CollectionsBookmarkOutlined';
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import NewReleasesIcon from '@mui/icons-material/NewReleases';
 import NewReleasesOutlinedIcon from '@mui/icons-material/NewReleasesOutlined';
 import HistoryIcon from '@mui/icons-material/History';
@@ -36,6 +37,14 @@ const NAVIGATION_BAR_BASE_ITEMS = [
         title: msg`Library`,
         SelectedIconComponent: CollectionsBookmarkIcon,
         IconComponent: CollectionsOutlinedBookmarkIcon,
+        show: 'both',
+        moreGroup: NavBarItemMoreGroup.GENERAL,
+    },
+    {
+        path: AppRoutes.readingLists.path,
+        title: msg`Lists`,
+        SelectedIconComponent: FormatListNumberedIcon,
+        IconComponent: FormatListNumberedIcon,
         show: 'both',
         moreGroup: NavBarItemMoreGroup.GENERAL,
     },

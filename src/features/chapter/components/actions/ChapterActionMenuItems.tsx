@@ -15,6 +15,8 @@ import Done from '@mui/icons-material/Done';
 import BookmarkRemove from '@mui/icons-material/BookmarkRemove';
 import BookmarkAdd from '@mui/icons-material/BookmarkAdd';
 import DoneAll from '@mui/icons-material/DoneAll';
+import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
+import { AwaitableComponent } from 'awaitable-component';
 import type { ComponentProps } from 'react';
 import { useMemo } from 'react';
 import { useLingui } from '@lingui/react/macro';
@@ -45,6 +47,7 @@ import type {
 import { IconWebView } from '@/assets/icons/IconWebView.tsx';
 import { IconBrowser } from '@/assets/icons/IconBrowser.tsx';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { AddToReadingListDialog } from '@/features/readingLists/components/AddToReadingListDialog.tsx';
 
 type BaseProps = { onClose: () => void; selectable?: boolean };
 
@@ -271,6 +274,20 @@ export const ChapterActionMenuItems = ({
                     title={t`Mark previous as read`}
                 />
             )}
+            <MenuItem
+                onClick={() => {
+                    const chaptersForList = isSingleMode
+                        ? [allChapters.find((item) => item.id === chapter.id) ?? chapter]
+                        : selectedChapters;
+                    AwaitableComponent.show(AddToReadingListDialog, {
+                        mode: 'chapters',
+                        chapters: chaptersForList,
+                    }).catch(defaultPromiseErrorHandler('ChapterActionMenuItems::addToReadingList'));
+                    onClose();
+                }}
+                Icon={PlaylistAddIcon}
+                title={t`Add to Reading List…`}
+            />
         </>
     );
 };

@@ -18,6 +18,7 @@ import { ReaderService } from '@/features/reader/services/ReaderService.ts';
 import { withPropsFrom } from '@/base/hoc/withPropsFrom.tsx';
 import { useResizeObserver } from '@/base/hooks/useResizeObserver.tsx';
 import { useReaderOverlayStore } from '@/features/reader/stores/ReaderStore.ts';
+import { ReadingListReaderOverlay } from '@/features/readingLists/reader/ReadingListReaderOverlay.tsx';
 
 const BaseReaderOverlay = ({
     isDesktop,
@@ -57,6 +58,8 @@ const BaseReaderOverlay = ({
             <ReaderSettings isOpen={areSettingsOpen} close={() => setAreSettingsOpen(false)} />
 
             <ReaderPageNumber />
+
+            <ReadingListReaderOverlay />
         </Box>
     );
 };
