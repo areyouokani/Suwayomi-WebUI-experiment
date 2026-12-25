@@ -26,7 +26,7 @@ import { createAndSetTheme } from '@/features/theme/services/ThemeCreator.ts';
 import { AppStorage } from '@/lib/storage/AppStorage.ts';
 import { DIRECTION_TO_CACHE } from '@/features/theme/ThemeDirectionCache.ts';
 import type { TAppThemeContext } from '@/features/theme/AppTheme.types.ts';
-import { ThemeMode } from '@/features/theme/AppTheme.types.ts';
+import { ThemeMode, ThemeStyle } from '@/features/theme/AppTheme.types.ts';
 import { getLanguageReadingDirection } from '@/lib/ISOLanguageUtil.ts';
 import { loadCatalog } from '@/i18n';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
@@ -37,6 +37,8 @@ export const AppThemeContext = React.createContext<TAppThemeContext>({
     setAppTheme: (): void => {},
     themeMode: ThemeMode.SYSTEM,
     setThemeMode: (): void => {},
+    themeStyle: ThemeStyle.DEFAULT,
+    setThemeStyle: (): void => {},
     shouldUsePureBlackMode: false,
     setShouldUsePureBlackMode: (): void => {},
     dynamicColor: null,
@@ -49,13 +51,21 @@ export const AppThemeContextProvider = ({ children }: { children: ReactNode }) =
     const { t } = useLingui();
     const {
         request: metadataServerSettingsRequest,
-        settings: { appTheme: serverAppTheme, themeMode, shouldUsePureBlackMode, customThemes, locale },
+        settings: {
+            appTheme: serverAppTheme,
+            themeMode,
+            themeStyle: serverThemeStyle,
+            shouldUsePureBlackMode,
+            customThemes,
+            locale,
+        },
     } = useMetadataServerSettings();
     const [localAppTheme, setLocalAppTheme] = useLocalStorage<AppTheme>(
         'appTheme',
         getTheme(serverAppTheme, customThemes),
     );
     const [localThemeMode, setLocalThemeMode] = useLocalStorage(MUI_THEME_MODE_KEY, themeMode);
+    const [localThemeStyle, setLocalThemeStyle] = useLocalStorage<ThemeStyle>('appThemeStyle', serverThemeStyle);
 
     const directionRef = useRef<Direction>('ltr');
 
@@ -67,11 +77,13 @@ export const AppThemeContextProvider = ({ children }: { children: ReactNode }) =
 
     const appTheme = areMetadataServerSettingsReady ? serverAppTheme : localAppTheme.id;
     const actualThemeMode = areMetadataServerSettingsReady ? themeMode : localThemeMode;
+    const rawThemeStyle = areMetadataServerSettingsReady ? serverThemeStyle : localThemeStyle;
+    const actualThemeStyle = Object.values(ThemeStyle).includes(rawThemeStyle) ? rawThemeStyle : ThemeStyle.DEFAULT;
     const currentDirection = getLanguageReadingDirection(locale);
 
-    const updateSetting = createUpdateMetadataServerSettings<'appTheme' | 'themeMode' | 'shouldUsePureBlackMode'>((e) =>
-        Notifications.error(t`Failed to save changes`, getErrorMessage(e)),
-    );
+    const updateSetting = createUpdateMetadataServerSettings<
+        'appTheme' | 'themeMode' | 'themeStyle' | 'shouldUsePureBlackMode'
+    >((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
 
     const appThemeContext = useMemo(
         () =>
@@ -80,25 +92,36 @@ export const AppThemeContextProvider = ({ children }: { children: ReactNode }) =
                 setAppTheme: (value) => updateSetting('appTheme', value),
                 themeMode,
                 setThemeMode: (value) => updateSetting('themeMode', value),
+                themeStyle: actualThemeStyle,
+                setThemeStyle: (value) => updateSetting('themeStyle', value),
                 shouldUsePureBlackMode,
                 setShouldUsePureBlackMode: (value) => updateSetting('shouldUsePureBlackMode', value),
                 dynamicColor,
                 setDynamicColor,
             }) satisfies TAppThemeContext,
-        [themeMode, shouldUsePureBlackMode, appTheme, dynamicColor],
+        [themeMode, actualThemeStyle, shouldUsePureBlackMode, appTheme, dynamicColor],
     );
 
     const theme = useMemo(
         () =>
             createAndSetTheme(
                 actualThemeMode as ThemeMode,
-                getTheme(appTheme, { [localAppTheme.id]: localAppTheme, ...customThemes }),
+                getTheme(
+                    appTheme,
+                    areMetadataServerSettingsReady
+                        ? customThemes
+                        : { [localAppTheme.id]: localAppTheme, ...customThemes },
+                ),
                 shouldUsePureBlackMode,
                 currentDirection,
                 dynamicColor,
+                undefined,
+                actualThemeStyle,
             ),
         [
             actualThemeMode,
+            actualThemeStyle,
+            areMetadataServerSettingsReady,
             currentDirection,
             systemThemeMode,
             shouldUsePureBlackMode,
@@ -134,7 +157,11 @@ export const AppThemeContextProvider = ({ children }: { children: ReactNode }) =
         if (themeMode !== localThemeMode) {
             setLocalThemeMode(themeMode);
         }
-    }, [serverAppTheme, localAppTheme, themeMode, localThemeMode]);
+
+        if (serverThemeStyle !== localThemeStyle) {
+            setLocalThemeStyle(serverThemeStyle);
+        }
+    }, [serverAppTheme, localAppTheme, themeMode, localThemeMode, serverThemeStyle, localThemeStyle]);
 
     useEffect(() => {
         // The set background color is not necessary anymore, since the theme has been loaded

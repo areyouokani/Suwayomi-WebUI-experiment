@@ -31,7 +31,7 @@ import {
     WebUiFlavor,
     WebUiInterface,
 } from '@/lib/graphql/generated/graphql-base.types.ts';
-import { ThemeMode } from '@/features/theme/AppTheme.types.ts';
+import { ThemeMode, ThemeStyle } from '@/features/theme/AppTheme.types.ts';
 import { getPreferredISOLanguageCodes } from '@/lib/ISOLanguageUtil.ts';
 import type { BackupFlag } from '@/features/backup/Backup.types.ts';
 
@@ -97,6 +97,7 @@ export const SERVER_SETTINGS_METADATA_DEFAULT: MetadataServerSettings = {
     locale: getPreferredISOLanguageCodes()[0],
     appTheme: 'default',
     themeMode: ThemeMode.SYSTEM,
+    themeStyle: ThemeStyle.DEFAULT,
     shouldUsePureBlackMode: false,
     customThemes: {},
     mangaThumbnailBackdrop: true,

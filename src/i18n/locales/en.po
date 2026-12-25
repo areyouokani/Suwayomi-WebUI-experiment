@@ -1429,6 +1429,7 @@ msgstr "Decrease auto scroll speed"
 #: src/features/device/screens/DeviceSetting.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
 #: src/features/reader/settings/ReaderSettings.constants.tsx
+#: src/features/settings/screens/Appearance.tsx
 #: src/features/settings/screens/WebUISettings.tsx
 #: src/features/theme/Themes.ts
 msgid "Default"
@@ -2716,6 +2717,7 @@ msgstr "Missing: {0}"
 msgid "Mobile"
 msgstr "Mobile"
 
+#: src/features/settings/screens/Appearance.tsx
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Modern"
 msgstr "Modern"
@@ -4011,6 +4013,10 @@ msgstr "Theme"
 #: src/features/settings/screens/Appearance.tsx
 msgid "Theme mode"
 msgstr "Theme mode"
+
+#: src/features/settings/screens/Appearance.tsx
+msgid "Theme style"
+msgstr "Theme style"
 
 #: src/features/reader/viewer/components/ReaderTransitionPage.tsx
 msgid "There is no next chapter"

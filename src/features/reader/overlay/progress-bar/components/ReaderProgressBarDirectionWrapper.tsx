@@ -25,12 +25,21 @@ const BaseReaderProgressBarDirectionWrapper = ({
     direction: ReturnType<typeof ReaderService.useGetThemeDirection>;
 }) => {
     const {
-        settings: { customThemes, appTheme, themeMode, shouldUsePureBlackMode },
+        settings: { customThemes, appTheme, themeMode, themeStyle, shouldUsePureBlackMode },
     } = useMetadataServerSettings();
 
     const readerTheme = useMemo(
-        () => createTheme(themeMode, getTheme(appTheme, customThemes), shouldUsePureBlackMode, direction),
-        [themeMode, appTheme, customThemes, shouldUsePureBlackMode, direction],
+        () =>
+            createTheme(
+                themeMode,
+                getTheme(appTheme, customThemes),
+                shouldUsePureBlackMode,
+                direction,
+                undefined,
+                undefined,
+                themeStyle,
+            ),
+        [themeMode, themeStyle, appTheme, customThemes, shouldUsePureBlackMode, direction],
     );
 
     return (

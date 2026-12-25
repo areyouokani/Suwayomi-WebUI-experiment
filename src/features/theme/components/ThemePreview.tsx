@@ -39,13 +39,19 @@ export const ThemePreview = ({ appTheme, onDelete }: { appTheme: AppTheme; onDel
 
     const { t } = useLingui();
     const theme = useTheme();
-    const { themeMode, setAppTheme, appTheme: activeAppTheme, shouldUsePureBlackMode } = useAppThemeContext();
+    const {
+        themeMode,
+        themeStyle,
+        setAppTheme,
+        appTheme: activeAppTheme,
+        shouldUsePureBlackMode,
+    } = useAppThemeContext();
 
     const isSelected = appTheme.id === activeAppTheme;
 
     const muiTheme = useMemo(
-        () => createTheme(themeMode, appTheme, shouldUsePureBlackMode, undefined, undefined, true),
-        [appTheme, themeMode, shouldUsePureBlackMode],
+        () => createTheme(themeMode, appTheme, shouldUsePureBlackMode, undefined, undefined, true, themeStyle),
+        [appTheme, themeMode, shouldUsePureBlackMode, themeStyle],
     );
 
     return (

@@ -30,7 +30,7 @@ import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholde
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import type { MetadataThemeSettings } from '@/features/theme/AppTheme.types.ts';
-import { ThemeMode } from '@/features/theme/AppTheme.types.ts';
+import { ThemeMode, ThemeStyle } from '@/features/theme/AppTheme.types.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { AppStorage } from '@/lib/storage/AppStorage.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
@@ -42,7 +42,8 @@ import { Notifications } from '@/base/notification/Notifications.ts';
 
 export const Appearance = () => {
     const { t } = useLingui();
-    const { themeMode, setThemeMode, shouldUsePureBlackMode, setShouldUsePureBlackMode } = useAppThemeContext();
+    const { themeMode, setThemeMode, themeStyle, setThemeStyle, shouldUsePureBlackMode, setShouldUsePureBlackMode } =
+        useAppThemeContext();
     const { mode, setMode } = useColorScheme();
     const actualThemeMode = (mode ?? themeMode) as ThemeMode;
 
@@ -102,6 +103,20 @@ export const Appearance = () => {
                         </MenuItem>
                         <MenuItem key={ThemeMode.LIGHT} value={ThemeMode.LIGHT}>
                             {t`Light`}
+                        </MenuItem>
+                    </Select>
+                </ListItem>
+                <ListItem>
+                    <ListItemText primary={t`Theme style`} />
+                    <Select<ThemeStyle>
+                        value={themeStyle}
+                        onChange={(e) => setThemeStyle(e.target.value as ThemeStyle)}
+                    >
+                        <MenuItem key={ThemeStyle.DEFAULT} value={ThemeStyle.DEFAULT}>
+                            {t`Default`}
+                        </MenuItem>
+                        <MenuItem key={ThemeStyle.MODERN} value={ThemeStyle.MODERN}>
+                            {t`Modern`}
                         </MenuItem>
                     </Select>
                 </ListItem>

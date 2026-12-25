@@ -26,6 +26,7 @@ import type { SortSettings } from '@/features/migration/Migration.types.ts';
 import type { IPos, ISourceMetadata } from '@/features/source/Source.types.ts';
 import type { LibraryOptions } from '@/features/library/Library.types.ts';
 import type { MetadataThemeSettings } from '@/features/theme/AppTheme.types.ts';
+import { ThemeStyle } from '@/features/theme/AppTheme.types.ts';
 import type { TapZoneInvertMode } from '@/features/reader/tap-zones/TapZoneLayout.types.ts';
 import { detectLocale, getISOLanguage } from '@/lib/ISOLanguageUtil.ts';
 import type { I18nResourceCode } from '@/i18n';
@@ -390,6 +391,11 @@ export const APP_METADATA: Record<
     },
     themeMode: {
         convert: convertToString, // ThemeMode (enum)
+    },
+    themeStyle: {
+        convert: convertToString, // ThemeStyle (enum)
+        toConstrainedValue: (value: ThemeStyle) =>
+            Object.values(ThemeStyle).includes(value) ? value : ThemeStyle.DEFAULT,
     },
     shouldUsePureBlackMode: {
         convert: convertToBoolean,

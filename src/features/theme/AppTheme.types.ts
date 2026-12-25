@@ -16,11 +16,18 @@ export enum ThemeMode {
     LIGHT = 'light',
 }
 
+export enum ThemeStyle {
+    DEFAULT = 'default',
+    MODERN = 'modern',
+}
+
 export type TAppThemeContext = {
     appTheme: AppThemes;
     setAppTheme: (theme: AppThemes) => void;
     themeMode: ThemeMode;
     setThemeMode: (mode: ThemeMode) => void;
+    themeStyle: ThemeStyle;
+    setThemeStyle: (style: ThemeStyle) => void;
     shouldUsePureBlackMode: boolean;
     setShouldUsePureBlackMode: (value: boolean) => void;
     dynamicColor: (NonNullableProperties<Palette> & { average: FastAverageColorResult }) | null;
@@ -32,6 +39,7 @@ export type MetadataThemeSettings = {
     locale: string;
     appTheme: AppThemes;
     themeMode: ThemeMode;
+    themeStyle: ThemeStyle;
     shouldUsePureBlackMode: boolean;
     customThemes: Record<string, AppTheme>;
     mangaThumbnailBackdrop: boolean;

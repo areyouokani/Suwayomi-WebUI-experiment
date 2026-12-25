@@ -17,7 +17,8 @@ import type { AppTheme } from '@/features/theme/services/AppThemes.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import type { TAppThemeContext } from '@/features/theme/AppTheme.types.ts';
-import { ThemeMode } from '@/features/theme/AppTheme.types.ts';
+import { ThemeMode, ThemeStyle } from '@/features/theme/AppTheme.types.ts';
+import { modernThemeOptions } from '@/features/theme/modern/modernTheme.ts';
 import { ThemeFontLoader } from '@/features/theme/services/ThemeFontLoader.ts';
 import { coerceIn } from '@/lib/HelperFunctions.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
@@ -185,6 +186,7 @@ export const createTheme = (
     direction: Direction = 'ltr',
     dynamicColor: TAppThemeContext['dynamicColor'] = null,
     isPreview?: boolean,
+    themeStyle: ThemeStyle = ThemeStyle.DEFAULT,
 ) => {
     const mode = MediaQuery.getThemeMode(themeMode);
     const isDarkMode = mode === ThemeMode.DARK;
@@ -197,6 +199,10 @@ export const createTheme = (
         mode,
         isPreview ? appTheme.id.replaceAll(/\s+/g, '-') : undefined,
     );
+    const styleOptions = themeStyle === ThemeStyle.MODERN ? modernThemeOptions : undefined;
+    const mergedThemeOptions = styleOptions ? deepmerge(styleOptions, appColorTheme) : appColorTheme;
+    const mergedComponents = mergedThemeOptions.components;
+    const baseDialogPaper = mergedComponents?.MuiDialog?.styleOverrides?.paper;
 
     const themeForColors = createMuiTheme({ ...appColorTheme, defaultColorScheme: mode });
 
@@ -207,42 +213,49 @@ export const createTheme = (
     const doesDeviceSupportHover = window.matchMedia('hover: hover').matches;
 
     const suwayomiTheme = createMuiTheme(
-        deepmerge(appColorTheme, {
+        deepmerge(mergedThemeOptions, {
             defaultColorScheme: mode,
             direction,
             typography: {
                 fontSize: 13,
-                ...appTheme.muiTheme.typography,
+                ...mergedThemeOptions.typography,
             },
             components: {
-                ...appTheme.muiTheme.components,
+                ...mergedComponents,
                 MuiUseMediaQuery: {
                     defaultProps: {
                         noSsr: true,
                     },
                 },
                 MuiDialog: {
+                    ...mergedComponents?.MuiDialog,
                     styleOverrides: {
-                        paper: {
-                            [themeForColors.breakpoints.up(MediaQuery.TABLET_WIDTH)]: {
-                                maxHeight: '70dvh',
-                            },
+                        ...mergedComponents?.MuiDialog?.styleOverrides,
+                        paper: (
+                            props: Parameters<Extract<typeof baseDialogPaper, (...args: never[]) => unknown>>[0],
+                        ) => {
+                            const resolvedBase =
+                                typeof baseDialogPaper === 'function' ? baseDialogPaper(props) : baseDialogPaper;
+                            return {
+                                ...(typeof resolvedBase === 'object' && resolvedBase !== null ? resolvedBase : {}),
+                                [themeForColors.breakpoints.up(MediaQuery.TABLET_WIDTH)]: {
+                                    maxHeight: '70dvh',
+                                },
+                            };
                         },
                     },
                 },
                 MuiCssBaseline: {
-                    ...appTheme.muiTheme.components?.MuiCssBaseline,
+                    ...mergedComponents?.MuiCssBaseline,
                     styleOverrides:
-                        typeof appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides === 'object'
+                        typeof mergedComponents?.MuiCssBaseline?.styleOverrides === 'object'
                             ? {
-                                  ...appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides,
+                                  ...mergedComponents?.MuiCssBaseline?.styleOverrides,
                                   '*::-webkit-scrollbar': applyStyles(doesDeviceSupportHover, {
                                       width: `${SCROLLBAR_SIZE}px`,
                                       height: `${SCROLLBAR_SIZE}px`,
                                       // @ts-ignore - '*::-webkit-scrollbar' is a valid key
-                                      ...appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides?.[
-                                          '*::-webkit-scrollbar'
-                                      ],
+                                      ...mergedComponents?.MuiCssBaseline?.styleOverrides?.['*::-webkit-scrollbar'],
                                   }),
                                   '*::-webkit-scrollbar-thumb': applyStyles(doesDeviceSupportHover, {
                                       border: '4px solid rgba(0, 0, 0, 0)',
@@ -250,14 +263,14 @@ export const createTheme = (
                                       borderRadius: '9999px',
                                       backgroundColor: `${themeForColors.palette.primary[isDarkMode ? 'dark' : 'light']}`,
                                       // @ts-ignore - '*::-webkit-scrollbar-thumb' is a valid key
-                                      ...appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides?.[
+                                      ...mergedComponents?.MuiCssBaseline?.styleOverrides?.[
                                           '*::-webkit-scrollbar-thumb'
                                       ],
                                   }),
                                   '*::-webkit-scrollbar-thumb:hover': applyStyles(doesDeviceSupportHover, {
                                       borderWidth: '2px',
                                       // @ts-ignore - '*::-webkit-scrollbar-thumb:hover' is a valid key
-                                      ...appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides?.[
+                                      ...mergedComponents?.MuiCssBaseline?.styleOverrides?.[
                                           '*::-webkit-scrollbar-thumb:hover'
                                       ],
                                   }),
@@ -278,7 +291,7 @@ export const createTheme = (
                             border-width: 2px;
                           }
                           
-                          ${appTheme.muiTheme.components?.MuiCssBaseline?.styleOverrides ?? ''}
+                          ${mergedComponents?.MuiCssBaseline?.styleOverrides ?? ''}
                         }
                     `,
                 },
