@@ -31,6 +31,7 @@ import { ReactRouter } from '@/lib/react-router/ReactRouter.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { MigrationFABIndicator } from '@/features/migration/components/MigrationFABIndicator.tsx';
+import { BulkAddFABIndicator } from '@/features/bulkAdd/components/BulkAddFABIndicator.tsx';
 import { SplashScreen } from '@/features/authentication/components/SplashScreen.tsx';
 import { OffsetContainer } from '@/base/components/OffsetComponent.tsx';
 import { AppInitializer } from '@/base/AppInitializer.ts';
@@ -46,6 +47,11 @@ const { Manga } = loadable(() => import('@/features/manga/screens/Manga.tsx'), l
 const { SearchAll } = loadable(() => import('@/features/global-search/screens/SearchAll.tsx'), lazyLoadFallback);
 const { MigrationManualSearch } = loadable(
     () => import('@/features/migration/screens/MigrationManualSearch.tsx'),
+    lazyLoadFallback,
+);
+const { BulkAdd } = loadable(() => import('@/features/bulkAdd/screens/BulkAdd.tsx'), lazyLoadFallback);
+const { BulkAddManualSearch } = loadable(
+    () => import('@/features/bulkAdd/screens/BulkAddManualSearch.tsx'),
     lazyLoadFallback,
 );
 const { Settings, SettingsIndex } = loadable(
@@ -325,6 +331,13 @@ const MainApp = () => {
                                 element={<MigrationManualSearch />}
                             />
                         </Route>
+                        <Route path={AppRoutes.bulkAdd.match}>
+                            <Route index element={<BulkAdd />} />
+                            <Route
+                                path={AppRoutes.bulkAdd.children.manualSearch.match}
+                                element={<BulkAddManualSearch />}
+                            />
+                        </Route>
                         <Route path={AppRoutes.tracker.match} element={<TrackerOAuthLogin />} />
                     </Route>
                 </Routes>
@@ -374,6 +387,7 @@ export const App: React.FC = () => (
                 </OffsetContainerRoot>
             </Box>
             <MigrationFABIndicator />
+            <BulkAddFABIndicator />
         </InitializeGuard>
     </AppContext>
 );

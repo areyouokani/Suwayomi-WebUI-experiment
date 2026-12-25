@@ -19,6 +19,7 @@ import { BrowseTab } from '@/features/browse/Browse.types.ts';
 import { GROUPED_VIRTUOSO_Z_INDEX } from '@/lib/virtuoso/Virtuoso.constants.ts';
 import { SearchParam } from '@/base/Base.types.ts';
 import { Migration } from '@/features/migration/screens/Migration.tsx';
+import { BulkAdd } from '@/features/bulkAdd/screens/BulkAdd.tsx';
 import { OffsetComponentWithContainer } from '@/base/components/OffsetComponent.tsx';
 import { useElementSize } from '@mantine/hooks';
 
@@ -50,6 +51,7 @@ export function Browse() {
                         <Tab value={BrowseTab.SOURCES} sx={{ textTransform: 'none' }} label={t`Source`} />
                         <Tab value={BrowseTab.EXTENSIONS} sx={{ textTransform: 'none' }} label={t`Extension`} />
                         <Tab value={BrowseTab.MIGRATE} sx={{ textTransform: 'none' }} label={t`Migrate`} />
+                        <Tab value={BrowseTab.BULK_ADD} sx={{ textTransform: 'none' }} label={t`Bulk Add`} />
                     </TabsMenu>
                 }
             >
@@ -64,6 +66,9 @@ export function Browse() {
                 </TabPanel>
                 <TabPanel index={BrowseTab.MIGRATE} currentIndex={tabName}>
                     <Migration />
+                </TabPanel>
+                <TabPanel index={BrowseTab.BULK_ADD} currentIndex={tabName}>
+                    <BulkAdd />
                 </TabPanel>
             </OffsetComponentWithContainer>
         </TabsWrapper>

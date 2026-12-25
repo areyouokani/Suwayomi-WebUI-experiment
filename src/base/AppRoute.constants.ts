@@ -221,6 +221,17 @@ export const AppRoutes = {
             },
         },
     },
+    bulkAdd: {
+        match: 'bulk-add',
+        path: '/bulk-add',
+        children: {
+            manualSearch: {
+                match: 'manual-search/:entryId',
+                path: (entryId: string, query?: string | null | undefined) =>
+                    UrlUtil.addQueryParam(`/bulk-add/manual-search/${entryId}`, query),
+            },
+        },
+    },
     tracker: {
         match: 'tracker/login/oauth',
         path: '/tracker/login/oauth',

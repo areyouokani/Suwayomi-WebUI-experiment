@@ -19,6 +19,16 @@ msgstr ""
 msgid "— State: {0}"
 msgstr "— State: {0}"
 
+#. placeholder {0}: addedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {# added} other {# added}}"
+msgstr "{0, plural, one {# added} other {# added}}"
+
+#. placeholder {0}: ambiguousEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {# ambiguous} other {# ambiguous}}"
+msgstr "{0, plural, one {# ambiguous} other {# ambiguous}}"
+
 #. placeholder {0}: selectedChapters.length
 #. placeholder {0}: visibleChapters.length
 #: src/features/chapter/components/ChapterList.tsx
@@ -35,6 +45,26 @@ msgstr "{0, plural, one {# Chapter} other {# Chapters}}"
 msgid "{0, plural, one {# day} other {# days}}"
 msgstr "{0, plural, one {# day} other {# days}}"
 
+#. placeholder {0}: parsed.duplicateCount
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "{0, plural, one {# duplicate removed} other {# duplicates removed}}"
+msgstr "{0, plural, one {# duplicate removed} other {# duplicates removed}}"
+
+#. placeholder {0}: searchFailedEntries.length + addFailedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {# failed} other {# failed}}"
+msgstr "{0, plural, one {# failed} other {# failed}}"
+
+#. placeholder {0}: parsed.skippedLines
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "{0, plural, one {# heading/comment skipped} other {# headings/comments skipped}}"
+msgstr "{0, plural, one {# heading/comment skipped} other {# headings/comments skipped}}"
+
+#. placeholder {0}: alreadyInLibraryEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {# in library} other {# in library}}"
+msgstr "{0, plural, one {# in library} other {# in library}}"
+
 #. placeholder {0}: selectedItemIds.length
 #: src/features/library/screens/Library.tsx
 msgid "{0, plural, one {# manga} other {# manga}}"
@@ -44,6 +74,11 @@ msgstr "{0, plural, one {# manga} other {# manga}}"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "{0, plural, one {# minute} other {# minutes}}"
 msgstr "{0, plural, one {# minute} other {# minutes}}"
+
+#. placeholder {0}: noMatchEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {# no match} other {# no match}}"
+msgstr "{0, plural, one {# no match} other {# no match}}"
 
 #. placeholder {0}: autoScroll.value
 #. placeholder {0}: serverSettings.flareSolverrTimeout
@@ -62,13 +97,44 @@ msgstr "{0, plural, one {# Source} other {# Sources}}"
 msgid "{0, plural, one {# Tracker} other {# Tracker}}"
 msgstr "{0, plural, one {# Tracker} other {# Tracker}}"
 
+#. placeholder {0}: parsed.titles.length
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "{0, plural, one {# unique title ready} other {# unique titles ready}}"
+msgstr "{0, plural, one {# unique title ready} other {# unique titles ready}}"
+
 #. placeholder {0}: abortedEntries.length
 #: src/features/migration/screens/MigrationExecute.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "{0, plural, one {1 aborted entry} other {# aborted entries}}"
 msgstr "{0, plural, one {1 aborted entry} other {# aborted entries}}"
 
+#. placeholder {0}: addedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 added entry} other {# added entries}}"
+msgstr "{0, plural, one {1 added entry} other {# added entries}}"
+
+#. placeholder {0}: addingEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 adding to library} other {# adding to library}}"
+msgstr "{0, plural, one {1 adding to library} other {# adding to library}}"
+
+#. placeholder {0}: ambiguousEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 ambiguous entry (needs review)} other {# ambiguous entries (need review)}}"
+msgstr "{0, plural, one {1 ambiguous entry (needs review)} other {# ambiguous entries (need review)}}"
+
+#. placeholder {0}: alreadyInLibraryEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 entry already in library} other {# entries already in library}}"
+msgstr "{0, plural, one {1 entry already in library} other {# entries already in library}}"
+
+#. placeholder {0}: addFailedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 entry failed to add} other {# entries failed to add}}"
+msgstr "{0, plural, one {1 entry failed to add} other {# entries failed to add}}"
+
 #. placeholder {0}: noMatchEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/migration/screens/MigrationExecute.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "{0, plural, one {1 entry with no match} other {# entries with no match}}"
@@ -91,7 +157,13 @@ msgstr "{0, plural, one {1 excluded entry} other {# excluded entries}}"
 msgid "{0, plural, one {1 failed entry} other {# failed entries}}"
 msgstr "{0, plural, one {1 failed entry} other {# failed entries}}"
 
+#. placeholder {0}: searchFailedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 failed search} other {# failed searches}}"
+msgstr "{0, plural, one {1 failed search} other {# failed searches}}"
+
 #. placeholder {0}: matchedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "{0, plural, one {1 matched entry} other {# matched entries}}"
 msgstr "{0, plural, one {1 matched entry} other {# matched entries}}"
@@ -107,9 +179,15 @@ msgid "{0, plural, one {1 migrating entry} other {# migrating entries}}"
 msgstr "{0, plural, one {1 migrating entry} other {# migrating entries}}"
 
 #. placeholder {0}: searchingEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "{0, plural, one {1 searching} other {# searching}}"
 msgstr "{0, plural, one {1 searching} other {# searching}}"
+
+#. placeholder {0}: abortedEntries.length
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0, plural, one {1 stopped entry} other {# stopped entries}}"
+msgstr "{0, plural, one {1 stopped entry} other {# stopped entries}}"
 
 #. placeholder {0}: reorders.length
 #: src/features/downloads/screens/DownloadQueue.tsx
@@ -121,8 +199,16 @@ msgstr "{0, plural, one {Could not reorder download} other {Could not reorder do
 msgid "{0, plural, one {Second} other {Seconds}}"
 msgstr "{0, plural, one {Second} other {Seconds}}"
 
+#. placeholder {0}: parsed.titles.length
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "{0, plural, one {Start Search (# title)} other {Start Search (# titles)}}"
+msgstr "{0, plural, one {Start Search (# title)} other {Start Search (# titles)}}"
+
+#. placeholder {0}: progress.completed
 #. placeholder {0}: searchProgress.completed
+#. placeholder {1}: progress.total
 #. placeholder {1}: searchProgress.total
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
@@ -134,10 +220,33 @@ msgstr "{0} / {1}"
 msgid "{0} / {1}{2}"
 msgstr "{0} / {1}{2}"
 
+#. placeholder {0}: names[0]
+#. placeholder {1}: names.length - 1
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{0} +{1}"
+msgstr "{0} +{1}"
+
+#. placeholder {0}: matches.length
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "{0} matches selected"
+msgstr "{0} matches selected"
+
 #. placeholder {0}: updateStatus.progress
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
 msgid "{0}% | Updating…"
 msgstr "{0}% | Updating…"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{addableSeriesCount, plural, one {# ready to add} other {# ready to add}}"
+msgstr "{addableSeriesCount, plural, one {# ready to add} other {# ready to add}}"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "{addableSeriesCount, plural, one {Add # to Library} other {Add # to Library}}"
+msgstr "{addableSeriesCount, plural, one {Add # to Library} other {Add # to Library}}"
+
+#: src/features/bulkAdd/BulkAddManager.ts
+msgid "{addedCount, plural, one {Added # series to library} other {Added # series to library}}"
+msgstr "{addedCount, plural, one {Added # series to library} other {Added # series to library}}"
 
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "{availableUpdates, plural, one {# update available} other {# updates available}}"
@@ -342,6 +451,16 @@ msgstr "{libraryMangaCount, plural, one {# entry in library} other {# entries in
 msgid "{missingChapterCount, plural, one {Missing # chapter} other {Missing # chapters}}"
 msgstr "{missingChapterCount, plural, one {Missing # chapter} other {Missing # chapters}}"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "{otherResultsCount, plural, one {# match needs confirmation} other {# possible matches found}}"
+msgstr "{otherResultsCount, plural, one {# match needs confirmation} other {# possible matches found}}"
+
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
+msgid "{otherResultsCount, plural, one {# match} other {# matches}}"
+msgstr "{otherResultsCount, plural, one {# match} other {# matches}}"
+
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "{otherResultsCount, plural, one {# more match} other {# more matches}}"
@@ -350,6 +469,18 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
+
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "{totalCandidates, plural, one {# match needs confirmation} other {# matches need review}}"
+msgstr "{totalCandidates, plural, one {# match needs confirmation} other {# matches need review}}"
+
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "{totalCandidates, plural, one {# possible match — choose edition} other {# possible matches — choose edition}}"
+msgstr "{totalCandidates, plural, one {# possible match — choose edition} other {# possible matches — choose edition}}"
+
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "{totalCandidates, plural, one {No exact match — # similar result} other {No exact match — # similar results}}"
+msgstr "{totalCandidates, plural, one {No exact match — # similar result} other {No exact match — # similar results}}"
 
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -444,17 +575,48 @@ msgstr "Add To Library"
 msgid "Add tracking"
 msgstr "Add tracking"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Added"
+msgstr "Added"
+
+#: src/features/bulkAdd/BulkAddManager.ts
+msgid "Added {addedCount} series to library ({failedCount} failed)"
+msgstr "Added {addedCount} series to library ({failedCount} failed)"
+
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Added manga to library!"
 msgstr "Added manga to library!"
+
+#: src/features/bulkAdd/BulkAdd.constants.ts
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Added to library"
+msgstr "Added to library"
+
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Adding \"{query}\" failed with error:"
+msgstr "Adding \"{query}\" failed with error:"
+
+#: src/features/bulkAdd/BulkAdd.constants.ts
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Adding to library…"
+msgstr "Adding to library…"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Adding…"
+msgstr "Adding…"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Advanced"
 msgstr "Advanced"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "Advanced search mode"
 msgstr "Advanced search mode"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Advanced search runs extra keyword queries when a title has no results and may trigger source rate limits."
+msgstr "Advanced search runs extra keyword queries when a title has no results and may trigger source rate limits."
 
 #: src/features/settings/Settings.constants.ts
 msgid "After changing this setting go to the \"About\" page and check for a webUI update and install it"
@@ -471,6 +633,10 @@ msgstr "Age rating"
 msgid "All"
 msgstr "All"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "All sources"
+msgstr "All sources"
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Allow deleting bookmarked chapters"
 msgstr "Allow deleting bookmarked chapters"
@@ -478,6 +644,11 @@ msgstr "Allow deleting bookmarked chapters"
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Alpha"
 msgstr "Alpha"
+
+#: src/features/bulkAdd/BulkAdd.constants.ts
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Already in library"
+msgstr "Already in library"
 
 #. placeholder {0}: tracker.name
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
@@ -496,6 +667,10 @@ msgstr "and"
 #: src/features/settings/screens/Settings.tsx
 msgid "Appearance"
 msgstr "Appearance"
+
+#: src/features/bulkAdd/components/BulkAddCategoryDialog.tsx
+msgid "Apply"
+msgstr "Apply"
 
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
 msgid "Apply safe area padding"
@@ -562,6 +737,10 @@ msgstr "Auto webtoon mode"
 msgid "Auto-download"
 msgstr "Auto-download"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Auto-match single year/edition variant"
+msgstr "Auto-match single year/edition variant"
+
 #: src/features/backup/screens/Backup.tsx
 msgid "Automated backup"
 msgstr "Automated backup"
@@ -586,6 +765,10 @@ msgstr "Automatically download the latest version"
 msgid "Automatically mark chapters as read when you download them."
 msgstr "Automatically mark chapters as read when you download them."
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Automatically matches e.g. \"Invincible\" to \"Invincible (2003)\" when it is the only edition. Multiple editions remain flagged as ambiguous."
+msgstr "Automatically matches e.g. \"Invincible\" to \"Invincible (2003)\" when it is the only edition. Multiple editions remain flagged as ambiguous."
+
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettings.tsx
 msgid "Automatically refresh metadata"
 msgstr "Automatically refresh metadata"
@@ -609,6 +792,14 @@ msgstr "Automatically use webtoon mode for entries that are detected to likely u
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "Available"
 msgstr "Available"
+
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Back to results"
+msgstr "Back to results"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Back to setup"
+msgstr "Back to setup"
 
 #: src/features/backup/screens/Backup.tsx
 msgid "Back up library as a Tachiyomi backup"
@@ -705,6 +896,10 @@ msgstr "Bottom"
 msgid "Breaks down the title into keywords for a wider search"
 msgstr "Breaks down the title into keywords for a wider search"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Breaks unmatched titles into keywords for a wider fallback search."
+msgstr "Breaks unmatched titles into keywords for a wider fallback search."
+
 #: src/features/reader/settings/behaviour/ReaderBehaviourSettings.tsx
 msgid "Briefly show current mode when reader is opened or mode got changed"
 msgstr "Briefly show current mode when reader is opened or mode got changed"
@@ -732,9 +927,42 @@ msgstr "Browser"
 msgid "Build time"
 msgstr "Build time"
 
+#: src/features/browse/screens/Browse.tsx
+msgid "Bulk Add"
+msgstr "Bulk Add"
+
+#. placeholder {0}: progress.matched
+#: src/features/bulkAdd/components/BulkAddFABIndicator.tsx
+msgid "Bulk add ({0} ready)"
+msgstr "Bulk add ({0} ready)"
+
+#. placeholder {0}: progress.completed
+#. placeholder {1}: progress.total
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Bulk Add ({0}/{1})"
+msgstr "Bulk Add ({0}/{1})"
+
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Bulk add manual search"
+msgstr "Bulk add manual search"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Bulk Add results"
+msgstr "Bulk Add results"
+
+#: src/features/bulkAdd/components/BulkAddFABIndicator.tsx
+msgid "Bulk adding…"
+msgstr "Bulk adding…"
+
 #: src/features/manga/components/cards/MangaCard.tsx
 msgid "Bulk migration manual search"
 msgstr "Bulk migration manual search"
+
+#. placeholder {0}: progress.completed
+#. placeholder {1}: progress.total
+#: src/features/bulkAdd/components/BulkAddFABIndicator.tsx
+msgid "Bulk searching ({0}/{1})"
+msgstr "Bulk searching ({0}/{1})"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Bundled"
@@ -786,6 +1014,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/base/components/settings/TimeSetting.tsx
 #: src/features/backup/component/BackupFlagInclusionDialog.tsx
 #: src/features/backup/component/BackupValidationDialog.tsx
+#: src/features/bulkAdd/components/BulkAddCategoryDialog.tsx
 #: src/features/category/components/CategoriesInclusionSetting.tsx
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
@@ -827,6 +1056,10 @@ msgstr "Cancelled"
 #: src/features/settings/screens/More.tsx
 msgid "Categories"
 msgstr "Categories"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Categories: {categoryLabel}"
+msgstr "Categories: {categoryLabel}"
 
 #: src/features/category/components/CategoriesInclusionSetting.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -929,6 +1162,10 @@ msgstr "Checking for authentication…"
 msgid "Checking for update"
 msgstr "Checking for update"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Choose match"
+msgstr "Choose match"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Choose the order in which chapters are displayed."
 msgstr "Choose the order in which chapters are displayed."
@@ -938,6 +1175,8 @@ msgid "Cleanup database"
 msgstr "Cleanup database"
 
 #: src/base/collection/components/SelectableCollectionSelectAll.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -952,6 +1191,10 @@ msgstr "Clear cookies and cache"
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Clear notes"
 msgstr "Clear notes"
+
+#: src/features/bulkAdd/components/BulkAddEntry.tsx
+msgid "Clear selection"
+msgstr "Clear selection"
 
 #: src/features/settings/screens/ImagesSettings.tsx
 msgid "Cleared the cache"
@@ -977,6 +1220,7 @@ msgstr "Client data"
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
 msgstr "Close"
@@ -984,6 +1228,10 @@ msgstr "Close"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Cloudflare bypass"
 msgstr "Cloudflare bypass"
+
+#: src/features/bulkAdd/components/BulkAddEntryGroup.tsx
+msgid "Collapse all"
+msgstr "Collapse all"
 
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Color filter blend mode"
@@ -1092,6 +1340,10 @@ msgstr "Could not add extension store"
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not add manga to library!"
 msgstr "Could not add manga to library!"
+
+#: src/features/bulkAdd/BulkAddManager.ts
+msgid "Could not add series to library"
+msgstr "Could not add series to library"
 
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not check for duplicated manga in your library.\n"
@@ -1230,6 +1482,10 @@ msgstr "Could not reset filters"
 msgid "Could not restore backup"
 msgstr "Could not restore backup"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Could not retry \"{query}\""
+msgstr "Could not retry \"{query}\""
+
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Could not retry \"{title}\""
 msgstr "Could not retry \"{title}\""
@@ -1264,6 +1520,7 @@ msgstr "Could not save the reader settings to the server"
 msgid "Could not save theme changes"
 msgstr "Could not save theme changes"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "Could not search source"
 msgstr "Could not search source"
@@ -1426,6 +1683,7 @@ msgstr "Decrease auto scroll speed"
 #: src/base/components/buttons/ValueRotationButton.tsx
 #: src/features/backup/screens/Backup.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/device/screens/DeviceSetting.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
 #: src/features/reader/settings/ReaderSettings.constants.tsx
@@ -1572,6 +1830,7 @@ msgstr "Does not work when marking multiple manga as read at once"
 msgid "Don't show this dialog again"
 msgstr "Don't show this dialog again"
 
+#: src/features/bulkAdd/components/BulkAddEntry.tsx
 #: src/features/migration/screens/MigrationExecute.tsx
 msgid "Done"
 msgstr "Done"
@@ -1747,6 +2006,10 @@ msgstr "Entry \"{0} ({1}; {sourceTitle} ({2}))\" in invalid state \"{3}\""
 msgid "Entry \"{id}\" not found"
 msgstr "Entry \"{id}\" not found"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Entry not found"
+msgstr "Entry not found"
+
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/feedback/SnackbarWithDescription.tsx
 #: src/features/settings/Settings.constants.ts
@@ -1778,10 +2041,15 @@ msgstr "Every 6 hours"
 msgid "Every hour"
 msgstr "Every hour"
 
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+msgid "Exact"
+msgstr "Exact"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)"
 msgstr "Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)"
 
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Exclude"
 msgstr "Exclude"
@@ -1803,6 +2071,10 @@ msgstr "Exclude: {excludedSyncDataText}"
 msgid "Excluded"
 msgstr "Excluded"
 
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Excluded from bulk add"
+msgstr "Excluded from bulk add"
+
 #: src/features/reader/hotkeys/settings/components/ReaderSettingHotkey.tsx
 #: src/features/reader/overlay/navigation/components/ReaderExitButton.tsx
 msgid "Exit reader"
@@ -1815,6 +2087,10 @@ msgstr "Exit to manga page"
 #: src/features/reader/viewer/components/ReaderTransitionPage.tsx
 msgid "Exit to previous page"
 msgstr "Exit to previous page"
+
+#: src/features/bulkAdd/components/BulkAddEntryGroup.tsx
+msgid "Expand all"
+msgstr "Expand all"
 
 #: src/features/browse/screens/Browse.tsx
 msgid "Extension"
@@ -1832,6 +2108,11 @@ msgstr "Extension installed"
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Extension stores"
 msgstr "Extension stores"
+
+#: src/features/bulkAdd/BulkAdd.constants.ts
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Failed to add"
+msgstr "Failed to add"
 
 #: src/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx
 msgid "Failed to connect to KOReader Sync server."
@@ -1889,6 +2170,10 @@ msgstr "Features and changes in this version might not be completely ready yet a
 msgid "Feel free to translate the project on Weblate (<0>WebUI</0> and <1>Server</1>)"
 msgstr "Feel free to translate the project on Weblate (<0>WebUI</0> and <1>Server</1>)"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Fetch full details and chapter counts"
+msgstr "Fetch full details and chapter counts"
+
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Fifth to last read chapter"
 msgstr "Fifth to last read chapter"
@@ -1919,6 +2204,10 @@ msgstr "Filter manga feed to display only chapters you haven’t read yet."
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Filter mode"
 msgstr "Filter mode"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Filter sources…"
+msgstr "Filter sources…"
 
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Finish date"
@@ -2048,6 +2337,7 @@ msgstr "h"
 msgid "H2"
 msgstr "H2"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "Has results"
 msgstr "Has results"
@@ -2077,6 +2367,10 @@ msgstr "Hide entries already in library"
 #: src/features/history/screens/HistorySettings.tsx
 msgid "Hide history"
 msgstr "Hide history"
+
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Hide matches"
+msgstr "Hide matches"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Hikari connection pool"
@@ -2168,6 +2462,10 @@ msgstr "Image serve processing"
 msgid "Images"
 msgstr "Images"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Import file"
+msgstr "Import file"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Improves performance, but may cause issues for some installations where data cannot be read from the database"
 msgstr "Improves performance, but may cause issues for some installations where data cannot be read from the database"
@@ -2178,12 +2476,19 @@ msgid "In case no MIME-Type is defined, the \"default\" one will be used for the
 msgstr "In case no MIME-Type is defined, the \"default\" one will be used for the processing.\n"
 "Set the target mode to disabled to prevent processing for a MIME-Type"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "In library"
+msgstr "In library"
+
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/manga/components/MangaBadges.tsx
 #: src/features/migration/components/migration-entry/MigrationEntryThumbnail.tsx
 msgid "In Library"
 msgstr "In Library"
 
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Include"
 msgstr "Include"
@@ -2439,6 +2744,10 @@ msgstr "Limit reader width"
 msgid "Limit the amount of new chapters that are going to get downloaded."
 msgstr "Limit the amount of new chapters that are going to get downloaded."
 
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Line {lineNumber}"
+msgstr "Line {lineNumber}"
+
 #: src/features/settings/screens/About.tsx
 msgid "Links"
 msgstr "Links"
@@ -2447,6 +2756,10 @@ msgstr "Links"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "List"
 msgstr "List"
+
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Load more"
+msgstr "Load more"
 
 #: src/base/AppInitializer.ts
 msgid "Loading client settings…"
@@ -2465,6 +2778,7 @@ msgid "Loading user settings…"
 msgstr "Loading user settings…"
 
 #: src/base/components/settings/SelectSetting.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -2568,15 +2882,32 @@ msgstr "Manhwa"
 msgid "entry-type-detection-manhwa"
 msgstr "Manhwa"
 
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+msgid "Manual"
+msgstr "Manual"
+
 #: src/features/migration/MigrationManager.ts
 msgid "Manual migration search for \"{title}\""
 msgstr "Manual migration search for \"{title}\""
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+#: src/features/bulkAdd/components/BulkAddEntry.tsx
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Manual search"
 msgstr "Manual search"
+
+#. placeholder {0}: entry.query
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Manual search: \"{0}\""
+msgstr "Manual search: \"{0}\""
+
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Manually selected"
+msgstr "Manually selected"
 
 #: src/features/chapter/components/ChaptersToolbarMenu.tsx
 msgid "Mark all as read"
@@ -2606,10 +2937,15 @@ msgstr "Mark selected as read"
 msgid "Mark selected as unread"
 msgstr "Mark selected as unread"
 
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Match — {sourceLabel}"
+msgstr "Match — {sourceLabel}"
+
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "Match based on chapter number"
 msgstr "Match based on chapter number"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
 #: src/features/migration/Migration.constants.ts
 msgid "Match found"
 msgstr "Match found"
@@ -2618,6 +2954,11 @@ msgstr "Match found"
 msgid "Match the library search even with typos or words in a different order, and show the closest matches first"
 msgstr "Match the library search even with typos or words in a different order, and show the closest matches first"
 
+#: src/features/bulkAdd/components/BulkAddQueryEntry.tsx
+msgid "Matched automatically"
+msgstr "Matched automatically"
+
+#: src/features/bulkAdd/components/BulkAddEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntry.tsx
 msgid "Matches"
 msgstr "Matches"
@@ -2729,6 +3070,10 @@ msgstr "More"
 msgid "Mountain Sunset"
 msgstr "Mountain Sunset"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Move down"
+msgstr "Move down"
+
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 msgid "Move series to bottom"
 msgstr "Move series to bottom"
@@ -2745,6 +3090,10 @@ msgstr "Move to bottom"
 msgid "Move to top"
 msgstr "Move to top"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Move up"
+msgstr "Move up"
+
 #: src/base/utils/Languages.ts
 #: src/features/extension/Extensions.constants.ts
 msgid "Multi"
@@ -2759,10 +3108,18 @@ msgstr "Multiply"
 msgid "Name"
 msgstr "Name"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
+msgid "Needs review"
+msgstr "Needs review"
+
 #: src/features/backup/Backup.utils.ts
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Never"
 msgstr "Never"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "New bulk add"
+msgstr "New bulk add"
 
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "New category"
@@ -2798,6 +3155,7 @@ msgstr "No chapters matching filter"
 msgid "No downloads"
 msgstr "No downloads"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/manga/components/MangaGrid.tsx
 #: src/features/source/browse/screens/SourceMangas.tsx
@@ -2810,6 +3168,7 @@ msgstr "No manga found"
 msgid "No manga matches this filter"
 msgstr "No manga matches this filter"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
 #: src/features/migration/Migration.constants.ts
 msgid "No match found"
 msgstr "No match found"
@@ -2829,6 +3188,10 @@ msgstr "No sources found. Install Some extensions first."
 #: src/features/source/components/SourceLanguageSelect.tsx
 msgid "No sources installed"
 msgstr "No sources installed"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "No sources match this filter"
+msgstr "No sources match this filter"
 
 #: src/features/backup/Backup.utils.ts
 #: src/features/category/components/CategoriesInclusionSetting.tsx
@@ -2922,6 +3285,10 @@ msgstr "Offset double spreads"
 msgid "Ok"
 msgstr "Ok"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "One title per line. Bullets, numbering, Markdown links, and blank lines are cleaned automatically."
+msgstr "One title per line. Bullets, numbering, Markdown links, and blank lines are cleaned automatically."
+
 #: src/features/tracker/Tracker.constants.ts
 msgid "Oneshot"
 msgstr "Oneshot"
@@ -2973,6 +3340,10 @@ msgstr "Open in browser"
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Open in WebView"
 msgstr "Open in WebView"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Open Library"
+msgstr "Open Library"
 
 #: src/features/reader/settings/behaviour/components/ReaderSettingExitMode.tsx
 msgid "Open page on exit"
@@ -3047,10 +3418,15 @@ msgstr "Parallel source requests"
 msgid "Password"
 msgstr "Password"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Paste series list"
+msgstr "Paste series list"
+
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "Paused — {count} remaining"
 msgstr "Paused — {count} remaining"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
 #: src/features/migration/Migration.constants.ts
 msgid "Pending…"
 msgstr "Pending…"
@@ -3059,11 +3435,16 @@ msgstr "Pending…"
 msgid "Percentage Tolerance"
 msgstr "Percentage Tolerance"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Pick one source, or multiple sources in priority order."
+msgstr "Pick one source, or multiple sources in priority order."
+
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Pin source"
 msgstr "Pin source"
 
 #: src/base/utils/Languages.ts
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/extension/Extensions.constants.ts
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "Pinned"
@@ -3222,6 +3603,7 @@ msgid "Remind later"
 msgstr "Remind later"
 
 #: src/base/components/settings/DateSetting.tsx
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Remove"
@@ -3262,8 +3644,13 @@ msgstr "Remove selected from the library"
 msgid "Removed non library manga from categories"
 msgstr "Removed non library manga from categories"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Removes trailing markers like #1, #1-12, Issue 5, or Ch. 10 and deduplicates series names."
+msgstr "Removes trailing markers like #1, #1-12, Issue 5, or Ch. 10 and deduplicates series names."
+
 #: src/base/components/buttons/ResetButton.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "Reset"
@@ -3301,6 +3688,7 @@ msgstr "Resume"
 
 #: src/base/components/feedback/EmptyView.tsx
 #: src/base/components/SpinnerImage.tsx
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
 #: src/features/chapter/components/buttons/ChapterDownloadRetryButton.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
@@ -3314,6 +3702,10 @@ msgstr "Retry all"
 #: src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopActions.tsx
 msgid "Retry errored pages"
 msgstr "Retry errored pages"
+
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Retry failed or stopped searches"
+msgstr "Retry failed or stopped searches"
 
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
@@ -3332,6 +3724,10 @@ msgstr "Right to left"
 #: src/features/theme/Themes.ts
 msgid "Rosegold"
 msgstr "Rosegold"
+
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+msgid "Same title"
+msgstr "Same title"
 
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/settings/screens/ImageProcessingSetting.tsx
@@ -3403,10 +3799,16 @@ msgstr "Scroll forward"
 msgid "Search"
 msgstr "Search"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/Migration.constants.ts
 msgid "Search failed"
 msgstr "Search failed"
+
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
+msgid "Search for \"{query}\" failed with error:"
+msgstr "Search for \"{query}\" failed with error:"
 
 #: src/features/library/screens/Library.tsx
 msgid "Search for \"{query}\" globally"
@@ -3422,6 +3824,7 @@ msgid "Search for a ID via \"id:<ID>\" (e.g. \"id:13\")\n"
 msgstr "Search for a ID via \"id:<ID>\" (e.g. \"id:13\")\n"
 "Limit search to your lists via \"my:<Title>\" (e.g. \"my:One Piece\")"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "Search options"
 msgstr "Search options"
@@ -3443,6 +3846,7 @@ msgstr "Search results"
 msgid "Search results will include manga that do not match the current filters"
 msgstr "Search results will include manga that do not match the current filters"
 
+#: src/features/bulkAdd/BulkAdd.constants.ts
 #: src/features/migration/Migration.constants.ts
 msgid "Searching…"
 msgstr "Searching…"
@@ -3464,6 +3868,8 @@ msgstr "See <0>FlareSolverr</0> for information on how to set it up"
 msgid "See the official <0>MUI documentation</0> for how to customize the theme.<1/>The palette API is not supported, you have to use the new <2>color schemes API</2>.<3/><4/>You can use theme creators like <5>MUI Theme Creator</5>, however, you have to adjust the created object according to the new color schemes API.<6/><7/>In case no background is defined, a background will be calculated based on the primary color."
 msgstr "See the official <0>MUI documentation</0> for how to customize the theme.<1/>The palette API is not supported, you have to use the new <2>color schemes API</2>.<3/><4/>You can use theme creators like <5>MUI Theme Creator</5>, however, you have to adjust the created object according to the new color schemes API.<6/><7/>In case no background is defined, a background will be calculated based on the primary color."
 
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 #: src/features/chapter/components/cards/ChapterCard.tsx
 #: src/features/manga/components/cards/MangaCard.tsx
@@ -3473,6 +3879,18 @@ msgstr "See the official <0>MUI documentation</0> for how to customize the theme
 msgid "Select"
 msgstr "Select"
 
+#. placeholder {0}: manga.title
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Select \"{0}\" for \"{entryQuery}\"?"
+msgstr "Select \"{0}\" for \"{entryQuery}\"?"
+
+#. placeholder {0}: manga.title
+#. placeholder {0}: match.title
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Select {0}"
+msgstr "Select {0}"
+
 #: src/features/device/screens/DeviceSetting.tsx
 msgid "Select a device to use its server stored UI settings"
 msgstr "Select a device to use its server stored UI settings"
@@ -3480,6 +3898,7 @@ msgstr "Select a device to use its server stored UI settings"
 #: src/base/collection/components/SelectableCollectionSelectAll.tsx
 #: src/base/collection/components/SelectableCollectionSelectMode.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
+#: src/features/bulkAdd/components/BulkAddEntry.tsx
 msgid "Select all"
 msgstr "Select all"
 
@@ -3495,9 +3914,26 @@ msgstr "Select enabled sources"
 msgid "Select pinned sources"
 msgstr "Select pinned sources"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Select source(s)"
+msgstr "Select source(s)"
+
+#: src/features/bulkAdd/components/BulkAddMatchedEntry.tsx
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "Selected"
 msgstr "Selected"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Selected source"
+msgstr "Selected source"
+
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Selected sources"
+msgstr "Selected sources"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Selected sources (search priority order)"
+msgstr "Selected sources (search priority order)"
 
 #: src/features/reader/filters/settings/components/ReaderSettingSepia.tsx
 msgid "Sepia"
@@ -3506,6 +3942,10 @@ msgstr "Sepia"
 #: src/features/reader/settings/layout/ReaderLayoutSettings.tsx
 msgid "Series settings"
 msgstr "Series settings"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Series titles"
+msgstr "Series titles"
 
 #: src/features/settings/screens/About.tsx
 #: src/features/settings/screens/ServerSettings.tsx
@@ -3585,10 +4025,15 @@ msgstr "Show"
 msgid "Show all duplicated entries in your library"
 msgstr "Show all duplicated entries in your library"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Show all languages"
+msgstr "Show all languages"
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Show continue reading button"
 msgstr "Show continue reading button"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
 #: src/features/manga/components/cards/MangaCard.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -3610,6 +4055,7 @@ msgstr "Show less"
 
 #: src/base/components/feedback/EmptyView.tsx
 #: src/base/components/texts/TextPreview.tsx
+#: src/features/bulkAdd/components/BulkAddDestinationEntry.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
@@ -3684,6 +4130,10 @@ msgstr "Skip filtered chapters"
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsEntries.tsx
 msgid "Skip updating entries"
 msgstr "Skip updating entries"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Slower for large lists; loads author, artist, and latest chapter for candidate matches."
+msgstr "Slower for large lists; loads author, artist, and latest chapter for candidate matches."
 
 #: src/features/reader/settings/behaviour/components/ReaderSettingScrollAmount.tsx
 msgid "Small"
@@ -3777,6 +4227,10 @@ msgstr "Start date"
 msgid "Start migration"
 msgstr "Start migration"
 
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Start new bulk add?"
+msgstr "Start new bulk add?"
+
 #: src/features/manga/components/ContinueReadingTooltip.tsx
 msgid "Start reading\n"
 "#{chapterNumber} — {name}\n"
@@ -3785,6 +4239,7 @@ msgstr "Start reading\n"
 "#{chapterNumber} — {name}\n"
 "{scanlator}"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/migration/screens/MigrationSelectDestinationSources.tsx
 msgid "Start Search"
 msgstr "Start Search"
@@ -3810,6 +4265,7 @@ msgstr "Static navigation"
 msgid "Status"
 msgstr "Status"
 
+#: src/features/bulkAdd/components/BulkAddEntryActions.tsx
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "Stop"
 msgstr "Stop"
@@ -3818,10 +4274,22 @@ msgstr "Stop"
 msgid "Stop global update"
 msgstr "Stop global update"
 
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Stop search"
+msgstr "Stop search"
+
+#: src/features/bulkAdd/BulkAdd.constants.ts
+msgid "Stopped"
+msgstr "Stopped"
+
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopPageScale.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingStretchPage.tsx
 msgid "Stretch small pages"
 msgstr "Stretch small pages"
+
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Strip issue or chapter numbers"
+msgstr "Strip issue or chapter numbers"
 
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/source/browse/components/SourceOptions.tsx
@@ -3913,6 +4381,11 @@ msgstr "Tabs"
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Tap zones"
 msgstr "Tap zones"
+
+#: src/features/bulkAdd/components/BulkAddCategoryDialog.tsx
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "Target categories"
+msgstr "Target categories"
 
 #: src/features/settings/components/images/Processing.tsx
 msgid "Target mode"
@@ -4044,6 +4517,10 @@ msgstr "This is the latest version"
 msgid "This mode is deprecated and will be removed in the future"
 msgstr "This mode is deprecated and will be removed in the future"
 
+#: src/features/bulkAdd/screens/BulkAddSearch.tsx
+msgid "This will clear the current search results and return to the paste screen."
+msgstr "This will clear the current search results and return to the paste screen."
+
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""
 msgstr "This will delete the saved search \"{savedSearch}\""
@@ -4131,6 +4608,10 @@ msgstr "Tracking"
 msgid "Tree Frog Green"
 msgstr "Tree Frog Green"
 
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
+msgid "Try enabling \"Show all languages\" below."
+msgstr "Try enabling \"Show all languages\" below."
+
 #: src/features/settings/screens/ServerSettings.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
 msgid "Type"
@@ -4193,6 +4674,8 @@ msgstr "Unable to load extension stores"
 msgid "Unable to load server settings"
 msgstr "Unable to load server settings"
 
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+#: src/features/bulkAdd/screens/BulkAddSetup.tsx
 #: src/features/migration/screens/MigrationSelectDestinationSources.tsx
 msgid "Unable to load sources"
 msgstr "Unable to load sources"
@@ -4319,6 +4802,11 @@ msgid "Use a custom WebUI.\n"
 "To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
 msgstr "Use a custom WebUI.\n"
 "To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
+
+#. placeholder {0}: selectedMatchesList.length
+#: src/features/bulkAdd/screens/BulkAddManualSearch.tsx
+msgid "Use selected ({0})"
+msgstr "Use selected ({0})"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Use SOCKS proxy"
@@ -4483,6 +4971,10 @@ msgstr "You can also drag and drop the backup file here to restore it"
 #: src/features/category/components/CategorySelect.tsx
 msgid "You don't have any categories yet."
 msgstr "You don't have any categories yet."
+
+#: src/features/bulkAdd/components/BulkAddCategoryDialog.tsx
+msgid "You don't have any custom categories yet. Added series will be placed in the Default category."
+msgstr "You don't have any custom categories yet. Added series will be placed in the Default category."
 
 #: src/features/updates/screens/Updates.tsx
 msgid "You don't have any updates yet."

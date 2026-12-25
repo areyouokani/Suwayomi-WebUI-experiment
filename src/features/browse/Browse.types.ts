@@ -21,4 +21,5 @@ export enum BrowseTab {
     SOURCES = 'sources',
     EXTENSIONS = 'extensions',
     MIGRATE = 'migrate',
+    BULK_ADD = 'bulk-add',
 }
