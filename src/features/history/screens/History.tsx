@@ -6,31 +6,60 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
-import { requestManager } from '@/lib/requests/RequestManager.ts';
-import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
+import { plural } from '@lingui/core/macro';
+import difference from 'lodash/fp/difference';
+import mapValues from 'lodash/fp/mapValues';
+import uniqBy from 'lodash/fp/uniqBy';
+import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
+import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
+import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { StyledGroupedVirtuoso } from '@/base/components/virtuoso/StyledGroupedVirtuoso.tsx';
 import { StyledGroupHeader } from '@/base/components/virtuoso/StyledGroupHeader.tsx';
 import { StyledGroupItemWrapper } from '@/base/components/virtuoso/StyledGroupItemWrapper.tsx';
-import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
-import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
-import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import { ChapterHistoryCard } from '@/features/history/components/ChapterHistoryCard.tsx';
-import { Chapters } from '@/features/chapter/services/Chapters.ts';
-import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
-import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
-import uniqBy from 'lodash/fp/uniqBy';
-import mapValues from 'lodash/fp/mapValues';
 import { epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
-import difference from 'lodash/fp/difference';
+import { Notifications } from '@/base/notification/Notifications.ts';
+import { Chapters } from '@/features/chapter/services/Chapters.ts';
+import { ChapterHistoryCard } from '@/features/history/components/ChapterHistoryCard.tsx';
+import { useHistorySuppressionStore } from '@/features/history/stores/useHistorySuppressionStore.ts';
+import {
+    filterVisibleHistoryEntries,
+    hasReachedClearedHistoryCutoff,
+    toEpochSeconds,
+} from '@/features/history/utils/historySuppression.ts';
+import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
+import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import type { ChapterHistoryListFieldsFragment } from '@/lib/graphql/generated/graphql.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
 
 export const History: React.FC = () => {
     const { t } = useLingui();
 
-    useAppTitle(t`History`);
+    const suppression = useHistorySuppressionStore((state) => state.suppression);
+    const hasLoadedSuppression = useHistorySuppressionStore((state) => state.hasLoaded);
+    const loadSuppression = useHistorySuppressionStore((state) => state.load);
+    const hideChapters = useHistorySuppressionStore((state) => state.hideChapters);
+    const hideManga = useHistorySuppressionStore((state) => state.hideManga);
+    const clearAllHistory = useHistorySuppressionStore((state) => state.clearAll);
+
+    const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+    const [isClearing, setIsClearing] = useState(false);
+
+    useEffect(() => {
+        loadSuppression(true).catch(defaultPromiseErrorHandler('History::loadSuppression'));
+    }, [loadSuppression]);
 
     const {
         data: chapterHistoryData,
@@ -44,12 +73,22 @@ export const History: React.FC = () => {
     const hasNextPage = !!chapterHistoryData?.chapters.pageInfo.hasNextPage;
 
     const allReadEntries = chapterHistoryData?.chapters.nodes ?? STABLE_EMPTY_ARRAY;
-    const readEntries = useMemo(() => uniqBy('mangaId', allReadEntries), [allReadEntries]);
+    const visibleReadEntries = useMemo(
+        () => filterVisibleHistoryEntries(allReadEntries, suppression),
+        [allReadEntries, suppression],
+    );
+    const readEntries = useMemo(() => uniqBy('mangaId', visibleReadEntries), [visibleReadEntries]);
+
+    const reachedClearedCutoff = useMemo(
+        () => hasReachedClearedHistoryCutoff(allReadEntries, suppression.clearedBefore),
+        [allReadEntries, suppression.clearedBefore],
+    );
+    const canLoadMore = hasNextPage && !reachedClearedCutoff;
 
     const [prevReadEntriesLength, setPrevReadEntriesLength] = useState(0);
 
     const [lastReadEntriesByGroup, otherEntriesByMangaByGroup] = useMemo(() => {
-        const groupedEntries = Chapters.groupByDate(allReadEntries, 'lastReadAt');
+        const groupedEntries = Chapters.groupByDate(visibleReadEntries, 'lastReadAt');
 
         const mangaIdByGroup = mapValues(
             (groupEntries) => uniqBy('mangaId', groupEntries).map((entry) => entry.mangaId),
@@ -94,9 +133,10 @@ export const History: React.FC = () => {
         );
 
         return [Object.entries(lastReadEntryByGroup), remainingEntriesByMangaByGroup];
-    }, [allReadEntries]);
+    }, [visibleReadEntries]);
 
-    const filteredOutAllItemsOfFetchedPage = allReadEntries.length > 0 && readEntries.length === prevReadEntriesLength;
+    const filteredOutAllItemsOfFetchedPage =
+        allReadEntries.length > 0 && readEntries.length === prevReadEntriesLength && canLoadMore;
 
     const lastReadEntriesGroupCounts = useMemo(
         () => lastReadEntriesByGroup.flatMap((entriesByGroup) => entriesByGroup[VirtuosoUtil.ITEMS].length),
@@ -114,20 +154,94 @@ export const History: React.FC = () => {
     );
 
     const loadMore = useCallback(() => {
-        if (!hasNextPage) {
+        if (!canLoadMore) {
             return;
         }
 
         fetchMore({ variables: { offset: allReadEntries.length } }).then(() =>
             setPrevReadEntriesLength(readEntries.length),
         );
-    }, [hasNextPage, allReadEntries.length, readEntries.length]);
+    }, [canLoadMore, allReadEntries.length, readEntries.length, fetchMore]);
 
     useEffect(() => {
-        if (filteredOutAllItemsOfFetchedPage && hasNextPage && !isLoading) {
+        if (filteredOutAllItemsOfFetchedPage && canLoadMore && !isLoading) {
             loadMore();
         }
-    }, [filteredOutAllItemsOfFetchedPage, isLoading, hasNextPage, loadMore]);
+    }, [filteredOutAllItemsOfFetchedPage, isLoading, canLoadMore, loadMore]);
+
+    const handleRemoveEntries = useCallback(
+        (entries: readonly ChapterHistoryListFieldsFragment[]) => {
+            if (!entries.length) {
+                return;
+            }
+            hideChapters(entries)
+                .then(() => {
+                    Notifications.info(
+                        plural(entries.length, {
+                            one: 'Removed entry from history',
+                            other: 'Removed # entries from history',
+                        }),
+                    );
+                })
+                .catch((err) => {
+                    Notifications.error(t`Failed to remove from history`, getErrorMessage(err));
+                });
+        },
+        [hideChapters, t],
+    );
+
+    const handleRemoveSeries = useCallback(
+        (mangaId: number, mangaTitle: string) => {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const mangaEntries = allReadEntries.filter((entry) => entry.mangaId === mangaId);
+            const maxReadAt = mangaEntries.reduce(
+                (max, entry) => Math.max(max, toEpochSeconds(entry.lastReadAt)),
+                nowSec,
+            );
+            const chapterIds = mangaEntries.map((entry) => entry.id);
+
+            hideManga(mangaId, maxReadAt, chapterIds)
+                .then(() => {
+                    Notifications.info(t`Removed "${mangaTitle}" from history`);
+                })
+                .catch((err) => {
+                    Notifications.error(t`Failed to remove from history`, getErrorMessage(err));
+                });
+        },
+        [allReadEntries, hideManga, t],
+    );
+
+    const handleConfirmClearAll = useCallback(async () => {
+        setIsClearing(true);
+        try {
+            await clearAllHistory(allReadEntries);
+            setIsClearDialogOpen(false);
+            Notifications.info(t`Reading history cleared`);
+        } catch (err) {
+            Notifications.error(t`Failed to clear history`, getErrorMessage(err));
+        } finally {
+            setIsClearing(false);
+        }
+    }, [allReadEntries, clearAllHistory, t]);
+
+    const canClearHistory = visibleReadEntries.length > 0 && !isClearing;
+
+    useAppTitleAndAction(
+        t`History`,
+        <CustomTooltip title={t`Clear history`} disabled={!canClearHistory}>
+            <span>
+                <IconButton
+                    color="inherit"
+                    aria-label={t`Clear history`}
+                    disabled={!canClearHistory}
+                    onClick={() => setIsClearDialogOpen(true)}
+                >
+                    <DeleteSweepIcon />
+                </IconButton>
+            </span>
+        </CustomTooltip>,
+        [t, canClearHistory],
+    );
 
     if (error) {
         return (
@@ -139,38 +253,68 @@ export const History: React.FC = () => {
         );
     }
 
+    if (!hasLoadedSuppression) {
+        return <LoadingPlaceholder />;
+    }
+
     if (!isLoading && readEntries.length === 0) {
         return <EmptyViewAbsoluteCentered message={t`You have not read any series yet.`} />;
     }
 
     return (
-        <StyledGroupedVirtuoso
-            persistKey="history"
-            components={{
-                Footer: () => (isLoading ? <LoadingPlaceholder usePadding /> : null),
-            }}
-            endReached={loadMore}
-            groupCounts={lastReadEntriesGroupCounts}
-            groupContent={(index) => (
-                <StyledGroupHeader isFirstItem={index === 0}>
-                    <Typography variant="h5" component="h2">
-                        {lastReadEntriesByGroup[index][VirtuosoUtil.GROUP]}
+        <>
+            <StyledGroupedVirtuoso
+                persistKey="history"
+                components={{
+                    Footer: () => (isLoading ? <LoadingPlaceholder usePadding /> : null),
+                }}
+                endReached={loadMore}
+                groupCounts={lastReadEntriesGroupCounts}
+                groupContent={(index) => (
+                    <StyledGroupHeader isFirstItem={index === 0}>
+                        <Typography variant="h5" component="h2">
+                            {lastReadEntriesByGroup[index][VirtuosoUtil.GROUP]}
+                        </Typography>
+                    </StyledGroupHeader>
+                )}
+                computeItemKey={computeLastReadEntryItemKey}
+                itemContent={(index) => (
+                    <StyledGroupItemWrapper>
+                        <ChapterHistoryCard
+                            chapter={lastReadEntries[index]}
+                            otherChapters={
+                                otherEntriesByMangaByGroup[
+                                    getDateString(epochToDate(Number(lastReadEntries[index].lastReadAt)))
+                                ][lastReadEntries[index].mangaId]
+                            }
+                            onRemoveEntries={handleRemoveEntries}
+                            onRemoveSeries={handleRemoveSeries}
+                        />
+                    </StyledGroupItemWrapper>
+                )}
+            />
+
+            <Dialog
+                open={isClearDialogOpen}
+                onClose={() => !isClearing && setIsClearDialogOpen(false)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>{t`Clear reading history?`}</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2">
+                        {t`This will remove all entries from your reading history. Your read chapters, bookmarks, and downloads will not be affected.`}
                     </Typography>
-                </StyledGroupHeader>
-            )}
-            computeItemKey={computeLastReadEntryItemKey}
-            itemContent={(index) => (
-                <StyledGroupItemWrapper>
-                    <ChapterHistoryCard
-                        chapter={lastReadEntries[index]}
-                        otherChapters={
-                            otherEntriesByMangaByGroup[
-                                getDateString(epochToDate(Number(lastReadEntries[index].lastReadAt)))
-                            ][lastReadEntries[index].mangaId]
-                        }
-                    />
-                </StyledGroupItemWrapper>
-            )}
-        />
+                </DialogContent>
+                <DialogActions>
+                    <Button disabled={isClearing} onClick={() => setIsClearDialogOpen(false)}>
+                        {t`Cancel`}
+                    </Button>
+                    <Button color="error" variant="contained" disabled={isClearing} onClick={handleConfirmClearAll}>
+                        {t`Clear history`}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </>
     );
 };
