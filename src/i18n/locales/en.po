@@ -35,6 +35,11 @@ msgstr "{0, plural, one {# Chapter} other {# Chapters}}"
 msgid "{0, plural, one {# day} other {# days}}"
 msgstr "{0, plural, one {# day} other {# days}}"
 
+#. placeholder {0}: stats.directSubfolderCount
+#: src/features/folders/components/FolderCard.tsx
+msgid "{0, plural, one {# folder} other {# folders}}"
+msgstr "{0, plural, one {# folder} other {# folders}}"
+
 #. placeholder {0}: selectedItemIds.length
 #: src/features/library/screens/Library.tsx
 msgid "{0, plural, one {# manga} other {# manga}}"
@@ -51,6 +56,16 @@ msgstr "{0, plural, one {# minute} other {# minutes}}"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "{0, plural, one {# second} other {# seconds}}"
 msgstr "{0, plural, one {# second} other {# seconds}}"
+
+#. placeholder {0}: selectedIds.length
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "{0, plural, one {# selected} other {# selected}}"
+msgstr "{0, plural, one {# selected} other {# selected}}"
+
+#. placeholder {0}: stats.recursiveSeriesCount
+#: src/features/folders/components/FolderCard.tsx
+msgid "{0, plural, one {# series} other {# series}}"
+msgstr "{0, plural, one {# series} other {# series}}"
 
 #. placeholder {0}: serverSettings.maxSourcesInParallel
 #: src/features/browse/screens/BrowseSettings.tsx
@@ -116,10 +131,30 @@ msgstr "{0, plural, one {1 searching} other {# searching}}"
 msgid "{0, plural, one {Could not reorder download} other {Could not reorder downloads}}"
 msgstr "{0, plural, one {Could not reorder download} other {Could not reorder downloads}}"
 
+#. placeholder {0}: sidecar.folders.length
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "{0, plural, one {Generated # folder preview (server categories untouched)} other {Generated # folders preview (server categories untouched)}}"
+msgstr "{0, plural, one {Generated # folder preview (server categories untouched)} other {Generated # folders preview (server categories untouched)}}"
+
+#. placeholder {0}: mangas.length
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "{0, plural, one {Organize # series} other {Organize # series}}"
+msgstr "{0, plural, one {Organize # series} other {Organize # series}}"
+
+#. placeholder {0}: selectedIds.length
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "{0, plural, one {Prune # entry} other {Prune # entries}}"
+msgstr "{0, plural, one {Prune # entry} other {Prune # entries}}"
+
 #. placeholder {0}: autoScroll.value
 #: src/features/reader/auto-scroll/settings/quick-setting/ReaderNavBarDesktopAutoScroll.tsx
 msgid "{0, plural, one {Second} other {Seconds}}"
 msgstr "{0, plural, one {Second} other {Seconds}}"
+
+#. placeholder {0}: selectedCategory.name
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "{0} (Category root)"
+msgstr "{0} (Category root)"
 
 #. placeholder {0}: searchProgress.completed
 #. placeholder {1}: searchProgress.total
@@ -133,6 +168,12 @@ msgstr "{0} / {1}"
 #: src/features/migration/screens/MigrationExecute.tsx
 msgid "{0} / {1}{2}"
 msgstr "{0} / {1}{2}"
+
+#. placeholder {0}: validation.data.folders.length
+#. placeholder {1}: validation.data.items.length
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "{0} folders and {1} series assignments ready to import"
+msgstr "{0} folders and {1} series assignments ready to import"
 
 #. placeholder {0}: updateStatus.progress
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
@@ -317,6 +358,10 @@ msgstr "{currentAutoUpdateIntervalHours}h"
 msgid "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "{dormantCount, plural, one {# dormant} other {# dormant}}"
+msgstr "{dormantCount, plural, one {# dormant} other {# dormant}}"
+
 #: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{entryCount, plural, one {in # entry} other {in # entries}}"
 msgstr "{entryCount, plural, one {in # entry} other {in # entries}}"
@@ -350,6 +395,10 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
+
+#: src/features/folders/components/MoveFolderDialog.tsx
+msgid "{targetCategoryName} (Top level)"
+msgstr "{targetCategoryName} (Top level)"
 
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -394,6 +443,10 @@ msgstr "Aborted"
 #: src/features/settings/screens/About.tsx
 msgid "About"
 msgstr "About"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Accent color (optional)"
+msgstr "Accent color (optional)"
 
 #: src/features/device/screens/DeviceSetting.tsx
 msgid "Active device"
@@ -471,6 +524,19 @@ msgstr "Age rating"
 msgid "All"
 msgstr "All"
 
+#. placeholder {0}: preview.items.length
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "All ({0})"
+msgstr "All ({0})"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "All folder series resolved cleanly in their target categories."
+msgstr "All folder series resolved cleanly in their target categories."
+
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "All series stay in this category as unfiled entries."
+msgstr "All series stay in this category as unfiled entries."
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Allow deleting bookmarked chapters"
 msgstr "Allow deleting bookmarked chapters"
@@ -479,10 +545,34 @@ msgstr "Allow deleting bookmarked chapters"
 msgid "Alpha"
 msgstr "Alpha"
 
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Alphabetical"
+msgstr "Alphabetical"
+
+#. placeholder {0}: selectedCategory.name
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Also moves selected series to the \"{0}\" category."
+msgstr "Also moves selected series to the \"{0}\" category."
+
+#. placeholder {0}: selectedCategory.name
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Also moves this series to the \"{0}\" category."
+msgstr "Also moves this series to the \"{0}\" category."
+
 #. placeholder {0}: tracker.name
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Also remove from {0}"
 msgstr "Also remove from {0}"
+
+#. placeholder {0}: entry.candidates.length
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Ambiguous ({0})"
+msgstr "Ambiguous ({0})"
+
+#. placeholder {0}: preview.stats.ambiguousItems
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Ambiguous: {0}"
+msgstr "Ambiguous: {0}"
 
 #: src/features/category/components/CategorySelect.tsx
 msgid "An entry can not be in the Default category and other categories at the same time"
@@ -540,6 +630,10 @@ msgstr "Author"
 #: src/features/reader/settings/general/components/ReaderSettingBackgroundColor.tsx
 msgid "Auto"
 msgstr "Auto"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Auto (folder preview)"
+msgstr "Auto (folder preview)"
 
 #: src/features/downloads/components/DownloadAheadSetting.tsx
 msgid "Auto download while reading"
@@ -790,6 +884,13 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+#: src/features/folders/components/DeleteFolderDialog.tsx
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+#: src/features/folders/components/MoveFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
+#: src/features/folders/components/PruneDormantDialog.tsx
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -822,13 +923,29 @@ msgstr "Cancel downloads of selected"
 msgid "Cancelled"
 msgstr "Cancelled"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Card deck"
+msgstr "Card deck"
+
 #: src/features/backup/Backup.constants.ts
 #: src/features/library/screens/LibrarySettings.tsx
 #: src/features/settings/screens/More.tsx
 msgid "Categories"
 msgstr "Categories"
 
+#. placeholder {0}: preview.stats.missingCategories
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Categories missing: {0}"
+msgstr "Categories missing: {0}"
+
+#. placeholder {0}: preview.stats.resolvedCategories
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Categories resolved: {0}"
+msgstr "Categories resolved: {0}"
+
 #: src/features/category/components/CategoriesInclusionSetting.tsx
+#: src/features/folders/components/MoveFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
 msgid "Category"
 msgstr "Category"
@@ -837,9 +954,26 @@ msgstr "Category"
 msgid "Category Name"
 msgstr "Category Name"
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "category root (unfiled)"
+msgstr "category root (unfiled)"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Category root (Unfiled)"
+msgstr "Category root (Unfiled)"
+
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Category selection dialog"
 msgstr "Category selection dialog"
+
+#. placeholder {0}: selectedCategory.name
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Category: {0}"
+msgstr "Category: {0}"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Category: {categoryName}"
+msgstr "Category: {categoryName}"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "CBZ MIME-Type"
@@ -929,15 +1063,28 @@ msgstr "Checking for authentication…"
 msgid "Checking for update"
 msgstr "Checking for update"
 
+#: src/features/folders/components/MoveFolderDialog.tsx
+msgid "Choose a new parent folder inside \"{targetCategoryName}\"."
+msgstr "Choose a new parent folder inside \"{targetCategoryName}\"."
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Choose JSON file"
+msgstr "Choose JSON file"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Choose the order in which chapters are displayed."
 msgstr "Choose the order in which chapters are displayed."
+
+#: src/features/folders/components/MoveFolderDialog.tsx
+msgid "Choose where to place this folder inside \"{targetCategoryName}\". Its {subtreeFolderCount} folder(s) and all filed series move with it."
+msgstr "Choose where to place this folder inside \"{targetCategoryName}\". Its {subtreeFolderCount} folder(s) and all filed series move with it."
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Cleanup database"
 msgstr "Cleanup database"
 
 #: src/base/collection/components/SelectableCollectionSelectAll.tsx
+#: src/features/folders/components/PruneDormantDialog.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -977,6 +1124,7 @@ msgstr "Client data"
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
 msgstr "Close"
@@ -984,6 +1132,10 @@ msgstr "Close"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Cloudflare bypass"
 msgstr "Cloudflare bypass"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Color {swatch}"
+msgstr "Color {swatch}"
 
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Color filter blend mode"
@@ -999,6 +1151,10 @@ msgstr "Comfortable grid"
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-comic"
 msgstr "Comic"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Comic stack"
+msgstr "Comic stack"
 
 #: src/base/components/GridLayouts.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -1016,6 +1172,10 @@ msgstr "Completed"
 #: src/features/settings/components/images/Processing.tsx
 msgid "Compression level"
 msgstr "Compression level"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Confirm import"
+msgstr "Confirm import"
 
 #: src/features/settings/components/images/Processing.tsx
 msgid "Connect timeout"
@@ -1226,6 +1386,10 @@ msgstr "Could not remove non library manga from categories"
 msgid "Could not reset filters"
 msgstr "Could not reset filters"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Could not resolve against server ({resolutionError}). Raw sidecar entries can still be imported."
+msgstr "Could not resolve against server ({resolutionError}). Raw sidecar entries can still be imported."
+
 #: src/features/backup/screens/Backup.tsx
 msgid "Could not restore backup"
 msgstr "Could not restore backup"
@@ -1294,11 +1458,21 @@ msgstr "Could not update WebUI"
 msgid "Could not validate backup"
 msgstr "Could not validate backup"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Cover grid"
+msgstr "Cover grid"
+
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/device/screens/DeviceSetting.tsx
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 msgid "Create"
 msgstr "Create"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Create a subfolder or use \"Move to Folder…\" on any series in this category."
+msgstr "Create a subfolder or use \"Move to Folder…\" on any series in this category."
 
 #: src/features/backup/screens/Backup.tsx
 msgid "Create backup"
@@ -1477,6 +1651,20 @@ msgstr "Delete downloaded"
 msgid "Delete finished chapters while reading"
 msgstr "Delete finished chapters while reading"
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+#: src/features/folders/components/FolderCard.tsx
+msgid "Delete folder"
+msgstr "Delete folder"
+
+#. placeholder {0}: folder.name
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Delete folder \"{0}\""
+msgstr "Delete folder \"{0}\""
+
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Delete folder and all subfolders"
+msgstr "Delete folder and all subfolders"
+
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "Delete search"
 msgstr "Delete search"
@@ -1490,15 +1678,27 @@ msgstr "Delete selected"
 msgid "Deleted theme \"{0}\""
 msgstr "Deleted theme \"{0}\""
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Deleting a folder is non-destructive and never removes any series from your Suwayomi library or categories."
+msgstr "Deleting a folder is non-destructive and never removes any series from your Suwayomi library or categories."
+
 #. placeholder {0}: theme.getName()
 #: src/features/theme/components/ThemeList.tsx
 msgid "Deleting theme \"{0}\"…"
 msgstr "Deleting theme \"{0}\"…"
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Deleting…"
+msgstr "Deleting…"
+
 #: src/features/migration/Migration.constants.ts
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Descending"
 msgstr "Descending"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Description (optional)"
+msgstr "Description (optional)"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
 #: src/features/manga/components/MangaOptionButton.tsx
@@ -1576,6 +1776,19 @@ msgstr "Don't show this dialog again"
 msgid "Done"
 msgstr "Done"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Dormant"
+msgstr "Dormant"
+
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "Dormant folder entries in \"{categoryName}\""
+msgstr "Dormant folder entries in \"{categoryName}\""
+
+#. placeholder {0}: preview.stats.dormantItems
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Dormant: {0}"
+msgstr "Dormant: {0}"
+
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Double page"
 msgstr "Double page"
@@ -1646,6 +1859,11 @@ msgstr "Downloads"
 msgid "Drag to prioritize"
 msgstr "Drag to prioritize"
 
+#. placeholder {0}: manga.title
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Drag to reorder {0}"
+msgstr "Drag to reorder {0}"
+
 #: src/features/theme/Themes.ts
 msgid "Dune"
 msgstr "Dune"
@@ -1662,6 +1880,10 @@ msgstr "Duplicated entries"
 #: src/features/settings/screens/Appearance.tsx
 msgid "Dynamic theme colors on manga page"
 msgstr "Dynamic theme colors on manga page"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "e.g. Batman, Krakoa Era, One-Shots"
+msgstr "e.g. Batman, Krakoa Era, One-Shots"
 
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Edge"
@@ -1682,6 +1904,11 @@ msgstr "Edit categories"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "Edit category"
 msgstr "Edit category"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+#: src/features/folders/components/FolderCard.tsx
+msgid "Edit folder"
+msgstr "Edit folder"
 
 #: src/features/manga/components/MangaToolbarMenu.tsx
 msgid "Edit manga categories"
@@ -1816,6 +2043,14 @@ msgstr "Exit to manga page"
 msgid "Exit to previous page"
 msgstr "Exit to previous page"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Export folders JSON"
+msgstr "Export folders JSON"
+
+#: src/features/folders/components/FolderCard.tsx
+msgid "Export JSON"
+msgstr "Export JSON"
+
 #: src/features/browse/screens/Browse.tsx
 msgid "Extension"
 msgstr "Extension"
@@ -1837,9 +2072,42 @@ msgstr "Extension stores"
 msgid "Failed to connect to KOReader Sync server."
 msgstr "Failed to connect to KOReader Sync server."
 
+#: src/features/folders/components/LibraryFolderSection.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Failed to create folder"
+msgstr "Failed to create folder"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to delete folder"
+msgstr "Failed to delete folder"
+
 #: src/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx
 msgid "Failed to disconnect from KOReader Sync server."
 msgstr "Failed to disconnect from KOReader Sync server."
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to export folder"
+msgstr "Failed to export folder"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to export folders"
+msgstr "Failed to export folders"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Failed to import folders"
+msgstr "Failed to import folders"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to move folder"
+msgstr "Failed to move folder"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to prune dormant entries"
+msgstr "Failed to prune dormant entries"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Failed to read JSON file"
+msgstr "Failed to read JSON file"
 
 #: src/features/backup/screens/Backup.tsx
 #: src/features/browse/extensions/Extensions.tsx
@@ -1874,6 +2142,22 @@ msgstr "Failed to disconnect from KOReader Sync server."
 #: src/features/tracker/screens/TrackingSettings.tsx
 msgid "Failed to save changes"
 msgstr "Failed to save changes"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to save series order"
+msgstr "Failed to save series order"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Failed to scan server categories"
+msgstr "Failed to scan server categories"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Failed to update folder"
+msgstr "Failed to update folder"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Failed to update folders"
+msgstr "Failed to update folders"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Features and changes in this version might not be completely ready yet and can cause bugs.\n"
@@ -1977,9 +2261,66 @@ msgstr "Flaresolverr setup confirmation"
 msgid "FlareSolverr will automatically rotate expired sessions based on the TTL provided in minutes"
 msgstr "FlareSolverr will automatically rotate expired sessions based on the TTL provided in minutes"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Flat view"
+msgstr "Flat view"
+
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Flavor"
 msgstr "Flavor"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Folder assignments updated"
+msgstr "Folder assignments updated"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Folder breadcrumb"
+msgstr "Folder breadcrumb"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Folder cover"
+msgstr "Folder cover"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Folder cover style"
+msgstr "Folder cover style"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Folder created"
+msgstr "Folder created"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Folder deleted"
+msgstr "Folder deleted"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Folder exported"
+msgstr "Folder exported"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Folder moved"
+msgstr "Folder moved"
+
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Folder name"
+msgstr "Folder name"
+
+#: src/features/folders/components/FolderCard.tsx
+msgid "Folder options"
+msgstr "Folder options"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Folder updated"
+msgstr "Folder updated"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Folder: {folderName}"
+msgstr "Folder: {folderName}"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Folders exported"
+msgstr "Folders exported"
 
 #: src/features/theme/Themes.ts
 msgid "Forest Dew"
@@ -2005,6 +2346,10 @@ msgstr "Fuzzy search"
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "General"
 msgstr "General"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Generated from \"/\" category names"
+msgstr "Generated from \"/\" category names"
 
 #: src/features/settings/screens/About.tsx
 msgid "GitHub Server"
@@ -2168,6 +2513,24 @@ msgstr "Image serve processing"
 msgid "Images"
 msgstr "Images"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Import folders JSON"
+msgstr "Import folders JSON"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Import Folders JSON"
+msgstr "Import Folders JSON"
+
+#. placeholder {0}: result.importedFolderCount
+#. placeholder {1}: result.importedItemCount
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Imported {0} folders and {1} assignments"
+msgstr "Imported {0} folders and {1} assignments"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Importing…"
+msgstr "Importing…"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Improves performance, but may cause issues for some installations where data cannot be read from the database"
 msgstr "Improves performance, but may cause issues for some installations where data cannot be read from the database"
@@ -2187,6 +2550,10 @@ msgstr "In Library"
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Include"
 msgstr "Include"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Include subfolders"
+msgstr "Include subfolders"
 
 #: src/features/backup/screens/Backup.tsx
 #: src/features/category/components/CategoriesInclusionSetting.tsx
@@ -2282,6 +2649,10 @@ msgstr "Invert tap zones"
 msgid "IP"
 msgstr "IP"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Issues ({issueCount})"
+msgstr "Issues ({issueCount})"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "item"
 msgstr "item"
@@ -2318,6 +2689,10 @@ msgstr "Keep remote"
 msgid "Keep screen on"
 msgstr "Keep screen on"
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Keep subfolders and move contents to {parentTargetLabel}"
+msgstr "Keep subfolders and move contents to {parentTargetLabel}"
+
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Keybinds"
 msgstr "Keybinds"
@@ -2347,6 +2722,10 @@ msgstr "Language with code: {code}"
 msgid "Large"
 msgstr "Large"
 
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Last created"
+msgstr "Last created"
+
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Last read chapter"
 msgstr "Last read chapter"
@@ -2358,6 +2737,10 @@ msgstr "Last sync: {syncDate}"
 #: src/features/updates/screens/Updates.tsx
 msgid "Last update: {date}"
 msgstr "Last update: {date}"
+
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Last updated"
+msgstr "Last updated"
 
 #: src/base/utils/Languages.ts
 #: src/features/extension/Extensions.constants.ts
@@ -2482,6 +2865,10 @@ msgstr "Local source guide"
 msgid "Local source location"
 msgstr "Local source location"
 
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+msgid "Location: {locationPath}"
+msgstr "Location: {locationPath}"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Log file cleanup"
 msgstr "Log file cleanup"
@@ -2572,6 +2959,10 @@ msgstr "Manhwa"
 msgid "Manual migration search for \"{title}\""
 msgstr "Manual migration search for \"{title}\""
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Manual order"
+msgstr "Manual order"
+
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
@@ -2637,6 +3028,10 @@ msgstr "Medium"
 #: src/features/reader/tap-zones/ReaderTapZone.constants.ts
 msgid "Menu"
 msgstr "Menu"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Merge with existing local folders"
+msgstr "Merge with existing local folders"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Merging"
@@ -2707,7 +3102,13 @@ msgstr "Minute"
 msgid "Misc"
 msgstr "Misc"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Missing"
+msgstr "Missing"
+
 #. placeholder {0}: entry.missingChapters
+#. placeholder {0}: preview.stats.missingItems
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx
 msgid "Missing: {0}"
 msgstr "Missing: {0}"
@@ -2729,6 +3130,34 @@ msgstr "More"
 msgid "Mountain Sunset"
 msgstr "Mountain Sunset"
 
+#: src/features/folders/components/MoveFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Move"
+msgstr "Move"
+
+#. placeholder {0}: manga.title
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Move {0} down"
+msgstr "Move {0} down"
+
+#. placeholder {0}: manga.title
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Move {0} up"
+msgstr "Move {0} up"
+
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#. placeholder {0}: folder.name
+#: src/features/folders/components/MoveFolderDialog.tsx
+msgid "Move folder \"{0}\""
+msgstr "Move folder \"{0}\""
+
+#: src/features/folders/components/FolderCard.tsx
+msgid "Move folder…"
+msgstr "Move folder…"
+
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 msgid "Move series to bottom"
 msgstr "Move series to bottom"
@@ -2741,9 +3170,34 @@ msgstr "Move series to top"
 msgid "Move to bottom"
 msgstr "Move to bottom"
 
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Move to Folder"
+msgstr "Move to Folder"
+
+#: src/features/manga/components/MangaActionMenuItems.tsx
+#: src/features/manga/components/MangaToolbarMenu.tsx
+msgid "Move to Folder…"
+msgstr "Move to Folder…"
+
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 msgid "Move to top"
 msgstr "Move to top"
+
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Move up"
+msgstr "Move up"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Moved to category root"
+msgstr "Moved to category root"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Moved to folder"
+msgstr "Moved to folder"
+
+#: src/features/folders/components/MoveFolderDialog.tsx
+msgid "Moving…"
+msgstr "Moving…"
 
 #: src/base/utils/Languages.ts
 #: src/features/extension/Extensions.constants.ts
@@ -2768,6 +3222,21 @@ msgstr "Never"
 msgid "New category"
 msgstr "New category"
 
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+#: src/features/folders/components/LibraryFolderBar.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "New folder"
+msgstr "New folder"
+
+#: src/features/folders/components/FolderCard.tsx
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "New subfolder"
+msgstr "New subfolder"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "New subfolder inside selected"
+msgstr "New subfolder inside selected"
+
 #: src/features/reader/tap-zones/ReaderTapZone.constants.ts
 msgid "Next"
 msgstr "Next"
@@ -2786,6 +3255,10 @@ msgstr "Next page"
 msgid "Next:"
 msgstr "Next:"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "No categories containing \"/\" path separators were found"
+msgstr "No categories containing \"/\" path separators were found"
+
 #: src/features/chapter/components/ChapterList.tsx
 msgid "No chapters found"
 msgstr "No chapters found"
@@ -2794,9 +3267,17 @@ msgstr "No chapters found"
 msgid "No chapters matching filter"
 msgstr "No chapters matching filter"
 
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "No dormant folder entries in this category."
+msgstr "No dormant folder entries in this category."
+
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "No downloads"
 msgstr "No downloads"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "No folders in this category yet. Create one below."
+msgstr "No folders in this category yet. Create one below."
 
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/manga/components/MangaGrid.tsx
@@ -2813,6 +3294,10 @@ msgstr "No manga matches this filter"
 #: src/features/migration/Migration.constants.ts
 msgid "No match found"
 msgstr "No match found"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "No nested folder paths could be generated from category names"
+msgstr "No nested folder paths could be generated from category names"
 
 #: src/features/reader/viewer/ReaderChapterViewer.tsx
 msgid "No pages found"
@@ -2833,6 +3318,7 @@ msgstr "No sources installed"
 #: src/features/backup/Backup.utils.ts
 #: src/features/category/components/CategoriesInclusionSetting.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsEntries.tsx
 #: src/features/settings/Settings.constants.ts
@@ -2958,6 +3444,10 @@ msgstr "Open"
 msgid "Open discord"
 msgstr "Open discord"
 
+#: src/features/folders/components/FolderCard.tsx
+msgid "Open folder"
+msgstr "Open folder"
+
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/reader/overlay/mobile/ReaderOverlayHeaderMobile.tsx
@@ -2999,9 +3489,18 @@ msgstr "Options"
 msgid "or"
 msgstr "or"
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Or paste schemaVersion: 1 folders JSON sidecar"
+msgstr "Or paste schemaVersion: 1 folders JSON sidecar"
+
 #: src/features/theme/Themes.ts
 msgid "Orange Juice"
 msgstr "Orange Juice"
+
+#. placeholder {0}: singleManga.seriesTitle
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Organize \"{0}\""
+msgstr "Organize \"{0}\""
 
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Original size"
@@ -3042,6 +3541,10 @@ msgstr "Page: {page}/{0}"
 msgid "Parallel source requests"
 msgstr "Parallel source requests"
 
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "parent folder"
+msgstr "parent folder"
+
 #: src/base/components/inputs/PasswordTextField.tsx
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Password"
@@ -3059,15 +3562,25 @@ msgstr "Pending…"
 msgid "Percentage Tolerance"
 msgstr "Percentage Tolerance"
 
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Pin folder to top"
+msgstr "Pin folder to top"
+
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Pin source"
 msgstr "Pin source"
 
 #: src/base/utils/Languages.ts
 #: src/features/extension/Extensions.constants.ts
+#: src/features/folders/components/MoveFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "Pinned"
 msgstr "Pinned"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+msgid "Place in multiple folders"
+msgstr "Place in multiple folders"
 
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Popular"
@@ -3132,6 +3645,14 @@ msgstr "Progress bar style"
 msgid "Prompt"
 msgstr "Prompt"
 
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Pruned {removed} dormant folder entries"
+msgstr "Pruned {removed} dormant folder entries"
+
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "Pruning…"
+msgstr "Pruning…"
+
 #: src/features/manga/Manga.constants.ts
 msgid "Publishing finished"
 msgstr "Publishing finished"
@@ -3191,6 +3712,10 @@ msgstr "Recently added"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Recently read"
 msgstr "Recently read"
+
+#: src/features/folders/components/DeleteFolderDialog.tsx
+msgid "Recommended — preserves nested subfolders and series organization."
+msgstr "Recommended — preserves nested subfolders and series organization."
 
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 msgid "Record keybind"
@@ -3262,6 +3787,19 @@ msgstr "Remove selected from the library"
 msgid "Removed non library manga from categories"
 msgstr "Removed non library manga from categories"
 
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Reorder"
+msgstr "Reorder"
+
+#. placeholder {0}: folder.name
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Reorder series in \"{0}\""
+msgstr "Reorder series in \"{0}\""
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Replace all local folders"
+msgstr "Replace all local folders"
+
 #: src/base/components/buttons/ResetButton.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
@@ -3274,6 +3812,14 @@ msgstr "Reset"
 #: src/base/components/settings/TimeSetting.tsx
 msgid "Reset to Default"
 msgstr "Reset to Default"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Resolved"
+msgstr "Resolved"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Resolving categories and series against server…"
+msgstr "Resolving categories and series against server…"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Response fallback"
@@ -3315,6 +3861,10 @@ msgstr "Retry all"
 msgid "Retry errored pages"
 msgstr "Retry errored pages"
 
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Reverse sort order"
+msgstr "Reverse sort order"
+
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
 msgid "Right"
@@ -3333,6 +3883,8 @@ msgstr "Right to left"
 msgid "Rosegold"
 msgstr "Rosegold"
 
+#: src/features/folders/components/CreateOrEditFolderDialog.tsx
+#: src/features/folders/components/MoveToFolderDialog.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/settings/screens/ImageProcessingSetting.tsx
 #: src/features/theme/components/CreateThemeDialog.tsx
@@ -3352,6 +3904,10 @@ msgstr "Save current search"
 msgid "Save dynamic color theme"
 msgstr "Save dynamic color theme"
 
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Save order"
+msgstr "Save order"
+
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "Save search"
 msgstr "Save search"
@@ -3360,9 +3916,18 @@ msgstr "Save search"
 msgid "Saved theme changes"
 msgstr "Saved theme changes"
 
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Saving enables manual order for this folder across all devices."
+msgstr "Saving enables manual order for this folder across all devices."
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saving theme changes…"
 msgstr "Saving theme changes…"
+
+#: src/features/folders/components/MoveToFolderDialog.tsx
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Saving…"
+msgstr "Saving…"
 
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopPageScale.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingPageScaleMode.tsx
@@ -3372,6 +3937,10 @@ msgstr "Scale type"
 #: src/features/chapter/components/ChapterExcludeSanlatorsFilter.tsx
 msgid "Scanlator"
 msgstr "Scanlator"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Scanning…"
+msgstr "Scanning…"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Schema"
@@ -3464,6 +4033,10 @@ msgstr "See <0>FlareSolverr</0> for information on how to set it up"
 msgid "See the official <0>MUI documentation</0> for how to customize the theme.<1/>The palette API is not supported, you have to use the new <2>color schemes API</2>.<3/><4/>You can use theme creators like <5>MUI Theme Creator</5>, however, you have to adjust the created object according to the new color schemes API.<6/><7/>In case no background is defined, a background will be calculated based on the primary color."
 msgstr "See the official <0>MUI documentation</0> for how to customize the theme.<1/>The palette API is not supported, you have to use the new <2>color schemes API</2>.<3/><4/>You can use theme creators like <5>MUI Theme Creator</5>, however, you have to adjust the created object according to the new color schemes API.<6/><7/>In case no background is defined, a background will be calculated based on the primary color."
 
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Seed from \"/\" categories"
+msgstr "Seed from \"/\" categories"
+
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 #: src/features/chapter/components/cards/ChapterCard.tsx
 #: src/features/manga/components/cards/MangaCard.tsx
@@ -3480,6 +4053,7 @@ msgstr "Select a device to use its server stored UI settings"
 #: src/base/collection/components/SelectableCollectionSelectAll.tsx
 #: src/base/collection/components/SelectableCollectionSelectMode.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
+#: src/features/folders/components/PruneDormantDialog.tsx
 msgid "Select all"
 msgstr "Select all"
 
@@ -3502,6 +4076,19 @@ msgstr "Selected"
 #: src/features/reader/filters/settings/components/ReaderSettingSepia.tsx
 msgid "Sepia"
 msgstr "Sepia"
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "Series order saved"
+msgstr "Series order saved"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Series previously assigned to folders in this category that are no longer in the category (click to review or prune)"
+msgstr "Series previously assigned to folders in this category that are no longer in the category (click to review or prune)"
+
+#. placeholder {0}: preview.stats.resolvedItems
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Series resolved: {0}"
+msgstr "Series resolved: {0}"
 
 #: src/features/reader/settings/layout/ReaderLayoutSettings.tsx
 msgid "Series settings"
@@ -3731,6 +4318,14 @@ msgstr "Something went wrong\n"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Sort"
 msgstr "Sort"
+
+#: src/features/folders/components/ReorderFolderSeriesDialog.tsx
+msgid "Sort A–Z"
+msgstr "Sort A–Z"
+
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Sort folders"
+msgstr "Sort folders"
 
 #: src/features/browse/screens/Browse.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
@@ -4024,6 +4619,10 @@ msgstr "There is no previous chapter"
 msgid "These options are slow and dangerous and may lead to restrictions from sources"
 msgstr "These options are slow and dangerous and may lead to restrictions from sources"
 
+#: src/features/folders/components/PruneDormantDialog.tsx
+msgid "These series are no longer in \"{categoryName}\". Their folder positions are preserved if you add them back to \"{categoryName}\", or you can prune them below."
+msgstr "These series are no longer in \"{categoryName}\". Their folder positions are preserved if you add them back to \"{categoryName}\", or you can prune them below."
+
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Third to last read chapter"
 msgstr "Third to last read chapter"
@@ -4031,6 +4630,10 @@ msgstr "Third to last read chapter"
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
 msgstr "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
+
+#: src/features/folders/components/LibraryFolderSection.tsx
+msgid "This folder is empty"
+msgstr "This folder is empty"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "This icon will be shown on the system that is running the server"
@@ -4228,6 +4831,10 @@ msgstr "Unknown"
 msgid "Unknown source"
 msgstr "Unknown source"
 
+#: src/features/folders/components/FolderPickerControls.tsx
+msgid "Unpin folder"
+msgstr "Unpin folder"
+
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Unpin source"
 msgstr "Unpin source"
@@ -4249,6 +4856,10 @@ msgstr "Unread chapters"
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Untracked manga"
 msgstr "Untracked manga"
+
+#: src/features/folders/components/LibraryFolderBar.tsx
+msgid "Up one folder"
+msgstr "Up one folder"
 
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
 #: src/features/extension/Extensions.constants.ts
@@ -4353,6 +4964,10 @@ msgstr "User settings"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Username"
 msgstr "Username"
+
+#: src/features/folders/components/FolderImportReviewDrawer.tsx
+msgid "Validation failed"
+msgstr "Validation failed"
 
 #: src/features/settings/components/images/KeyValueItem.tsx
 msgid "Value"

@@ -40,6 +40,7 @@ export enum ScrollDirection {
 
 export enum SearchParam {
     TAB = 'tab',
+    FOLDER = 'folder',
     QUERY = 'query',
     REDIRECT = 'redirect',
 }

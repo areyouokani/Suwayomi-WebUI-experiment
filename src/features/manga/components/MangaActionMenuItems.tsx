@@ -9,6 +9,7 @@
 import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank';
 import Delete from '@mui/icons-material/Delete';
 import Download from '@mui/icons-material/Download';
+import DriveFileMoveIcon from '@mui/icons-material/DriveFileMove';
 import RemoveDone from '@mui/icons-material/RemoveDone';
 import Done from '@mui/icons-material/Done';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
@@ -43,6 +44,8 @@ import type {
 } from '@/features/manga/Manga.types.ts';
 import { MANGA_ACTION_TO_TRANSLATION } from '@/features/manga/Manga.constants.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
+import { MoveToFolderDialog } from '@/features/folders/components/MoveToFolderDialog.tsx';
+import { buildFolderMangaSnapshotsFromCache } from '@/features/folders/services/folderService.ts';
 import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 
 type BaseProps = { onClose: () => void; setHideMenu: (hide: boolean) => void };
@@ -186,6 +189,29 @@ export const MangaActionMenuItems = ({
                 Icon={Label}
                 title={getMenuItemTitle('change_categories', selectedMangas.length)}
             />
+            {(!isSingleMode || manga.inLibrary) && (
+                <MenuItem
+                    onClick={() => {
+                        const targetMangas = isSingleMode
+                            ? [
+                                  {
+                                      mangaId: manga.id,
+                                      seriesTitle: manga.title,
+                                      sourceId: manga.sourceId,
+                                  },
+                              ]
+                            : buildFolderMangaSnapshotsFromCache(Mangas.getIds(selectedMangas));
+
+                        AwaitableComponent.show(MoveToFolderDialog, {
+                            mangas: targetMangas,
+                        }).catch(defaultPromiseErrorHandler('MangaActionMenuItems::moveToFolder'));
+                        setHideMenu(true);
+                        onClose();
+                    }}
+                    Icon={DriveFileMoveIcon}
+                    title={t`Move to Folder…`}
+                />
+            )}
             <MenuItem
                 onClick={() => performAction('remove_from_library', selectedMangas)}
                 Icon={FavoriteBorderIcon}
