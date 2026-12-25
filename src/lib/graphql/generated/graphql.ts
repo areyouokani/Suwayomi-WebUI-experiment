@@ -2172,6 +2172,7 @@ export type MangaScreenFieldsFragment = {
     description: string | null;
     status: Types.MangaStatus;
     realUrl: string | null;
+    chaptersLastFetchedAt: string | null;
     sourceId: string;
     genre: Array<string>;
     lastFetchedAt: string | null;
@@ -2252,6 +2253,7 @@ export type RefreshMangaMutation = {
             description: string | null;
             status: Types.MangaStatus;
             realUrl: string | null;
+            chaptersLastFetchedAt: string | null;
             sourceId: string;
             genre: Array<string>;
             lastFetchedAt: string | null;
@@ -2536,6 +2538,7 @@ export type GetMangaScreenQuery = {
         description: string | null;
         status: Types.MangaStatus;
         realUrl: string | null;
+        chaptersLastFetchedAt: string | null;
         sourceId: string;
         genre: Array<string>;
         lastFetchedAt: string | null;

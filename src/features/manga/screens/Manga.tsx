@@ -56,7 +56,7 @@ export const Manga: React.FC = () => {
             return;
         }
 
-        const doFetch = !autofetchedRef.current && !manga.initialized;
+        const doFetch = !autofetchedRef.current && (!manga.initialized || manga.chaptersLastFetchedAt === '0');
         if (doFetch) {
             autofetchedRef.current = true;
             refresh();

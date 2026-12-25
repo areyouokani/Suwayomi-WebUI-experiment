@@ -181,6 +181,7 @@ export const MANGA_SCREEN_FIELDS = gql`
 
         status
         realUrl
+        chaptersLastFetchedAt
 
         meta {
             ...MANGA_META_FIELDS
